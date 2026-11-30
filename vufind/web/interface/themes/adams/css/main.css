@@ -20762,6 +20762,11 @@ body > .container {
   text-shadow: 1px 1px #fff;
 }
 
+.panel-group .panel-heading {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .active .panel-heading {
   background-color: #008061;
 }
@@ -22110,6 +22115,8 @@ a .header-button:visited {
 }
 #home-page-library-section > a, #home-page-library-section > a:visited, #home-page-library-section > a:hover {
   color: #fff;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
 }
 
 #home-library-links {
@@ -24735,6 +24742,10 @@ a .header-button:hover {
   color: #333;
   text-shadow: 1px 1px #fff;
 }
+#account-link-accordion .panel-group .panel-heading {
+  margin-left: 0;
+  margin-right: 0;
+}
 #account-link-accordion .active .panel-heading {
   background-color: #008061;
 }
@@ -24781,6 +24792,10 @@ a .header-button:hover {
 #more-details-accordion .panel-title {
   color: #333;
   text-shadow: none;
+}
+#more-details-accordion .panel-group .panel-heading {
+  margin-left: 0;
+  margin-right: 0;
 }
 #more-details-accordion .active .panel-heading {
   background-color: #fff;

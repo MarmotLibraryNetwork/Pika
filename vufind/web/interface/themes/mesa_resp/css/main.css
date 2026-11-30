@@ -20761,6 +20761,11 @@ body > .container {
   text-shadow: 1px 1px #fff;
 }
 
+.panel-group .panel-heading {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .active .panel-heading {
   background-color: #336fa3;
 }
@@ -22110,6 +22115,8 @@ a .header-button:visited {
 }
 #home-page-library-section > a, #home-page-library-section > a:visited, #home-page-library-section > a:hover {
   color: #fff;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
 }
 
 #home-library-links {
@@ -24799,7 +24806,6 @@ a:visited .header-button {
 
 #home-page-library-section {
   background-color: #FFF;
-  height: 100%;
   padding: 15px 0;
 }
 
@@ -24866,6 +24872,19 @@ a:visited .header-button {
 
 .panel-default.active .panel-title {
   color: #fff;
+}
+
+.panel-group {
+  margin-bottom: 0;
+}
+
+.panel-group .panel + .panel {
+  margin-top: 0;
+}
+
+.panel-heading {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 hr.menu {
