@@ -542,7 +542,20 @@ class BookCoverProcessor {
 				$this->error = "Unable to write to image directory $tempFile.";
 				return false;
 			}
-			[$width, $height, $type] = @getimagesize($tempFile);
+			// getimagesize() returns false when the fetched content is not an image PHP can read
+			// (an HTML error page, a "not found" text body, a truncated download). Check for that
+			// before destructuring: as of PHP 8.5, destructuring false into a list raises an
+			// E_WARNING "Cannot use bool as array" for each variable, and the @ on getimagesize()
+			// does not suppress it.
+			$imageSize = @getimagesize($tempFile);
+			if ($imageSize === false){
+				if ($this->doCoverLogging){
+					$this->logger->notice("Fetched content is not a readable image: $url");
+				}
+				@unlink($tempFile);
+				return false;
+			}
+			[$width, $height, $type] = $imageSize;
 
 			// File too small -- delete it and report failure.
 			if ($width < 2 && $height < 2){
