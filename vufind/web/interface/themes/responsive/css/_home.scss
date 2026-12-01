@@ -150,6 +150,8 @@
         padding: 0;
     &, &:visited, &:hover {
       color: #fff;
+      border-left: 1px solid transparent;
+      border-right: 1px solid transparent;
     }
   }
 }

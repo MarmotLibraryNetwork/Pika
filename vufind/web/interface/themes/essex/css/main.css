@@ -20761,6 +20761,11 @@ body > .container {
   text-shadow: 1px 1px #fff;
 }
 
+.panel-group .panel-heading {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .active .panel-heading {
   background-color: #be002a;
 }
@@ -22109,6 +22114,8 @@ a .header-button:visited {
 }
 #home-page-library-section > a, #home-page-library-section > a:visited, #home-page-library-section > a:hover {
   color: #fff;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
 }
 
 #home-library-links {

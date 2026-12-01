@@ -125,7 +125,6 @@ a:visited .header-button {
 
 #home-page-library-section {
   background-color: #FFF;
-  height: 100%;
   padding: 15px 0;
 }
 
@@ -204,6 +203,19 @@ a:visited .header-button {
   // Make inactive panel text default text color
   color: #fff;
 }
+.panel-group {
+  margin-bottom: 0;
+}
+.panel-group .panel+.panel{
+  margin-top: 0;
+}
+
+
+.panel-heading{
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 @include hideMenuHr;
 
 .facetValue {

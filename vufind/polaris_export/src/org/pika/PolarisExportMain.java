@@ -473,7 +473,13 @@ public class PolarisExportMain {
 			markGroupedWorkAsChangedStmt              = pikaConn.prepareStatement("UPDATE grouped_work SET date_updated = ? WHERE id = ?");
 			getPermanentIdByWorkIdStmt                = pikaConn.prepareStatement("SELECT permanent_id FROM grouped_work WHERE id = ?");
 			isAlreadyDeletedExtractInfoStatement      = pikaConn.prepareStatement("SELECT 1 FROM ils_extract_info WHERE deleted IS NOT NULL AND indexingProfileId = ? AND ilsId = ?");
-			updateExtractInfoStatement                = pikaConn.prepareStatement("INSERT INTO ils_extract_info (indexingProfileId, ilsId, lastExtracted) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE lastExtracted=VALUES(lastExtracted)"); // unique key is indexingProfileId and ilsId combined
+			// A successful extract proves the bib exists in Polaris again, so clear any deleted date left on the row.
+			// The ILS can restore deleted bibs (e.g. a vendor restore after accidental deletions); a stale deleted date
+			// would make isAlreadyMarkedDeleted() skip a genuine later deletion and let DatabaseCleanup purge the row
+			// a year after the old date.
+			// Only clear it when a real extract time is written: markRecordForReExtraction() uses this same statement with
+			// lastExtracted NULL, and merely queueing a bib must not erase the deletion date of a bib that is still deleted.
+			updateExtractInfoStatement                = pikaConn.prepareStatement("INSERT INTO ils_extract_info (indexingProfileId, ilsId, lastExtracted) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE deleted=IF(VALUES(lastExtracted) IS NULL, deleted, NULL), lastExtracted=VALUES(lastExtracted)"); // unique key is indexingProfileId and ilsId combined
 			markDeletedExtractInfoStatement           = pikaConn.prepareStatement("INSERT INTO ils_extract_info (indexingProfileId, ilsId, lastExtracted, deleted) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE lastExtracted=VALUES(lastExtracted), deleted=VALUES(deleted)"); // unique key is indexingProfileId and ilsId combined
 			markSuppressedExtractInfoStatement        = pikaConn.prepareStatement("INSERT INTO ils_extract_info (indexingProfileId, ilsId, lastExtracted, suppressed) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE lastExtracted=VALUES(lastExtracted), suppressed=VALUES(suppressed)"); // unique key is indexingProfileId and ilsId combined
 			//TODO: note Starting in MariaDB 10.3.3 function VALUES() becomes VALUE(). But documentation notes "The VALUES() function can still be used even from MariaDB 10.3.3, but only in INSERT ... ON DUPLICATE KEY UPDATE statements; it's a syntax error otherwise."

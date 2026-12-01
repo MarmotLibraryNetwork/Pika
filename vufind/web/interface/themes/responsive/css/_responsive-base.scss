@@ -218,6 +218,11 @@ body {
     text-shadow: $accordion-header-shadow;
   }
 
+  .panel-group .panel-heading {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .active {
     .panel-heading {
       background-color: $accordion-active-header-bg-color;
