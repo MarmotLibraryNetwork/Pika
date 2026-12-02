@@ -62,12 +62,12 @@ class PikaMailer {
 	/**
 	 * Send a plain text email message.
 	 *
-	 * @param string      $to      Recipient email address(es); may be a comma separated list
+	 * @param string      $to      Recipient email address(es); may be a comma (or semicolon) separated list
 	 * @param string      $from    Sender email address
 	 * @param string      $subject Subject line for message
 	 * @param string      $body    Message body
 	 * @param string|null $replyTo Address replies should go to
-	 * @param string|null $cc      Carbon copy address(es); may be a comma separated list
+	 * @param string|null $cc      Carbon copy address(es); may be a comma (or semicolon) separated list
 	 *
 	 * @return true|PEAR_Error  true on success, PEAR_Error on failure
 	 */
@@ -158,7 +158,7 @@ class PikaMailer {
 	}
 
 	/**
-	 * Split a comma separated address list into valid addresses.
+	 * Split a comma (or semicolon) separated address list into valid addresses.
 	 *
 	 * @param string $addressList
 	 * @return array  list of ['name' => ..., 'address' => ...]
@@ -167,6 +167,10 @@ class PikaMailer {
 		if (empty($addressList)){
 			return [];
 		}
+		// PHPMailer's parser splits only on commas, so a semicolon separated list (the Outlook habit)
+		// parses as a single invalid address and the whole list is rejected. The admin "multiemail"
+		// validation accepts either separator, so treat semicolons as commas here.
+		$addressList = str_replace(';', ',', $addressList);
 		return PHPMailer::parseAddresses($addressList, false, PHPMailer::CHARSET_UTF8);
 	}
 }
