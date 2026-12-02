@@ -212,6 +212,10 @@ a .header-button {
   }
 }
 
+.navbar.navbar-static-bottom{
+  display:block;
+}
+
 // Applies to both horizontal or side menu bar
 .menu-bar {
   color: $menu-bar-color;
