@@ -21779,6 +21779,10 @@ a .header-button:visited {
   }
 }
 
+.navbar.navbar-static-bottom {
+  display: block;
+}
+
 .menu-bar {
   color: #130840;
   background-color: #78A5B6;
