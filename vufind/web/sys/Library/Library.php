@@ -878,7 +878,7 @@ class Library extends DB_DataObject {
 				'property'   => 'bookClubKitSection', 'type' => 'section', 'label' => 'Book Club Kit Requests', 'hideInLists' => true,
 				'helpLink'   => '',
 				'properties' => [
-					'bookClubKitContactEmail' => ['property' => 'bookClubKitContactEmail', 'type' => 'email', 'label' => 'Book Club Kit Contact Email', 'description' => 'The email address that patron requests for Colorado State Book Club Kits should be sent to. Leave blank if this library does not offer Book Club Kit requests.', 'hideInLists' => true],
+					'bookClubKitContactEmail' => ['property' => 'bookClubKitContactEmail', 'type' => 'multiemail', 'label' => 'Book Club Kit Contact Email', 'description' => 'The email address(es) that patron requests for Colorado State Book Club Kits should be sent to. Separate multiple addresses with a comma. Leave blank if this library does not offer Book Club Kit requests.', 'hideInLists' => true],
 				],
 			],
 
