@@ -212,6 +212,12 @@ a .header-button {
   }
 }
 
+// this override unsets the default navbar display type (flex)
+// in order to obey the row/col width in the footer
+.navbar.navbar-static-bottom{
+  display:block;
+}
+
 // Applies to both horizontal or side menu bar
 .menu-bar {
   color: $menu-bar-color;

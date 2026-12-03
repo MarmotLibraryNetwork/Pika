@@ -21781,6 +21781,10 @@ a .header-button:visited {
   }
 }
 
+.navbar.navbar-static-bottom {
+  display: block;
+}
+
 .menu-bar {
   color: #333;
   background-color: #46ACA4;
