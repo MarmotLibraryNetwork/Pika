@@ -918,7 +918,9 @@ class SearchObject_Genealogy extends SearchObject_Base {
 			}
 		}
 
-		for ($i = 0;$i < $maxColumn;$i++){
+		// PhpSpreadsheet column indexes start at 1 (A = 1), matching $curCol above.
+		// Starting at 0 auto-sized column Z instead of A and never reached the last column.
+		for ($i = 1;$i <= $maxColumn;$i++){
 			$sheet->getColumnDimensionByColumn($i)->setAutoSize(true);
 		}
 
