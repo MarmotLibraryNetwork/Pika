@@ -152,11 +152,11 @@ class MaterialsRequest_UserReport extends Admin_Admin {
 		// Set properties
 		$objPHPExcel->getProperties()->setCreator($creator)
 			->setLastModifiedBy($creator)
-			->setTitle("Office 2007 XLSX Document")
-			->setSubject("Office 2007 XLSX Document")
-			->setDescription("Office 2007 XLSX, generated using PHP.")
-			->setKeywords("office 2007 openxml php")
-			->setCategory("Materials Request User Report");
+			->setTitle('Office 2007 XLSX Document')
+			->setSubject('Office 2007 XLSX Document')
+			->setDescription('Office 2007 XLSX, generated using PHP.')
+			->setKeywords('office 2007 openxml php')
+			->setCategory('Materials Request User Report');
 
 		// Add some data
 		$objPHPExcel->setActiveSheetIndex(0);

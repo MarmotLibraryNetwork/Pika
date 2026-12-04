@@ -859,8 +859,8 @@ class SearchObject_Genealogy extends SearchObject_Base {
 	 * Turn our results into an Excel document
 	 *
 	 * @access  public
-	 * @public  array      $result      Existing result set (null to do new search)
-	 * @return  string                  Excel document
+	 * @public  array     $result      Existing result set (null to do new search)
+	 * @return  void      Excel document
 	 */
 	public function buildExcel($result = null){
 		// First, get the search results if none were provided
@@ -892,8 +892,8 @@ class SearchObject_Genealogy extends SearchObject_Base {
 		$sheet->setCellValue([$curCol++, $curRow], 'Lot');
 		$sheet->setCellValue([$curCol++, $curRow], 'Grave');
 		$maxColumn = $curCol - 1;
-        
-        $_count = count($result['response']['docs']);
+
+		$_count = count($result['response']['docs']);
 		for ($i = 0;$i < $_count;$i++){
 			$curDoc = $result['response']['docs'][$i];
 			$curRow++;
@@ -904,13 +904,13 @@ class SearchObject_Genealogy extends SearchObject_Base {
 			$id               = str_replace('person', '', $curDoc['id']);
 			$person->personId = $id;
 			if ($person->find(true)){
-				//Output the row to excel
-				$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['firstName']) ? $curDoc['firstName'] : '');
-				$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['lastName']) ? $curDoc['lastName'] : '');
+				// Output the row to excel
+				$sheet->setCellValue([$curCol++, $curRow], $curDoc['firstName'] ?? '');
+				$sheet->setCellValue([$curCol++, $curRow], $curDoc['lastName'] ?? '');
 				$sheet->setCellValue([$curCol++, $curRow], $person->formatPartialDate($person->birthDateDay, $person->birthDateMonth, $person->birthDateYear));
 				$sheet->setCellValue([$curCol++, $curRow], $person->formatPartialDate($person->deathDateDay, $person->deathDateMonth, $person->deathDateYear));
 				$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['veteranOf']) ? implode(', ', $curDoc['veteranOf']) : '');
-				$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['cemeteryName']) ? $curDoc['cemeteryName'] : '');
+				$sheet->setCellValue([$curCol++, $curRow], $curDoc['cemeteryName'] ?? '');
 				$sheet->setCellValue([$curCol++, $curRow], $person->addition);
 				$sheet->setCellValue([$curCol++, $curRow], $person->block);
 				$sheet->setCellValue([$curCol++, $curRow], $person->lot);
@@ -925,15 +925,15 @@ class SearchObject_Genealogy extends SearchObject_Base {
 		}
 
 		//Output to the browser
-		header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-		header("Cache-Control: no-store, no-cache, must-revalidate");
-		header("Cache-Control: post-check=0, pre-check=0", false);
-		header("Pragma: no-cache");
+		header('Last-Modified: ' . gmdate('D, d M Y H:i:s') . ' GMT');
+		header('Cache-Control: no-store, no-cache, must-revalidate');
+		header('Cache-Control: post-check=0, pre-check=0', false);
+		header('Pragma: no-cache');
 		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 		header('Content-Disposition: attachment;filename="Results.xlsx"');
 
 		$objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
-		$objWriter->save('php://output'); //THIS DOES NOT WORK WHY?
+		$objWriter->save('php://output');
 		$objPHPExcel->disconnectWorksheets();
 		unset($objPHPExcel);
 	}

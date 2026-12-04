@@ -205,9 +205,9 @@ class MaterialsRequest_SummaryReport extends Admin_Admin {
 		// Set properties
 		$objPHPExcel->getProperties()->setCreator($creator)
 			->setLastModifiedBy($creator)
-			->setTitle("Materials Request Summary Report")
-			->setSubject("Materials Request")
-			->setCategory("Materials Request Summary Report");
+			->setTitle('Materials Request Summary Report')
+			->setSubject('Materials Request')
+			->setCategory('Materials Request Summary Report');
 
 		// Add some data
 		$objPHPExcel->setActiveSheetIndex(0);

@@ -2091,7 +2091,7 @@ class SearchObject_Solr extends SearchObject_Base {
 	 * Turn our results into an Excel document
 	 *
 	 * @access  public
-	 * @return  string                  Excel document
+	 * @return  void                  Excel document
 	 * @var  array $result Existing result set (null to do new search)
 	 */
 	public function buildExcel($result = null){
@@ -2104,7 +2104,7 @@ class SearchObject_Solr extends SearchObject_Base {
 
 		// Prepare the spreadsheet
 		$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-		$objPHPExcel->getProperties()->setTitle("Search Results");
+		$objPHPExcel->getProperties()->setTitle('Search Results');
 
 		$objPHPExcel->setActiveSheetIndex(0);
 		$objPHPExcel->getActiveSheet()->setTitle('Results');
@@ -2130,22 +2130,22 @@ class SearchObject_Solr extends SearchObject_Base {
 			$curRow++;
 			$curCol = 1;
 			//Output the row to excel
-			$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['id']) ? $curDoc['id'] : '');
-			$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['title_display']) ? $curDoc['title_display'] : '');
-			$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['author']) ? $curDoc['author'] : '');
+			$sheet->setCellValue([$curCol++, $curRow], $curDoc['id'] ?? '');
+			$sheet->setCellValue([$curCol++, $curRow], $curDoc['title_display'] ?? '');
+			$sheet->setCellValue([$curCol++, $curRow], $curDoc['author'] ?? '');
 			$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['publisher']) ? implode(', ', $curDoc['publisher']) : '');
 			$sheet->setCellValue([$curCol++, $curRow], isset($curDoc['publishDate']) ? implode(', ', $curDoc['publishDate']) : '');
 			$callNumber = '';
+			$iType      = '';
+			$location   = '';
 			if (isset($curDoc['local_callnumber_' . $solrScope])){
 				$callNumber = is_array($curDoc['local_callnumber_' . $solrScope]) ? $curDoc['local_callnumber_' . $solrScope][0] : $curDoc['local_callnumber_' . $solrScope];
 			}
 			$sheet->setCellValue([$curCol++, $curRow], $callNumber);
-			$iType = '';
 			if (isset($curDoc['itype_' . $solrScope])){
 				$iType = is_array($curDoc['itype_' . $solrScope]) ? $curDoc['itype_' . $solrScope][0] : $curDoc['itype_' . $solrScope];
 			}
 			$sheet->setCellValue([$curCol++, $curRow], $iType);
-			$location = '';
 			if (isset($curDoc['detailed_location_' . $solrScope])){
 				$location = is_array($curDoc['detailed_location_' . $solrScope]) ? $curDoc['detailed_location_' . $solrScope][0] : $curDoc['detailed_location_' . $solrScope];
 			}
@@ -2159,10 +2159,10 @@ class SearchObject_Solr extends SearchObject_Base {
 		}
 
 		//Output to the browser
-		header("Last-Modified: " . gmdate("D, d M Y H:i:s") . " GMT");
-		header("Cache-Control: no-store, no-cache, must-revalidate");
-		header("Cache-Control: post-check=0, pre-check=0", false);
-		header("Pragma: no-cache");
+		header('Last-Modified: ' . gmdate("D, d M Y H:i:s") . ' GMT');
+		header('Cache-Control: no-store, no-cache, must-revalidate');
+		header('Cache-Control: post-check=0, pre-check=0', false);
+		header('Pragma: no-cache');
 		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 		header('Content-Disposition: attachment;filename="Results.xlsx"');
 
