@@ -9,16 +9,14 @@ Address:
 {$requestResult->address2}
 {/if}{$requestResult->city} {$requestResult->state}, {$requestResult->zip}
 {$requestResult->country}
-{/if}
 
-Phone: {$requestResult->phone}
+{/if}
+{if $requestResult->phone}Phone: {$requestResult->phone}{/if}
 {if $requestResult->alternatePhone}Alternate Phone: {$requestResult->alternatePhone}{/if}
 
 E-mail: {$requestResult->email}
 
-{if $requestResults->format}
-Format Requested: {$requestResult->format}
-{/if}
+{if $requestResults->format}Format Requested: {$requestResult->format}{/if}
 Purpose:
 {$requestResult->purpose}
 

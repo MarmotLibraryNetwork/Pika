@@ -90,8 +90,6 @@ class Archive2_RequestCopy extends Action {
 						$interface->assign('requestedObject', $requestedObject);
 						$body = $interface->fetch('Emails/archive2-request.tpl');
 
-						//Find the owning library
-
 						if (!empty($owningLibrary)){
 							//Send a copy of the request to the proper administrator
 							if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){

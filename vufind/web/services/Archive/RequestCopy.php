@@ -93,10 +93,7 @@ class Archive_RequestCopy extends Action{
 							$emailResult = $mail->send($owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body);
 
 							if ($emailResult === true){
-								$result = [
-									'result'  => true,
-									'message' => 'Your e-mail was sent successfully.'
-								];
+								// Successful send
 							} elseif (PEAR_Singleton::isError($emailResult)){
 								$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
 							} else {
