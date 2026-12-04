@@ -82,11 +82,11 @@ class Archive2_RequestCopy extends Action {
 				}else{
 					$archiveRequestFields['dateRequested']['value'] = time();
 					$archiveRequestFields['nid']['value']           = $nid;
-					/** @var Archive2\ArchiveRequest $newObject */
-					$newObject = $this->insertObject($archiveRequestFields);
+					/** @var Archive2\ArchiveRequest $newRequest */
+					$newRequest = $this->insertObject($archiveRequestFields);
 					$interface->assign('requestSubmitted', true);
-					if ($newObject !== false && !empty($newObject->nid)){
-						$interface->assign('requestResult', $newObject);
+					if ($newRequest !== false && !empty($newRequest->nid)){
+						$interface->assign('requestResult', $newRequest);
 						$interface->assign('requestedObject', $requestedObject);
 						$body = $interface->fetch('Emails/archive2-request.tpl');
 
@@ -94,25 +94,27 @@ class Archive2_RequestCopy extends Action {
 
 						if (!empty($owningLibrary)){
 							//Send a copy of the request to the proper administrator
-							if (strpos($body, 'http') === false && strpos($body, 'mailto') === false && $body == strip_tags($body)){
+							if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){
 								$body .= $requestedObject->getAbsoluteUrl();
 								require_once ROOT_DIR . '/sys/PikaMailer.php';
-								$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $configArray['Site']['email'];
-								$mail        = new PikaMailer();
-								$subject     = 'New Request for Copies of Archive Content';
-								$emailResult = $mail->send($libraryArchiveEmail, $newObject->email, $subject, $body);
+								$siteEmail           = $configArray['Site']['email'];
+								$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $siteEmail;
+								$mail                = new PikaMailer();
+								$subject             = 'New Request for Copies of Archive Content';
+								$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body);
+								// Send from the site email since sending from another email address will result in the email being marked as spam.
 								if ($emailResult === true){
-
+									// Send Success
 								}elseif (PEAR_Singleton::isError($emailResult)){
 									$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
 								}else{
 									$interface->assign('error', "Your request could not be sent due to an unknown error.");
 									global $pikaLogger;
-									$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newObject->email, $subject, $body");
+									$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body");
 								}
 							}else{
 								$interface->assign('error', 'Please do not include html or links within your request');
-								$newObject->delete();
+								$newRequest->delete();
 							}
 						}else{
 							$interface->assign('error', "Your request could not be sent because the library does not accept requests for copies.");
