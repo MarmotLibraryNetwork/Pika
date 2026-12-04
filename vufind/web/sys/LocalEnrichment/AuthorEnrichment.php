@@ -79,6 +79,7 @@ class AuthorEnrichment  extends DB_DataObject{
 		if (!empty($this->authorName)){
 			return $this->authorName;
 		}
+		return null;
 	}
 
 }

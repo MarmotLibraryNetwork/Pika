@@ -132,5 +132,6 @@ class LibrarianReview extends DB_DataObject {
 		if (!empty($this->title)){
 			return $this->title;
 		}
+		return null;
 	}
 }

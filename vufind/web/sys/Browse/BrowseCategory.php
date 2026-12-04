@@ -472,6 +472,7 @@ class BrowseCategory extends DB_DataObject{
 		if (!empty($this->textId)){
 			return $this->textId;
 		}
+		return null;
 	}
 
 }

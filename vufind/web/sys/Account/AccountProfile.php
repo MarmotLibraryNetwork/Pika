@@ -58,6 +58,7 @@ class AccountProfile extends DB_DataObject {
 		if (!empty($this->name)){
 			return $this->name;
 		}
+		return null;
 	}
 
 	function insert(){
