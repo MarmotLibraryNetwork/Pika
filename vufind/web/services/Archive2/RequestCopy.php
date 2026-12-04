@@ -65,74 +65,74 @@ class Archive2_RequestCopy extends Action {
 		}else{
 			$interface->assign('error', "An invalid ID was provided. Please use only numeric ids.");
 		}
-			if (isset($_REQUEST['submit'])){
-				$recaptchaValid = recaptchaIsValid('archive2_requestcopy');
+		if (isset($_REQUEST['submit'])){
+			$recaptchaValid = recaptchaIsValid('archive2_requestcopy');
 
-				if (!$recaptchaValid){
-					$interface->assign('captchaMessage', 'The CAPTCHA response was incorrect, please try again.');
+			if (!$recaptchaValid){
+				$interface->assign('captchaMessage', 'The CAPTCHA response was incorrect, please try again.');
 
-					// Pre-fill form with user-supplied data
-					foreach ($archiveRequestFields as &$property){
-						if (isset($_REQUEST[$property['property']])){
-							$userValue           = $_REQUEST[$property['property']];
-							$property['default'] = $userValue;
-						}
-					}
-
-				}else{
-					$archiveRequestFields['dateRequested']['value'] = time();
-					$archiveRequestFields['nid']['value']           = $nid;
-					/** @var Archive2\ArchiveRequest $newRequest */
-					$newRequest = $this->insertObject($archiveRequestFields);
-					$interface->assign('requestSubmitted', true);
-					if ($newRequest !== false && !empty($newRequest->nid)){
-						$interface->assign('requestResult', $newRequest);
-						$interface->assign('requestedObject', $requestedObject);
-						$body = $interface->fetch('Emails/archive2-request.tpl');
-
-						if (!empty($owningLibrary)){
-							//Send a copy of the request to the proper administrator
-							if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){
-								$body .= $requestedObject->getAbsoluteUrl();
-								require_once ROOT_DIR . '/sys/PikaMailer.php';
-								$siteEmail           = $configArray['Site']['email'];
-								$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $siteEmail;
-								$mail                = new PikaMailer();
-								$subject             = 'New Request for Copies of Archive Content';
-								$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body);
-								// Send from the site email since sending from another email address will result in the email being marked as spam.
-								if ($emailResult === true){
-									// Send Success
-								}elseif (PEAR_Singleton::isError($emailResult)){
-									$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
-								}else{
-									$interface->assign('error', "Your request could not be sent due to an unknown error.");
-									global $pikaLogger;
-									$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body");
-								}
-							}else{
-								$interface->assign('error', 'Please do not include html or links within your request');
-								$newRequest->delete();
-							}
-						}else{
-							$interface->assign('error', "Your request could not be sent because the library does not accept requests for copies.");
-						}
-					}else{
-						$interface->assign('error', $_SESSION['lastError']);
+				// Pre-fill form with user-supplied data
+				foreach ($archiveRequestFields as &$property){
+					if (isset($_REQUEST[$property['property']])){
+						$userValue           = $_REQUEST[$property['property']];
+						$property['default'] = $userValue;
 					}
 				}
+
+			}else{
+				$archiveRequestFields['dateRequested']['value'] = time();
+				$archiveRequestFields['nid']['value']           = $nid;
+				/** @var Archive2\ArchiveRequest $newRequest */
+				$newRequest = $this->insertObject($archiveRequestFields);
+				$interface->assign('requestSubmitted', true);
+				if ($newRequest !== false && !empty($newRequest->nid)){
+					$interface->assign('requestResult', $newRequest);
+					$interface->assign('requestedObject', $requestedObject);
+					$body = $interface->fetch('Emails/archive2-request.tpl');
+
+					if (!empty($owningLibrary)){
+						//Send a copy of the request to the proper administrator
+						if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){
+							$body .= $requestedObject->getAbsoluteUrl();
+							require_once ROOT_DIR . '/sys/PikaMailer.php';
+							$siteEmail           = $configArray['Site']['email'];
+							$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $siteEmail;
+							$mail                = new PikaMailer();
+							$subject             = 'New Request for Copies of Archive Content';
+							$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body);
+							// Send from the site email since sending from another email address will result in the email being marked as spam.
+							if ($emailResult === true){
+								// Send Success
+							}elseif (PEAR_Singleton::isError($emailResult)){
+								$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
+							}else{
+								$interface->assign('error', "Your request could not be sent due to an unknown error.");
+								global $pikaLogger;
+								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body");
+							}
+						}else{
+							$interface->assign('error', 'Please do not include html or links within your request');
+							$newRequest->delete();
+						}
+					}else{
+						$interface->assign('error', "Your request could not be sent because the library does not accept requests for copies.");
+					}
+				}else{
+					$interface->assign('error', $_SESSION['lastError']);
+				}
 			}
+		}
 
-			unset($archiveRequestFields['dateRequested']);
+		unset($archiveRequestFields['dateRequested']);
 
-			$interface->assign('submitUrl', '/Archive2/RequestCopy/' . $nid);
-			$interface->assign('structure', $archiveRequestFields);
-			$interface->assign('saveButtonText', 'Submit Request');
-			$interface->assign('archiveRequestMaterialsHeader', $owningLibrary->archiveRequestMaterialsHeader);
+		$interface->assign('submitUrl', '/Archive2/RequestCopy/' . $nid);
+		$interface->assign('structure', $archiveRequestFields);
+		$interface->assign('saveButtonText', 'Submit Request');
+		$interface->assign('archiveRequestMaterialsHeader', $owningLibrary->archiveRequestMaterialsHeader);
 
-			// Set up captcha to limit spam copy requests
-			$captchaCode = recaptchaGetQuestion('archive2_requestcopy');
-			$interface->assign('captcha', $captchaCode);
+		// Set up captcha to limit spam copy requests
+		$captchaCode = recaptchaGetQuestion('archive2_requestcopy');
+		$interface->assign('captcha', $captchaCode);
 
 		$fieldsForm = $interface->fetch('DataObjectUtil/objectEditForm.tpl');
 		$interface->assign('requestForm', $fieldsForm);
