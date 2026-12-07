@@ -106,7 +106,7 @@ class Archive2_RequestCopy extends Action {
 							}elseif (PEAR_Singleton::isError($emailResult)){
 								$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
 							}else{
-								$interface->assign('error', "Your request could not be sent due to an unknown error.");
+								$interface->assign('error', 'Your request could not be sent due to an unknown error.');
 								global $pikaLogger;
 								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body");
 							}
@@ -115,7 +115,7 @@ class Archive2_RequestCopy extends Action {
 							$newRequest->delete();
 						}
 					}else{
-						$interface->assign('error', "Your request could not be sent because the library does not accept requests for copies.");
+						$interface->assign('error', 'Your request could not be sent because the library does not accept requests for copies.');
 					}
 				}else{
 					$interface->assign('error', $_SESSION['lastError']);
