@@ -1108,14 +1108,15 @@ class CarlX extends SIP2Driver{
 								$body = $interface->fetch('Emails/self-registration.tpl');
 								$body = $firstName . " " . $lastName . "\n\nThank you for registering for an Online Library Card. Your library card number is:\n\n" . $tempPatronID . "\n\n" . $body;
 								require_once ROOT_DIR . '/sys/PikaMailer.php';
-								$mail = new PikaMailer();
-								$subject = 'Welcome to the Nashville Public Library';
-								$emailResult = $mail->send($email, 'no-reply@nashville.gov', $subject, $body);
+								$mail        = new PikaMailer();
+								$subject     = 'Welcome to your Library';
+								$emailResult = $mail->send($email, $configArray['Site']['email'], $subject, $body);
+								//$emailResult = $mail->send($email, 'no-reply@nashville.gov', $subject, $body);
 								if ($emailResult === true){
-									$result = array(
-										'result' => true,
+									$result = [
+										'result'  => true,
 										'message' => 'Your e-mail was sent successfully.'
-									);
+									];
 								} elseif (PEAR_Singleton::isError($emailResult)){
 									$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
 								} else {
