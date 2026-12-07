@@ -16,7 +16,7 @@ Address:
 
 E-mail: {$requestResult->email}
 
-{if $requestResults->format}Format Requested: {$requestResult->format}{/if}
+{if $requestResult->format}Format Requested: {$requestResult->format}{/if}
 Purpose:
 {$requestResult->purpose}
 
