@@ -196,6 +196,7 @@ class TranslationMap extends DB_DataObject{
 			$label .= $this->name;
 			return $label;
 		}
+		return null;
 	}
 
 	private function setFullReindexMarker(): void{

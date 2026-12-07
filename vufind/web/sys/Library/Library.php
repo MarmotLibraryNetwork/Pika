@@ -2239,6 +2239,7 @@ class Library extends DB_DataObject {
 		if (!empty($this->displayName)){
 			return $this->displayName;
 		}
+		return null;
 	}
 
 }

@@ -190,6 +190,7 @@ class NonGroupedRecord extends CommonGroupingAlterationOperations {
 		if ($recordDriver->isValid()){
 			return $recordDriver->getShortTitle();
 		}
+		return null;
 	}
 
 	function insert(){
