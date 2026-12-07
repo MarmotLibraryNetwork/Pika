@@ -99,8 +99,9 @@ class Archive2_RequestCopy extends Action {
 							$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $siteEmail;
 							$mail                = new PikaMailer();
 							$subject             = 'New Request for Copies of Archive Content';
-							$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body);
 							// Send from the site email since sending from another email address will result in the email being marked as spam.
+							// Reply-To the requester so library staff can answer them directly.
+							$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body, $newRequest->email);
 							if ($emailResult === true){
 								// Send Success
 							}elseif (PEAR_Singleton::isError($emailResult)){
