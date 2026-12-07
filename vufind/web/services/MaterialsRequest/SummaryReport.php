@@ -205,32 +205,35 @@ class MaterialsRequest_SummaryReport extends Admin_Admin {
 		// Set properties
 		$objPHPExcel->getProperties()->setCreator($creator)
 			->setLastModifiedBy($creator)
-			->setTitle("Materials Request Summary Report")
-			->setSubject("Materials Request")
-			->setCategory("Materials Request Summary Report");
+			->setTitle('Materials Request Summary Report')
+			->setSubject('Materials Request')
+			->setCategory('Materials Request Summary Report');
 
 		// Add some data
 		$objPHPExcel->setActiveSheetIndex(0);
 		$activeSheet = $objPHPExcel->getActiveSheet();
 		$activeSheet->setCellValue('A1', 'Materials Request Summary Report');
 		$activeSheet->setCellValue('A3', 'Date');
-		$column = 1;
+		// PhpSpreadsheet column indexes start at 1 (A = 1); PHPExcel's started at 0.
+		// Column A holds the date, so the statuses start in column B (2).
+		$column = 2;
 		foreach ($statuses as $statusLabel){
 			$activeSheet->setCellValue([$column++, 3], $statusLabel);
 		}
 
 		$row    = 4;
-		$column = 0;
-		//Loop Through The Report Data
+		$column = 1;
+		// Loop Through The Report Data
 		foreach ($periodData as $date => $periodInfo){
 			$activeSheet->setCellValue([$column++, $row], date('M-d-Y', $date));
 			foreach ($statuses as $status => $statusLabel){
 				$activeSheet->setCellValue([$column++, $row], $periodInfo[$status] ?? 0);
 			}
 			$row++;
-			$column = 0;
+			$column = 1;
 		}
-		for ($i = 0;$i < count($statuses) + 1;$i++){
+		// Auto-size every column: the date column plus one per status.
+		for ($i = 1;$i <= count($statuses) + 1;$i++){
 			$activeSheet->getColumnDimensionByColumn($i)->setAutoSize(true);
 		}
 

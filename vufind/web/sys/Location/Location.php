@@ -1716,6 +1716,7 @@ class Location extends DB_DataObject {
 		if (!empty($this->displayName)){
 			return $this->displayName;
 		}
+		return null;
 	}
 
 }

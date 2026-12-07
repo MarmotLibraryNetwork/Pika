@@ -1835,12 +1835,12 @@ function getSaveSeriesToListForm(){
 				$gitBranch   = $interface->getTemplateVariable('gitBranch');
 				$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 					->setLastModifiedBy('Pika ' . $gitBranch)
-					->setTitle("Office 2007 XLSX Document")
-					->setTitle("Office 2007 XLSX Document")
-					->setSubject("Office 2007 XLSX Document")
-					->setDescription("Office 2007 XLSX, generated using PHP.")
-					->setKeywords("office 2007 openxml php")
-					->setCategory("List Items");
+					->setTitle('Office 2007 XLSX Document')
+					->setTitle('Office 2007 XLSX Document')
+					->setSubject('Office 2007 XLSX Document')
+					->setDescription('Office 2007 XLSX, generated using PHP.')
+					->setKeywords('office 2007 openxml php')
+					->setCategory('List Items');
 
 				$objPHPExcel->setActiveSheetIndex(0)
 					->setCellValue('A1', $seriesTitle)

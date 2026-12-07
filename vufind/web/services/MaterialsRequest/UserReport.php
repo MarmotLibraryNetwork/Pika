@@ -152,11 +152,11 @@ class MaterialsRequest_UserReport extends Admin_Admin {
 		// Set properties
 		$objPHPExcel->getProperties()->setCreator($creator)
 			->setLastModifiedBy($creator)
-			->setTitle("Office 2007 XLSX Document")
-			->setSubject("Office 2007 XLSX Document")
-			->setDescription("Office 2007 XLSX, generated using PHP.")
-			->setKeywords("office 2007 openxml php")
-			->setCategory("Materials Request User Report");
+			->setTitle('Office 2007 XLSX Document')
+			->setSubject('Office 2007 XLSX Document')
+			->setDescription('Office 2007 XLSX, generated using PHP.')
+			->setKeywords('office 2007 openxml php')
+			->setCategory('Materials Request User Report');
 
 		// Add some data
 		$objPHPExcel->setActiveSheetIndex(0);
@@ -165,14 +165,16 @@ class MaterialsRequest_UserReport extends Admin_Admin {
 		$activeSheet->setCellValue('A3', 'Last Name');
 		$activeSheet->setCellValue('B3', 'First Name');
 		$activeSheet->setCellValue('C3', 'Barcode');
-		$column = 3;
+		// PhpSpreadsheet column indexes start at 1 (A = 1); PHPExcel's started at 0.
+		// Columns A-C hold the name and barcode, so the statuses start in column D (4).
+		$column = 4;
 		foreach ($statuses as $statusLabel){
 			$activeSheet->setCellValue([$column++, 3], $statusLabel);
 		}
 		$activeSheet->setCellValue([$column, 3], 'Total');
 
 		$row    = 4;
-		$column = 0;
+		$column = 1;
 		//Loop Through The Report Data
 		foreach ($userData as $userInfo){
 			$activeSheet->setCellValue([$column++, $row], $userInfo['lastName']);
@@ -183,9 +185,10 @@ class MaterialsRequest_UserReport extends Admin_Admin {
 			}
 			$activeSheet->setCellValue([$column, $row], $userInfo['totalRequests']);
 			$row++;
-			$column = 0;
+			$column = 1;
 		}
-		for ($i = 0;$i < count($statuses) + 3;$i++){
+		// Auto-size every column: last name, first name, barcode, one per status, and the total.
+		for ($i = 1;$i <= count($statuses) + 4;$i++){
 			$activeSheet->getColumnDimensionByColumn($i)->setAutoSize(true);
 		}
 

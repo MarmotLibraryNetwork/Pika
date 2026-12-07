@@ -228,13 +228,13 @@ class MyAccount_Holds extends MyAccount{
 		$gitBranch = $interface->getTemplateVariable('gitBranch');
 		$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 			->setLastModifiedBy('Pika ' . $gitBranch)
-		->setTitle("Office 2007 XLSX Document")
-		->setSubject("Office 2007 XLSX Document")
-		->setDescription("Office 2007 XLSX, generated using PHP.")
-		->setKeywords("office 2007 openxml php")
-		->setCategory("Holds");
+		->setTitle('Office 2007 XLSX Document')
+		->setSubject('Office 2007 XLSX Document')
+		->setDescription('Office 2007 XLSX, generated using PHP.')
+		->setKeywords('office 2007 openxml php')
+		->setCategory('Holds');
 
-		if ($exportType == "available") {
+		if ($exportType == 'available') {
 			// Add some data
 			$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A1', 'Holds - '.ucfirst($exportType))
@@ -279,7 +279,7 @@ class MyAccount_Holds extends MyAccount{
 				$titleCell .= preg_replace("/(\/|:)$/", "", $row['title2']);
 			}
 
-			if (isset ($row['author'])){
+			if (isset($row['author'])){
 				if (is_array($row['author'])){
 					$authorCell = implode(', ', $row['author']);
 				}else{

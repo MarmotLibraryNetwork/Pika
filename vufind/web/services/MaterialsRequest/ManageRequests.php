@@ -320,11 +320,11 @@ class MaterialsRequest_ManageRequests extends Admin_Admin {
 		$gitBranch = $interface->getTemplateVariable('gitBranch');
 		$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 			->setLastModifiedBy('Pika ' . $gitBranch)
-			->setTitle("Office 2007 XLSX Document")
-			->setSubject("Office 2007 XLSX Document")
-			->setDescription("Office 2007 XLSX, generated using PHP.")
-			->setKeywords("office 2007 openxml php")
-			->setCategory("Materials Requests Report");
+			->setTitle('Office 2007 XLSX Document')
+			->setSubject('Office 2007 XLSX Document')
+			->setDescription('Office 2007 XLSX, generated using PHP.')
+			->setKeywords('office 2007 openxml php')
+			->setCategory('Materials Requests Report');
 
 		// Add some data
 		$activeSheet = $objPHPExcel->setActiveSheetIndex(0);
@@ -350,10 +350,8 @@ class MaterialsRequest_ManageRequests extends Admin_Admin {
 			$activeSheet->setCellValue([$curCol++, $curRow], 'Age Level');
 		}
 		$activeSheet->setCellValue([$curCol++, $curRow], 'ISBN');
-		$objPHPExcel->getActiveSheet()->getStyle($curCol . $curRow)->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
 		$activeSheet->setCellValue([$curCol++, $curRow], 'UPC');
 		$activeSheet->setCellValue([$curCol++, $curRow], 'ISSN');
-		$objPHPExcel->getActiveSheet()->getStyle($curCol . $curRow)->getNumberFormat()->setFormatCode(PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_NUMBER);
 		$activeSheet->setCellValue([$curCol++, $curRow], 'OCLC Number');
 		$activeSheet->setCellValue([$curCol++, $curRow], 'Publisher');
 		$activeSheet->setCellValue([$curCol++, $curRow], 'Publication Year');
@@ -413,10 +411,13 @@ class MaterialsRequest_ManageRequests extends Admin_Admin {
 				if ($configArray['MaterialsRequest']['showAgeField']){
 					$activeSheet->setCellValue([$curCol++, $curRow], $request->ageLevel);
 				}
-				$activeSheet->setCellValue([$curCol++, $curRow], $request->isbn);
-				$activeSheet->setCellValue([$curCol++, $curRow], $request->upc);
-				$activeSheet->setCellValue([$curCol++, $curRow], $request->issn);
-				$activeSheet->setCellValue([$curCol++, $curRow], $request->oclcNumber);
+				// Write identifiers as text. Stored as numbers, Excel shows long ISBNs and UPCs in scientific
+				// notation (9.78032E+12). (This replaces number-format calls on the header row that built an
+				// invalid coordinate and formatted a whole row instead.)
+				$activeSheet->setCellValueExplicit([$curCol++, $curRow], (string)$request->isbn, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+				$activeSheet->setCellValueExplicit([$curCol++, $curRow], (string)$request->upc, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+				$activeSheet->setCellValueExplicit([$curCol++, $curRow], (string)$request->issn, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+				$activeSheet->setCellValueExplicit([$curCol++, $curRow], (string)$request->oclcNumber, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
 				$activeSheet->setCellValue([$curCol++, $curRow], $request->publisher);
 				$activeSheet->setCellValue([$curCol++, $curRow], $request->publicationYear);
 				$activeSheet->setCellValue([$curCol++, $curRow], $request->abridged == 0 ? 'Unabridged' : ($request->abridged == 1 ? 'Abridged' : 'Not Applicable'));
@@ -452,7 +453,9 @@ class MaterialsRequest_ManageRequests extends Admin_Admin {
 			}
 		}
 
-		for ($i = 0;$i < $numCols;$i++){
+		// PhpSpreadsheet column indexes start at 1 (A = 1), matching $curCol above.
+		// Starting at 0 auto-sized column Z instead of A and never reached the last column.
+		for ($i = 1;$i < $numCols;$i++){
 			$activeSheet->getColumnDimensionByColumn($i)->setAutoSize(true);
 		}
 

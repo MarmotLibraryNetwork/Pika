@@ -191,11 +191,11 @@ class MyAccount_CheckedOut extends MyAccount{
 		$gitBranch = $interface->getTemplateVariable('gitBranch');
 		$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 		->setLastModifiedBy('Pika ' . $gitBranch)
-		->setTitle("Office 2007 XLSX Document")
-		->setSubject("Office 2007 XLSX Document")
-		->setDescription("Office 2007 XLSX, generated using PHP.")
-		->setKeywords("office 2007 openxml php")
-		->setCategory("Checked Out Items");
+		->setTitle('Office 2007 XLSX Document')
+		->setSubject('Office 2007 XLSX Document')
+		->setDescription('Office 2007 XLSX, generated using PHP.')
+		->setKeywords('office 2007 openxml php')
+		->setCategory('Checked Out Items');
 
 		$activeSheet = $objPHPExcel->setActiveSheetIndex(0);
 		$curRow = 1;
