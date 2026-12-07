@@ -121,13 +121,12 @@ class TaxonomyObject extends \Action
         $interface->assign('maps_key',               $mapsKey);
         // Shared fields
         $interface->assign('geolocation',            $this->taxonomyObject->getGeolocation());
-        // person, corporate_body, & event related fields
-        if($this->taxonomyObject->termWithoutFieldPrefix['vocabulary'] != "geo_location") {
-            $interface->assign('related_place',          $this->taxonomyObject->getRelatedPlace());
-            $interface->assign('related_organization',   $this->taxonomyObject->getRelatedOrganization());
-            $interface->assign('related_person',         $this->taxonomyObject->getRelatedPerson());
-            $interface->assign('related_event',          $this->taxonomyObject->getRelatedEvent());
-        }
+        // Related terms, including reverse links from other terms (Place.php re-assigns related_place).
+        $interface->assign('related_place',          $this->taxonomyObject->getRelatedPlace());
+        $interface->assign('related_organization',   $this->taxonomyObject->getRelatedOrganization());
+        $interface->assign('related_person',         $this->taxonomyObject->getRelatedPerson());
+        $interface->assign('related_event',          $this->taxonomyObject->getRelatedEvent());
+        $interface->assign('related_reverse_more',   $this->taxonomyObject->getReverseOverflowCounts());
         // subjects
         if($this->taxonomyObject->termWithoutFieldPrefix['vocabulary'] != "person") {
             $interface->assign('subjects',               $this->taxonomyObject->getSubjects());

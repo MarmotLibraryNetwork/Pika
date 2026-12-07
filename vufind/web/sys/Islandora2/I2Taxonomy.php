@@ -257,15 +257,25 @@ abstract class I2Taxonomy implements TaxonomyObjectInterface
         return $result ?: null;
     }
 
+    /** Reverse keys added in Pika-JSON 1.3.0 for place, organization and event terms (field_ prefix removed). */
+    private const TYPED_REVERSE_KEYS = ['related_place_reverse', 'related_organization_reverse', 'related_event_reverse'];
+
     /**
-     * Collect reverse related-person links (field_related_person_reverse), grouped by the host
-     * term's vocabulary: 'person', 'corporate_body', or 'event'.
+     * Collect reverse links: other terms that point at this term but aren't linked back from it.
      *
-     * Each entry points at the host term (the record that owns the paragraph) and carries the
-     * relation worded from this term's side. Hosts flagged linked_forward are skipped, as are
-     * duplicate hosts and host paragraph entries that are about someone other than this term.
+     * Sources:
+     *   - field_related_person_reverse (person terms): related_person_bundle paragraphs on other terms.
+     *   - field_related_place_reverse, field_related_organization_reverse, field_related_event_reverse
+     *     (place, organization and event terms): typed-relation fields on other terms, wrapped as
+     *     {total, count, items[]} and capped at 50 items.
      *
-     * @return array{person: array[], corporate_body: array[], event: array[]}
+     * Entries are grouped by the host term's vocabulary so each host shows in the matching panel.
+     * Each entry points at the host and carries the relation worded from this term's side. Hosts
+     * flagged linked_forward are skipped, as are duplicate hosts and, for paragraphs, entries about
+     * someone other than this term. Hosts from vocabularies Pika has no page for (e.g. library)
+     * are skipped in the typed lists.
+     *
+     * @return array{person: array[], corporate_body: array[], event: array[], geo_location: array[]}
      */
     private function getReverseRelations(): array
     {
@@ -273,7 +283,7 @@ abstract class I2Taxonomy implements TaxonomyObjectInterface
             return $this->reverseRelations;
         }
 
-        $buckets   = ['person' => [], 'corporate_body' => [], 'event' => []];
+        $buckets   = ['person' => [], 'corporate_body' => [], 'event' => [], 'geo_location' => []];
         $thisTid   = (string)($this->getTid() ?? '');
         $seenHosts = [];
 
@@ -297,26 +307,95 @@ abstract class I2Taxonomy implements TaxonomyObjectInterface
             }
             $seenHosts[$hostTid] = true;
 
-            $vocab   = strtolower($host['vocabulary'] ?? 'person');
-            $bucket  = isset($buckets[$vocab]) ? $vocab : 'person';
-            $segment = ISLANDORA2_VOCAB_URL_MAP[$vocab] ?? 'Person';
-            $entry   = [
-                'tid'            => (int)$hostTid,
-                'name'           => $host['name'] ?? '',
-                'url'            => '/Archive2/' . $segment . '/' . urlencode($hostTid),
-                'thumbnail'      => $host['thumbnail']['url'] ?? null,
-                'relation'       => $match['relation'] ?? null,
-                'relation_label' => self::reverseRelationLabel($match['relation'] ?? null, $match['relation_label'] ?? null),
-                'direction'      => 'reverse',
-            ];
-            $note = $r['related_person_note'] ?? null;
-            if (is_string($note) && $note !== '') {
-                $entry['note'] = $note;
+            $vocab  = strtolower($host['vocabulary'] ?? 'person');
+            $bucket = isset($buckets[$vocab]) ? $vocab : 'person';
+            $buckets[$bucket][] = $this->buildReverseEntry($host, $match['relation'] ?? null, $match['relation_label'] ?? null, $r['related_person_note'] ?? null);
+        }
+
+        foreach (self::TYPED_REVERSE_KEYS as $key) {
+            foreach (self::asList($this->termWithoutFieldPrefix[$key]['items'] ?? null) as $r) {
+                $host    = $r['host'] ?? null;
+                $hostTid = (string)($host['tid'] ?? '');
+                $vocab   = strtolower($host['vocabulary'] ?? '');
+                if ($hostTid === '' || !empty($r['linked_forward']) || isset($seenHosts[$hostTid]) || !isset($buckets[$vocab])) {
+                    continue;
+                }
+                $seenHosts[$hostTid] = true;
+                $buckets[$vocab][]   = $this->buildReverseEntry($host, $r['relation'] ?? null, $r['relation_label'] ?? null, null);
             }
-            $buckets[$bucket][] = $entry;
         }
 
         return $this->reverseRelations = $buckets;
+    }
+
+    /**
+     * Build a display entry for a reverse link, pointing at the host term.
+     *
+     * @param array        $host     Host term: tid, name, vocabulary, optional thumbnail.
+     * @param mixed        $relation Relation code, or a list of codes when the host links with several.
+     * @param mixed        $label    Relation label, or a list of labels matching $relation.
+     * @param string|null  $note     Optional note from the host's paragraph.
+     * @return array
+     */
+    private function buildReverseEntry(array $host, mixed $relation, mixed $label, ?string $note): array
+    {
+        $relations = is_array($relation) ? array_values($relation) : [$relation];
+        $labels    = is_array($label) ? array_values($label) : [$label];
+        $wording   = [];
+        foreach ($relations as $i => $code) {
+            $wording[] = self::reverseRelationLabel(is_string($code) ? $code : null, is_string($labels[$i] ?? null) ? $labels[$i] : null);
+        }
+
+        $hostTid = (string)$host['tid'];
+        $vocab   = strtolower($host['vocabulary'] ?? 'person');
+        $segment = ISLANDORA2_VOCAB_URL_MAP[$vocab] ?? 'Person';
+        $entry   = [
+            'tid'            => (int)$hostTid,
+            'name'           => $host['name'] ?? '',
+            'url'            => '/Archive2/' . $segment . '/' . urlencode($hostTid),
+            'thumbnail'      => $host['thumbnail']['url'] ?? null,
+            'relation'       => is_string($relations[0] ?? null) ? $relations[0] : null,
+            'relation_label' => implode(', ', array_unique($wording)),
+            'direction'      => 'reverse',
+        ];
+        if (is_string($note) && $note !== '') {
+            $entry['note'] = $note;
+        }
+        return $entry;
+    }
+
+    /**
+     * Number of reverse links left out of the place, organization and event reverse lists, by the
+     * panel they would appear in. Pika-JSON caps each host vocabulary's items and reports the full
+     * count in by_vocabulary. Person reverse links aren't capped.
+     *
+     * Keys are 'person', 'corporate_body', 'event' and 'geo_location'. Hosts from vocabularies Pika
+     * has no panel for (e.g. library) aren't counted. When a list has no by_vocabulary breakdown
+     * (Pika-JSON before 1.3.1), its overflow is reported under 'other'.
+     *
+     * @return array<string, int> Only keys with a count above zero.
+     */
+    public function getReverseOverflowCounts(): array
+    {
+        $more = [];
+        foreach (self::TYPED_REVERSE_KEYS as $key) {
+            $list = $this->termWithoutFieldPrefix[$key] ?? null;
+            if (!is_array($list)) {
+                continue;
+            }
+            if (is_array($list['by_vocabulary'] ?? null)) {
+                foreach ($list['by_vocabulary'] as $vocab => $counts) {
+                    $vocab = strtolower((string)$vocab);
+                    if (!isset(ISLANDORA2_VOCAB_URL_MAP[$vocab]) || !is_array($counts)) {
+                        continue;
+                    }
+                    $more[$vocab] = ($more[$vocab] ?? 0) + max(0, (int)($counts['total'] ?? 0) - (int)($counts['count'] ?? 0));
+                }
+            } else {
+                $more['other'] = ($more['other'] ?? 0) + max(0, (int)($list['total'] ?? 0) - (int)($list['count'] ?? 0));
+            }
+        }
+        return array_filter($more);
     }
 
     /**
@@ -383,16 +462,13 @@ abstract class I2Taxonomy implements TaxonomyObjectInterface
      */
     public function getRelatedPlace(): mixed
     {
-        if(!array_key_exists('related_place', $this->termWithoutFieldPrefix)) {
+        $reverse = $this->getReverseRelations()['geo_location'];
+        if(!array_key_exists('related_place', $this->termWithoutFieldPrefix) && empty($reverse)) {
             return false;
         }
 
         $places   = $this->termWithoutFieldPrefix['related_place'] ?? null;
         $addlInfo = $this->termWithoutFieldPrefix['related_place_addl_info'] ?? null;
-
-        if (empty($places) && empty($addlInfo)) {
-            return null;
-        }
 
         // A single place arrives as an associative array with a 'tid' key; wrap it.
         if (is_array($places) && isset($places['tid'])) {
@@ -428,10 +504,7 @@ abstract class I2Taxonomy implements TaxonomyObjectInterface
             ];
         }
 
-        if(array_key_exists('tid', $result)) {
-            $result = [$result];
-        }
-
+        $result = $this->appendReverseEntries($result, $reverse);
         return $result ?: null;
     }
 
