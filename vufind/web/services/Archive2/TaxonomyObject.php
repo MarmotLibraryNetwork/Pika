@@ -99,30 +99,29 @@ class TaxonomyObject extends \Action
 
         // Named variables for templates.
         $interface->assign('tid',                    $this->taxonomyObject->getTid());
-        $interface->assign('term_title',             $this->taxonomyObject->getTitle());
+        $interface->assign('term_title',             $this->taxonomyObject->getTitle()); // Gets translated to html entities
         $interface->assign('term_description',       $this->taxonomyObject->getDescription());
         $interface->assign('vocabulary_name',        $this->taxonomyObject->getVocabularyName());
         $vocabularyMachineName = $this->taxonomyObject->getVocabularyMachineName();
         $interface->assign('vocabulary_machine_name', $vocabularyMachineName);
-        $vocabularyLabels = [
-            'corporate_body' => 'Organization',
-            'person'         => 'Person',
-            'place'          => 'Place',
-            'event'          => 'Event',
-        ];
-        $interface->assign('vocabulary_label', $vocabularyLabels[$vocabularyMachineName] ?? ucwords(str_replace('_', ' ', $vocabularyMachineName)));
+        $interface->assign('vocabulary_label', \getTaxonomyVocabularyLabel($vocabularyMachineName));
+        // The id the Add to favorites button hands back to Archive2 AJAX. It matches what
+        // Islandora2TaxonomyTermDriver::getUniqueID() emits in search results, so both routes
+        // into showSaveToListForm() normalize to the same stored tax_{vocabulary}:{tid}.
+        $interface->assign('termListEntryDomId', 'islandora2-term-' . ($vocabularyMachineName ?: 'term') . '-' . $this->taxonomyObject->getTid());
         $interface->assign('is_shown_in_search',     $this->taxonomyObject->isShownInSearch());
-        $interface->assign('pika_usage',             $this->taxonomyObject->getPikaUsage());
+        //$interface->assign('pika_usage',             $this->taxonomyObject->getPikaUsage());
         $interface->assign('pid',                    $this->taxonomyObject->getPid());
         $interface->assign('thumbnail',              $this->taxonomyObject->getThumbnail());
         $interface->assign('breadcrumbText',         $this->taxonomyObject->getTitle());
         $interface->assign('lastsearch',             $_SESSION['lastArchive2SearchURL'] ?? false);
+        \assignArchive2SearchResultsNavigation();
         $interface->assign('archivePage',            true);
         $interface->assign('showExploreMore',        true);
         $interface->assign('maps_key',               $mapsKey);
         // Shared fields
         $interface->assign('geolocation',            $this->taxonomyObject->getGeolocation());
-        // person, corperate_body, event related fileds
+        // person, corporate_body, & event related fields
         if($this->taxonomyObject->termWithoutFieldPrefix['vocabulary'] != "geo_location") {
             $interface->assign('related_place',          $this->taxonomyObject->getRelatedPlace());
             $interface->assign('related_organization',   $this->taxonomyObject->getRelatedOrganization());
@@ -159,6 +158,9 @@ class TaxonomyObject extends \Action
         $islandoraBaseUrl = rtrim($configArray['Islandora2']['url'] ?? '', '/');
         $interface->assign('islandora_taxonomy_url',          $islandoraBaseUrl . '/taxonomy/term/' . $this->tid);
         $interface->assign('islandora_taxonomy_pika_json_url', $islandoraBaseUrl . '/pika-json/taxonomy/' . $this->tid);
+
+        $cacheReloadUrl = getTaxonomyAbsoluteUrl($this->taxonomyObject) . '?reload=true';
+        $interface->assign('cache_reload_url', $cacheReloadUrl);
 
     }
 

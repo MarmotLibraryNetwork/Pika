@@ -63,7 +63,6 @@ class Admin_ArchiveRequests extends ObjectEditor {
 		return Archive2\ArchiveRequest::getObjectStructure();
 	}
 	function getAllowableRoles(){
-
 		return ['opacAdmin', 'archives'];
 	}
 	function getPrimaryKeyColumn(){

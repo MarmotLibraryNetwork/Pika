@@ -43,17 +43,10 @@ use Pika\Logger;
  */
 class Archive_LegacyRedirect extends Action
 {
-    /**
-     * Legacy entity PIDs are namespaced by their type (e.g. "place:2455"), and objects never
-     * use these namespaces. This maps each entity namespace to its Islandora 2 taxonomy
-     * vocabulary machine name, so the PID prefix alone routes an entity to the right lookup.
-     */
-    private const ENTITY_PID_NAMESPACE_VOCAB_MAP = [
-        'person'       => 'person',
-        'place'        => 'geo_location',
-        'event'        => 'event',
-        'organization' => 'corporate_body',
-    ];
+    // The legacy entity namespace => vocabulary map now lives in sys/Islandora2/Functions.php as
+    // ISLANDORA2_LEGACY_ENTITY_NAMESPACE_VOCAB_MAP, reached through
+    // getVocabularyForLegacyEntityPid(). It is shared with the D-5399 user list migration, which
+    // needs the same rule and should not have to load a controller to get it.
 
     private Logger $logger;
 
@@ -111,8 +104,7 @@ class Archive_LegacyRedirect extends Action
      */
     private function resolveTarget(string $pid): ?array
     {
-        $namespace = strtolower(explode(':', $pid, 2)[0]);
-        $vocab     = self::ENTITY_PID_NAMESPACE_VOCAB_MAP[$namespace] ?? null;
+        $vocab = getVocabularyForLegacyEntityPid($pid);
 
         // Entities: taxonomy terms keyed by field_pid.
         if ($vocab !== null) {
@@ -135,11 +127,11 @@ class Archive_LegacyRedirect extends Action
         [$nid, $displayModel] = $node;
         $segment = ISLANDORA2_DISPLAY_MODEL_URL_MAP[strtolower($displayModel)] ?? null;
         if ($segment === null) {
-            $this->logger->warning('No Archive2 URL segment found for display model; using ArchiveObject fallback.', [
+            $this->logger->warning('No Archive2 URL segment found for display model; using Node fallback.', [
                 'pid'          => $pid,
                 'displayModel' => $displayModel,
             ]);
-            $segment = 'ArchiveObject';
+            $segment = 'Node';
         }
         return [$segment, (int)$nid];
     }
@@ -304,8 +296,13 @@ class Archive_LegacyRedirect extends Action
      * Resolve the display model name from a JSON:API node resource and its included terms.
      *
      * Prefers field_legacy_resource_type (the Islandora 1 content model name) so that
-     * postcard, magazine, and other legacy types map correctly. Falls back to field_model
-     * (the Islandora 2 media type) when the legacy field is absent.
+     * postcard, magazine, and other legacy types map correctly, but only when that name is
+     * itself a recognized key in ISLANDORA2_DISPLAY_MODEL_URL_MAP — field_legacy_resource_type
+     * also carries plain MODS genre/subject terms (e.g. "Art", "Article") that were never
+     * meant to route the URL, so trusting it unconditionally sends those objects to the
+     * Node fallback instead of their real segment. Falls back to field_model (the
+     * Islandora 2 structural media type) whenever the legacy field is absent or unmapped,
+     * mirroring I2Object::getDisplayModel().
      *
      * @param  array       $node     JSON:API node resource object (single item from data[]).
      * @param  array       $included JSON:API top-level included array.
@@ -313,17 +310,17 @@ class Archive_LegacyRedirect extends Action
      */
     private function resolveDisplayModel(array $node, array $included): ?string
     {
-        $name = $this->resolveRelationshipName($node, 'field_legacy_resource_type', $included);
-        if ($name !== null) {
-            return strtolower($name);
+        $legacyResourceType = $this->resolveRelationshipName($node, 'field_legacy_resource_type', $included);
+        if ($legacyResourceType !== null && array_key_exists(strtolower($legacyResourceType), ISLANDORA2_DISPLAY_MODEL_URL_MAP)) {
+            return strtolower($legacyResourceType);
         }
 
-        $name = $this->resolveRelationshipName($node, 'field_model', $included);
-        if ($name !== null) {
-            return strtolower($name);
+        $model = $this->resolveRelationshipName($node, 'field_model', $included);
+        if ($model !== null) {
+            return strtolower($model);
         }
 
-        return null;
+        return $legacyResourceType !== null ? strtolower($legacyResourceType) : null;
     }
 
     /**

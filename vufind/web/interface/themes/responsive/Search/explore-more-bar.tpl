@@ -15,7 +15,7 @@
 	<div class="exploreMoreContainer">
 		<div class="jcarousel-wrapper" id="exploreMoreBarScroll">
 			{* Scrolling Buttons *}
-			<button class="jcarousel-control-prev"{* data-target="-=1"*} aria-label="Previous Category"><i class="glyphicon glyphicon-chevron-left"></i></button>
+			<button class="jcarousel-control-prev"{* data-bs-target="-=1"*} aria-label="Previous Category"><i class="bi bi-chevron-left"></i></button>
 
 			<div class="exploreMoreItemsContainer jcarousel"{* data-wrap="circular" data-jcarousel="true"*}> {* noIntialize is a filter for Pika.initCarousels() *}
 				<ul>
@@ -29,10 +29,10 @@
 							</li>
 						{else}
 							<li id="exploreMore{$smarty.foreach.loop.index}" class="explore-more-option">
-								<figure class="thumbnail" title="{$exploreMoreCategory.label|escape}">
+								<figure class="thumbnail">
 									<div class="explore-more-image">
-										<a href='{$exploreMoreCategory.link}' title="{$exploreMoreCategory.label|escape}">
-											<img src="{$exploreMoreCategory.image}" alt="{$exploreMoreCategory.label|escape}">
+										<a href='{$exploreMoreCategory.link}' aria-label="{$exploreMoreCategory.label|escape}">
+											<img src="{$exploreMoreCategory.image}" alt=""{* "Alternative text of images should not be repeated as text" *}>
 										</a>
 									</div>
 									<figcaption class="explore-more-category-title">
@@ -44,7 +44,7 @@
 					{/foreach}
 				</ul>
 			</div>
-			<button class="jcarousel-control-next"{* data-target="+=1"*} aria-label="Next Category"><i class="glyphicon glyphicon-chevron-right"></i></button>
+			<button class="jcarousel-control-next"{* data-bs-target="+=1"*} aria-label="Next Category"><i class="bi bi-chevron-right"></i></button>
 		</div>
 	</div>
 

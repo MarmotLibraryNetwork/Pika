@@ -26,7 +26,7 @@
  */
 require_once ROOT_DIR . '/sys/Pika/Functions.php';
 require_once ROOT_DIR . '/sys/Archive/ArchiveRequest.php';
-use function Pika\Functions\{recaptchaGetQuestion, recaptchaCheckAnswer};
+use function Pika\Functions\{recaptchaGetQuestion, recaptchaIsValid};
 class Archive_RequestCopy extends Action{
 	function launch(){
 		global $configArray;
@@ -54,16 +54,8 @@ class Archive_RequestCopy extends Action{
 		$archiveRequestFields                   = $owningLibrary->getArchiveRequestFormStructure();
 		$archiveRequestFields['pid']['default'] = $pid; // add pid to the form
 
-		if (isset($_REQUEST['submit'])) {
-			if (isset($configArray['ReCaptcha']['privateKey'])){
-					try {
-							$recaptchaValid = recaptchaCheckAnswer();
-					} catch (Exception $e) {
-							$recaptchaValid = false;
-					}
-			}else{
-					$recaptchaValid = true;
-			}
+		if (isset($_REQUEST['submit'])){
+			$recaptchaValid = recaptchaIsValid('archive_requestcopy');
 
 			if (!$recaptchaValid) {
 					$interface->assign('captchaMessage', 'The CAPTCHA response was incorrect, please try again.');
@@ -78,43 +70,40 @@ class Archive_RequestCopy extends Action{
 
 			} else {
 				$archiveRequestFields['dateRequested']['value'] = time();
-				/** @var ArchiveRequest $newObject */
-				$newObject = $this->insertObject($archiveRequestFields);
+				/** @var ArchiveRequest $newRequest */
+				$newRequest = $this->insertObject($archiveRequestFields);
 				$interface->assign('requestSubmitted', true);
-				if ($newObject !== false){
-					$interface->assign('requestResult', $newObject);
+				if ($newRequest !== false){
+					$interface->assign('requestResult', $newRequest);
 
 					$body = $interface->fetch('Emails/archive-request.tpl');
 
 					//Find the owning library
 					$owningLibrary = new Library();
-					[$namespace]   = explode(':', $newObject->pid);
+					[$namespace]   = explode(':', $newRequest->pid);
 
 					$owningLibrary->archiveNamespace = $namespace;
 					if ($owningLibrary->find(true) && $owningLibrary->N == 1){
 						//Send a copy of the request to the proper administrator
-						if (strpos($body, 'http') === false && strpos($body, 'mailto') === false && $body == strip_tags($body)){
+						if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){
 							$body .= $configArray['Site']['url'] . $requestedObject->getRecordUrl();
-							require_once ROOT_DIR . '/sys/Mailer.php';
-							$mail = new VuFindMailer();
-							$subject = 'New Request for Copies of Archive Content';
-							$emailResult = $mail->send($owningLibrary->archiveRequestEmail, $newObject->email, $subject, $body);
+							require_once ROOT_DIR . '/sys/PikaMailer.php';
+							$mail        = new PikaMailer();
+							$subject     = 'New Request for Copies of Archive Content';
+							$emailResult = $mail->send($owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body);
 
 							if ($emailResult === true){
-								$result = [
-									'result' => true,
-									'message' => 'Your e-mail was sent successfully.'
-								];
+								// Successful send
 							} elseif (PEAR_Singleton::isError($emailResult)){
 								$interface->assign('error', "Your request could not be sent: {$emailResult->message}.");
 							} else {
 								$interface->assign('error', "Your request could not be sent due to an unknown error.");
 								global $pikaLogger;
-								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newObject->email, $subject, $body");
+								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newRequest->email, $subject, $body");
 							}
 						} else {
 							$interface->assign('error', 'Please do not include html or links within your request');
-							$newObject->delete();
+							$newRequest->delete();
 						}
 					} else {
 						$interface->assign('error', "Your request could not be sent because the library does not accept requests for copies.");
@@ -132,11 +121,9 @@ class Archive_RequestCopy extends Action{
 		$interface->assign('saveButtonText', 'Submit Request');
 		$interface->assign('archiveRequestMaterialsHeader', $owningLibrary->archiveRequestMaterialsHeader);
 
-		// Set up captcha to limit spam submission
-		if (isset($configArray['ReCaptcha']['publicKey'])) {
-				$captchaCode        = recaptchaGetQuestion();
-				$interface->assign('captcha', $captchaCode);
-		}
+		// Set up captcha to limit spam self-registrations
+		$captchaCode = recaptchaGetQuestion('archive_requestcopy');
+		$interface->assign('captcha', $captchaCode);
 
 		$fieldsForm = $interface->fetch('DataObjectUtil/objectEditForm.tpl');
 		$interface->assign('requestForm', $fieldsForm);

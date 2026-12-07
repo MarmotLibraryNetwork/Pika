@@ -213,6 +213,7 @@ class MergedGroupedWork extends CommonGroupingAlterationOperations {
 				return $groupedWorkDriver->getTitleShort();
 			}
 		}
+		return null;
 	}
 
 	function insert(){

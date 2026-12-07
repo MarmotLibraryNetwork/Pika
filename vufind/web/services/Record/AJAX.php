@@ -70,6 +70,28 @@ class Record_AJAX extends AJAXHandler {
 			if ($hasHomePickupItems){
 				$interface->assign('hasHomePickupItems', true);
 				$locations = $user->getHomePickupLocations($sourceAndId);
+				$patronLibrary = $user->getHomeLibrary();
+				if (!empty($locations) && $patronLibrary?->inSystemPickupsOnly == 1){
+					// D-5513: Patrons of in-system-pickup-only libraries (e.g. MLN1) can only hold Home Pickup items owned by their
+					// own library, and should only see the pickup locations of their own system.
+					// (Sierra's holds form doesn't tell us this; for an ineligible patron it returns every hold shelf.)
+					$homePickupInfo   = $this->getHomePickupItemInfo($sourceAndId);
+					$owningLibraryIds = $homePickupInfo['hasRegularHoldableItem'] ? [] : $this->getOwningLibraryIds($homePickupInfo['homePickupLocationCodes']);
+					if (!empty($owningLibraryIds) && !in_array($patronLibrary->libraryId, $owningLibraryIds)){
+						// Home pickup only bib owned by another library: the patron can't place the hold;
+						// no pickup dropdown is shown (see the count($locations) == 0 check below).
+						$locations             = [];
+						$homePickupNotEligible = true;
+					}else{
+						$validPickupCodes = [];
+						foreach ($user->getValidPickupBranches($recordSource) as $validPickupBranch){
+							if ($validPickupBranch instanceof Location){ // skip any 'Please Select a Location' placeholder string
+								$validPickupCodes[] = $validPickupBranch->code;
+							}
+						}
+						$locations = array_values(array_filter($locations, fn($location) => in_array($location->code, $validPickupCodes)));
+					}
+				}
 			}
 			if (!$hasHomePickupItems || $locations === false){
 				// $locations === false is for the case when there was an error reaching out to
@@ -141,7 +163,9 @@ class Record_AJAX extends AJAXHandler {
 			if (count($locations) == 0){
 				$results = [
 					'title'        => 'Unable to place hold',
-					'modalBody'    => '<p>Sorry, no copies of this title are available to your account.</p>',
+					'modalBody'    => empty($homePickupNotEligible)
+						? '<p>Sorry, no copies of this title are available to your account.</p>'
+						: '<p>Sorry, this title only has Home Pickup items, which can only be placed on hold and picked up by patrons of the library that owns them.</p>',
 					'modalButtons' => '',
 				];
 			}else{
@@ -151,7 +175,7 @@ class Record_AJAX extends AJAXHandler {
 					'modalButtons' => "<input type='submit' name='submit' id='requestTitleButton' value='Submit Hold Request' class='btn btn-primary' onclick=\"return Pika.Record.submitHoldForm();\">",
 				];
 			}
-			/*if (!empty($interface->getVariable('googleAnalyticsId'))){ // this template variable gets set in the bootstrap
+			/*if (!empty($interface->getTemplateVariable('googleAnalyticsId'))){ // this template variable gets set in the bootstrap
 				$results['modalButtons'] = "<input type='submit' name='submit' id='requestTitleButton' value='Submit Hold Request' class='btn btn-primary' onclick=\"trackHoldTitleClick('{$sourceAndId}'); return Pika.Record.submitHoldForm();\">";
 			}*/
 
@@ -172,6 +196,83 @@ class Record_AJAX extends AJAXHandler {
 	 * @param string[] $autoCancels The array of notices to add to
 	 * @return string[] The array of notices
 	 */
+	/**
+	 * D-5513: Determine from the grouped work's related record data whether a bib has any holdable items that aren't
+	 * Home Pickup items, and the location codes of its Home Pickup items.
+	 *
+	 * The related record lists the Home Pickup items (homePickupLocations) by shelf location, call number and status,
+	 * so they are matched against the record's items (itemDetails) on those values.
+	 *
+	 * @param SourceAndId $sourceAndId
+	 * @return array ['hasRegularHoldableItem' => bool, 'homePickupLocationCodes' => string[]]
+	 */
+	private function getHomePickupItemInfo(SourceAndId $sourceAndId){
+		$info         = [
+			'hasRegularHoldableItem'  => false,
+			'homePickupLocationCodes' => [],
+		];
+		$recordDriver = RecordDriverFactory::initRecordDriverById($sourceAndId);
+		if (empty($recordDriver) || !$recordDriver->isValid()){
+			$info['hasRegularHoldableItem'] = true; // can't tell; don't block the patron
+			return $info;
+		}
+		$relatedRecord = $recordDriver->getGroupedWorkDriver()->getRelatedRecord($sourceAndId->getSourceAndId());
+
+		// Count the home pickup items by shelf location, call number and status (several items can share these)
+		$homePickupItemCounts = [];
+		foreach ($relatedRecord['homePickupLocations'] ?? [] as $homePickupItem){
+			$key                        = $homePickupItem['location'] . '|' . $homePickupItem['callnumber'] . '|' . $homePickupItem['status'];
+			$homePickupItemCounts[$key] = ($homePickupItemCounts[$key] ?? 0) + 1;
+		}
+
+		foreach ($relatedRecord['itemDetails'] ?? [] as $item){
+			if (empty($item['holdable'])){
+				continue;
+			}
+			$key = $item['shelfLocation'] . '|' . $item['callNumber'] . '|' . $item['statusFull'];
+			if (!empty($homePickupItemCounts[$key])){
+				$homePickupItemCounts[$key]--;
+				$info['homePickupLocationCodes'][] = $item['locationCode'];
+			}else{
+				$info['hasRegularHoldableItem'] = true;
+			}
+		}
+		return $info;
+	}
+
+	/**
+	 * The ids of the libraries that own items with the given location codes. An item's location code starts with its
+	 * owning location's code, so the location with the longest matching code is the owner.
+	 *
+	 * @param string[] $itemLocationCodes
+	 * @return int[]
+	 */
+	private function getOwningLibraryIds(array $itemLocationCodes){
+		$locations = [];
+		$location  = new Location();
+		if ($location->find()){
+			while ($location->fetch()){
+				if (!empty($location->code)){
+					$locations[$location->code] = $location->libraryId;
+				}
+			}
+		}
+
+		$owningLibraryIds = [];
+		foreach (array_unique($itemLocationCodes) as $itemLocationCode){
+			$ownerCode = null;
+			foreach ($locations as $code => $libraryId){
+				if (stripos($itemLocationCode, $code) === 0 && ($ownerCode === null || strlen($code) > strlen($ownerCode))){
+					$ownerCode = $code;
+				}
+			}
+			if ($ownerCode !== null){
+				$owningLibraryIds[] = $locations[$ownerCode];
+			}
+		}
+		return array_unique($owningLibraryIds);
+	}
+
 	private function getAutoCancelHoldMessages($patronLibrary, array $autoCancels = []){
 		if (!empty($patronLibrary->showHoldCancelDate)){
 			global $interface;
@@ -253,15 +354,36 @@ class Record_AJAX extends AJAXHandler {
 			//The user is already logged in
 
 			if (!empty($_REQUEST['campus'])){
-				//Check to see what account we should be placing a hold for
+				//Check to see what account we should be placing a hold for.
 				//Rather than asking the user for this explicitly, we do it based on the pickup location
 				$campus               = $_REQUEST['campus'];
 				$cancelDate           = empty($_REQUEST['canceldate']) ? null : trim($_REQUEST['canceldate']);
 				$patron               = null;
-				$doingStaffPlacedHold = !empty($_REQUEST['patronBarcode']);
 				$isHomePickupHold     = !empty($_REQUEST['hasHomePickupItems']) && ($_REQUEST['hasHomePickupItems'] == '1' || $_REQUEST['hasHomePickupItems'] == 'true');
+				$doingStaffPlacedHold = false;
+
+				if (!empty($_REQUEST['patronBarcode'])){
+					if (is_array($_REQUEST['patronBarcode'])){
+						// Prevent malicious attempts to pass an array in this field.
+						$this->logger->warn('Array passed to patronBarcode for place Hold');
+						return [
+							'success' => false,
+							'message' => 'Invalid patron barcode to place the hold for.',
+						];
+					}
+					$patronBarcode        = trim(strip_tags($_REQUEST['patronBarcode'] ?? ''));
+					$doingStaffPlacedHold = $patronBarcode !== ''; // works like empty(), but also excluded "0"
+				}
 
 				if (!$doingStaffPlacedHold){
+					if (!empty($_REQUEST['patronBarcode'])){
+						// Catch cases where inputted patron barcode is space characters; or spam HTML tags
+						return [
+							'success' => false,
+							'message' => 'Invalid patron barcode to place the hold for.',
+						];
+					}
+
 					if (!empty($_REQUEST['selectedUser'])){
 						$selectedUserId = $_REQUEST['selectedUser'];
 						if (is_numeric($selectedUserId)){ // we expect an id
@@ -278,7 +400,7 @@ class Record_AJAX extends AJAXHandler {
 							}
 						}
 					}else{
-						//block below sets the $patron variable to place the hold through pick-up location. (shouldn't be needed anymore. plb 10-27-2015)
+						//The block below sets the $patron variable to place the hold through the pick-up location. (shouldn't be needed anymore. plb 10-27-2015)
 						$location = new Location();
 						/** @var Location[] $userPickupLocations */
 						$userPickupLocations = $location->getPickupBranches($user);
@@ -316,9 +438,19 @@ class Record_AJAX extends AJAXHandler {
 					];
 				}
 				else{
+					if ($isHomePickupHold && !$doingStaffPlacedHold){
+						// A hold on a bib that also has regular holdable items isn't flagged as a Home Pickup hold, so that the
+						// patron can still change its pickup location on My Holds. Only holds on bibs with nothing but Home Pickup
+						// items keep the flag, which locks their pickup location to the owning library.
+						require_once ROOT_DIR . '/services/SourceAndId.php';
+						$recordSource = $_REQUEST['recordSource'] ?? $source ?? null;
+						$sourceAndId  = new SourceAndId(empty($recordSource) ? $shortId : $recordSource . ':' . $shortId);
+						if ($this->getHomePickupItemInfo($sourceAndId)['hasRegularHoldableItem']){
+							$isHomePickupHold = false;
+						}
+					}
 					if ($doingStaffPlacedHold){
-						$patronBarcode = trim(strip_tags($_REQUEST['patronBarcode']));
-						$return        = $user->staffPlacedHold($patronBarcode, $shortId, $campus, $cancelDate, $_REQUEST['selectedItem'] ?? null, $_REQUEST['volume'] ?? null, $isHomePickupHold);
+						$return = $user->staffPlacedHold($patronBarcode, $shortId, $campus, $cancelDate, $_REQUEST['selectedItem'] ?? null, $_REQUEST['volume'] ?? null, $isHomePickupHold);
 					}elseif (isset($_REQUEST['selectedItem'])){
 						$return = $patron->placeItemHold($shortId, $_REQUEST['selectedItem'], $campus, $cancelDate);
 					}elseif (isset($_REQUEST['volume'])){
@@ -367,7 +499,7 @@ class Record_AJAX extends AJAXHandler {
 						if (!$doingStaffPlacedHold){
 							$homeLibrary          = $patron->getHomeLibrary();
 							$canUpdateContactInfo = $homeLibrary->allowProfileUpdates == 1;
-							// set update permission based on active library's settings. Or allow by default.
+							// set update permission based on the active library's settings. Or allow by default.
 							$canChangeNoticePreference = $homeLibrary->showNoticeTypeInProfile == 1;
 							// when user preference isn't set, they will be shown a link to account profile. this link isn't needed if the user can not change notification preference.
 							$interface->assign('canUpdate', $canUpdateContactInfo && !isset($_REQUEST['autologout'])); //Don't allow updating if the auto log out has been set (because the user will be logged out instead).
@@ -409,7 +541,7 @@ class Record_AJAX extends AJAXHandler {
 			}
 
 			if (isset($_REQUEST['autologout']) && !(isset($results['needsItemLevelHold']) && $results['needsItemLevelHold'])){
-				// Only go through the auto-logout when the holds process is completed. Item level holds require another round of interaction with the user.
+				// Only go through the auto-logout when the place hold process is completed. Item level holds require another round of interaction with the user.
 				$masqueradeMode = UserAccount::isUserMasquerading();
 				if ($masqueradeMode){
 					require_once ROOT_DIR . '/services/MyAccount/Masquerade.php';
@@ -450,8 +582,8 @@ class Record_AJAX extends AJAXHandler {
 		}else{
 			$results = [
 				'title'        => 'Please log in',
-				'modalBody'    => "You must be logged in.  Please close this dialog and login before scheduling this item.",
-				'modalButtons' => ""
+				'modalBody'    => 'You must be logged in.  Please close this dialog and login before scheduling this item.',
+				'modalButtons' => ''
 			];
 		}
 		return $results;

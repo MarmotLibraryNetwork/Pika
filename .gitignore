@@ -109,7 +109,7 @@ documentation/~*.tmp
 
 # File-watcher mishaps #
 ########################
-*.min.min.js
+#*.min.min.js
 
 # Compiled DPLA Feed #
 ######################
@@ -153,9 +153,9 @@ CLAUDE.md
 .claude
 .claude/*
 .mcp.json
+.playwright-mcp
 
 # NPM
 ###############################
+# package.json and package-lock.json are committed; they define the SASS/CSS build toolchain
 node_modules
-package.json
-package-lock.json

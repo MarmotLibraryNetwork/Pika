@@ -72,13 +72,27 @@ class Report_StudentReport extends Report_Report {
 			$interface->assign('reportDateTime', $filemtime);
 			$fhnd = fopen($reportDir . '/' . $selectedReport, 'r');
 			if ($fhnd){
-				while (($data = fgetcsv($fhnd)) !== false){
+				//Read as RFC 4180; the default escape of "\" makes fgetcsv treat a title
+				//ending in a backslash as an escaped quote and swallow the next field
+				while (($data = fgetcsv($fhnd, 0, ',', '"', '')) !== false){
+					//fgetcsv returns array(null) for a blank line
+					if ($data === [null]){
+						continue;
+					}
 					$okToInclude = true;
 					if ($showOverdueOnly){
+						//A patron who owes a fine but has nothing checked out still gets a row, 
+						//so the amount owed is reported; see the "No items are checked out"
+						//branch of SierraReports.java. Every item column on those rows is blank,
+						//including the due date, so there is nothing to test, and they are always
+						//kept. Around a sixth of all rows are these, and for some schools all of
+						//them are, so do not fold this into the comparison below
 						$dueDate = $data[12];
-						$dueTime = strtotime($dueDate);
-						if ($dueTime >= $now){
-							$okToInclude = false;
+						if ($dueDate !== ''){
+							$dueTime = strtotime($dueDate);
+							if ($dueTime >= $now){
+								$okToInclude = false;
+							}
 						}
 					}
 					if ($okToInclude || count($fileData) == 0){
@@ -93,23 +107,22 @@ class Report_StudentReport extends Report_Report {
 		}
 
 		if (isset($_REQUEST['download'])){
+			//Build the file from the filtered rows rather than streaming it from disk,
+			//so the length has to be measured from what is actually sent
+			$csvHnd = fopen('php://temp', 'r+');
+			foreach ($fileData as $row){
+				//An empty escape keeps this RFC 4180, so quotes are doubled rather than
+				//backslash escaped and a value ending in a backslash still reads back
+				fputcsv($csvHnd, $row, ',', '"', '', "\r\n");
+			}
+			rewind($csvHnd);
+			$csvContents = stream_get_contents($csvHnd);
+			fclose($csvHnd);
+
 			header('Content-Type: text/csv');
 			header('Content-Disposition: attachment; filename=' . $selectedReport);
-			header('Content-Length:' . filesize($reportDir . '/' . $selectedReport));
-			foreach ($fileData as $row){
-				foreach ($row as $index => $cell){
-					if ($index != 0){
-						echo ',';
-					}
-					if (str_contains($cell, ',')){
-						echo '"' . $cell . '"';
-					}else{
-						echo $cell;
-					}
-
-				}
-				echo "\r\n";
-			}
+			header('Content-Length:' . strlen($csvContents));
+			echo $csvContents;
 			exit;
 		}
 

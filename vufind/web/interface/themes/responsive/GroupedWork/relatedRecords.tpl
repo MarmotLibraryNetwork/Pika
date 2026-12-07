@@ -1,5 +1,5 @@
 {strip}
-	<table class="table table-striped table-condensed">
+	<table class="table table-striped table-sm">
 		<thead>
 		<tr>
 			{display_if_inconsistent array=$relatedRecords key="publicationDate"}
@@ -34,7 +34,7 @@
 		</tr>
 		</thead>
 		{foreach from=$relatedRecords item=relatedRecord key=index}
-			<tr{if $promptAlternateEdition && $index===0} class="danger"{/if}>
+			<tr{if $promptAlternateEdition && $index===0} class="table-danger"{/if}>
 				{* <td>
 				{$relatedRecord.holdRatio}
 				</td> *}
@@ -58,7 +58,11 @@
 {*				{/display_if_inconsistent}*}
 				<td>
 					{include file='GroupedWork/statusIndicator.tpl' statusInformation=$relatedRecord viewingIndividualRecord=1}
-					{include file='GroupedWork/copySummary.tpl' summary=$relatedRecord.itemSummary totalCopies=$relatedRecord.copies itemSummaryId=$relatedRecord.id recordViewUrl=$relatedRecord.url inEditionsTable=true}
+					{if $relatedRecord.source == 'overdrive'}
+						{include file='OverDrive/copySummary.tpl' relatedRecords=[$relatedRecord] itemSummaryId=$relatedRecord.id}
+					{else}
+						{include file='GroupedWork/copySummary.tpl' summary=$relatedRecord.itemSummary totalCopies=$relatedRecord.copies itemSummaryId=$relatedRecord.id recordViewUrl=$relatedRecord.url inEditionsTable=true}
+					{/if}
 				</td>
 				{display_if_set array=$relatedRecords key="abridged"}
 					<td>{if $relatedRecord.abridged}Abridged{/if}</td>
@@ -68,9 +72,9 @@
 						<a href="{$relatedRecord.url}" class="btn btn-sm btn-info">More Info</a>
 						{foreach from=$relatedRecord.actions item=curAction}
 							{if empty($curAction.url)} {* For accessibility, use buttons instead of <a> when there is no URL *}
-								<button {if $curAction.onclick}onclick="{$curAction.onclick}"{/if} class="btn btn-sm btn-default" {if $curAction.alt}title="{$curAction.alt}"{/if}>{$curAction.title}</button>
+								<button {if $curAction.onclick}onclick="{$curAction.onclick}"{/if} class="btn btn-sm btn-outline-secondary" {if $curAction.alt}title="{$curAction.alt}"{/if}>{$curAction.title}</button>
 							{else}
-								<a href="{$curAction.url}" {if $curAction.onclick}onclick="{$curAction.onclick}"{/if} class="btn btn-sm btn-default" {if $curAction.alt}title="{$curAction.alt}"{/if}>{$curAction.title}</a>
+								<a href="{$curAction.url}" {if $curAction.onclick}onclick="{$curAction.onclick}"{/if} class="btn btn-sm btn-outline-secondary" {if $curAction.alt}title="{$curAction.alt}"{/if}>{$curAction.title}</a>
 							{/if}
 						{/foreach}
 					</div>

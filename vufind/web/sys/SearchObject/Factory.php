@@ -54,6 +54,48 @@ class SearchObjectFactory {
 	}
 
 	/**
+	 * deminifySerialized
+	 *
+	 * Safely reconstitute a search object from the serialized minSO data stored in
+	 * SearchEntry::$search_object. Restricts unserialize() to the minSO class to
+	 * prevent PHP object injection, and fails cleanly (logging and returning false)
+	 * if the stored data is missing, corrupt, or not a valid minSO instance.
+	 *
+	 * @access  public
+	 * @param   string|null  $serializedMinSO   Serialized minSO data from the database.
+	 * @return  mixed                           The search object on success, false otherwise
+	 */
+	static function deminifySerialized($serializedMinSO){
+		global $pikaLogger;
+		$logger = $pikaLogger->withName(__CLASS__);
+
+		if (empty($serializedMinSO)){
+			$logger->error('Cannot load saved search: no serialized search data was stored');
+			return false;
+		}
+
+		try {
+			$minSO = unserialize($serializedMinSO, ['allowed_classes' => ['minSO']]);
+		} catch (\Throwable $e){
+			$logger->error('Failed to unserialize saved search: ' . $e->getMessage());
+			return false;
+		}
+
+		if (!($minSO instanceof minSO)){
+			// This catches both corrupted data (false) and disallowed classes (which has result : __PHP_Incomplete_Class)
+			$logger->error('Failed to load saved search: stored data is not a valid minSO object');
+			return false;
+		}
+
+		try {
+			return self::deminify($minSO);
+		} catch (\Throwable $e){
+			$logger->error('Failed to deminify saved search: ' . $e->getMessage());
+			return false;
+		}
+	}
+
+	/**
 	 * deminify
 	 *
 	 * Construct an appropriate Search Object from a MinSO object.
@@ -89,10 +131,20 @@ class SearchObjectFactory {
 		if (!isset($objectCache[$type])){
 			$objectCache[$type] = self::initSearchObject($type);
 		}
+		if ($objectCache[$type] === false){
+			return false;
+		}
 
-		// Populate and return the deminified object:
-		$objectCache[$type]->deminify($minSO);
-		//MDN 1/5/2015 return a clone of the search object since we may deminify several search objects in a single page load. 
-		return clone $objectCache[$type];
+		// Populate and return the deminified object.
+		//
+		// Return a clone of the search object since we may deminify several search
+		// objects in a single page load.  Deminify the clone rather than the cached object: the
+		// cache is only here to save repeating the constructor, and deminifying into it left each
+		// search carrying whatever the one before it had set, because purge() clears only some of
+		// the properties deminify() goes on to assign.  Search History deminifies every row of the
+		// list in a single request.
+		$searchObject = clone $objectCache[$type];
+		$searchObject->deminify($minSO);
+		return $searchObject;
 	}
 }

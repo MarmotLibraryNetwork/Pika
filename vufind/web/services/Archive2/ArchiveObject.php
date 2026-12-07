@@ -50,14 +50,15 @@ class ArchiveObject extends \Action
         'video'            => 'video',
     ];
 
+    /** Values accepted for defaultArchiveCollectionBrowseMode and the archive2CollectionDisplayMode cookie. */
+    public const COLLECTION_DISPLAY_MODES = ['covers', 'list'];
+
     /** Roles that identify subjects/participants rather than production staff. */
     private const NON_PRODUCTION_TEAM_ROLES = [
         'attendee', 'artist', 'child', 'correspondence recipient', 'employee',
         'interviewee', 'member', 'parade marshal', 'parent', 'participant',
         'performer', 'president', 'rodeo royalty', 'described', 'author', 'sibling',
-        'spouse', 'pictured', 'student',
-
-        'photographer', // on postcards, this related person would end up in acknowledgments section
+        'spouse', 'pictured', 'student', 'photographer', // on postcards, this related person would end up in acknowledgments section
         // linked agents will display in Details section.
 
     ]; //TODO replace use with one the arrays below
@@ -80,9 +81,7 @@ class ArchiveObject extends \Action
 
     ];
     /** MARC three-letter relator codes for non-production roles — populate to switch filter from role names. */
-    private const NON_PRODUCTION_RELATOR_CODES = [
-
-    ];
+    private const NON_PRODUCTION_RELATOR_CODES = [ ];
 
     /** Loads the media object from the `id` query parameter. */
     public function __construct()
@@ -117,9 +116,6 @@ class ArchiveObject extends \Action
 
         parent::display($mainContentTemplate, $pageTitle, $sidebarTemplate);
     }
-
-    /** Values accepted for defaultArchiveCollectionBrowseMode and the archive2CollectionDisplayMode cookie. */
-    public const COLLECTION_DISPLAY_MODES = ['covers', 'list'];
 
     /**
      * Resolves how collection child-object grids should be displayed: the user's
@@ -353,6 +349,7 @@ class ArchiveObject extends \Action
         // breadcrumb
         $interface->assign('breadcrumbText', $title);
         $interface->assign('lastsearch', $_SESSION['lastArchive2SearchURL'] ?? false);
+        \assignArchive2SearchResultsNavigation();
         $displayModel = $this->mediaObject->getDisplayModel();
         $interface->assign('display_model', $displayModel ? ucfirst($displayModel) : null);
 
@@ -735,6 +732,53 @@ class ArchiveObject extends \Action
         }
 
         return self::MODEL_VIEWER_MAP[$model] ?? null;
+    }
+
+    /**
+     * Builds Cantaloupe IIIF URLs for this object's child images, for the
+     * open_seadragon_multi viewer.
+     *
+     * The Cantaloupe image server has no access control of its own: anyone who has
+     * one of these URLs can fetch the full-resolution image directly, forever,
+     * regardless of Pika's own viewing-restriction check (and regardless of whether
+     * wrapper.tpl later decides not to render the viewer markup that would have
+     * embedded them). So only build URLs for the child images when the current
+     * patron is actually allowed to view the parent object itself; otherwise return
+     * an empty list so nothing restricted ever reaches the page.
+     */
+    protected function buildChildImageServiceUrls(): array
+    {
+        global $configArray;
+
+        if (!$this->canCurrentUserView()) {
+            $this->logger->info('Skipping service_file_url construction; a viewing restriction is in effect.', ['nid' => $this->mediaObject->getNodeId()]);
+            return [];
+        }
+
+        $serviceFileUrls = [];
+        foreach ($this->mediaObject->getChildObjects() as $childObject) {
+            if ($childObject->getObjectModel() !== 'image') {
+                continue;
+            }
+
+            $serviceFile = $childObject->getServiceFile();
+            if (!$serviceFile || !isset($serviceFile->fileUrl)) {
+                // Skip rather than emit a null: an empty tileSources entry gives
+                // OpenSeadragon a broken frame in the sequence.
+                $this->logger->warning('Service file not found for child image.', ['nid' => $childObject->getNodeId()]);
+                continue;
+            }
+
+            $baseUrl = $configArray['Islandora2']['url'] ?? '';
+            if (empty($baseUrl)) {
+                $this->logger->error('Islandora2 URL not configured; cannot build child image URL.', ['nid' => $childObject->getNodeId()]);
+                continue;
+            }
+
+            $serviceFileUrls[] = rtrim($baseUrl, '/') . "/cantaloupe/iiif/2/" . urlencode($serviceFile->fileUrl);
+        }
+
+        return $serviceFileUrls;
     }
 
     /**
@@ -1598,7 +1642,7 @@ class ArchiveObject extends \Action
         $response   = curl_exec($ch);
         $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curlError  = curl_error($ch);
-        curl_close($ch);
+        // curl_close($ch); - deprecated in PHP 8.5, the CurlHandle frees itself
         if ($response === false || $statusCode !== 200) {
             $this->logger->error('fetchTranscriptText failed.', [
                 'url'        => $url,

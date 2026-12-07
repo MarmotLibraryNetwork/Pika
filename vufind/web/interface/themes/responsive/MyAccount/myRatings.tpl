@@ -23,7 +23,12 @@
 						<th style="min-width: 80px;">{translate text='Date'}</th>
 						<th>{translate text='Title'}</th>
 						<th>{translate text='Author'}</th>
-						<th style="min-width: 130px; white-space: nowrap;">{translate text='Star Rating'}</th>
+						{* 140px holds all six star labels on one line. Each label is 22px -- an 18px svg
+						   plus a 2px transparent focus border on each side -- and the "remove rating" X is
+						   a sixth label, so six of them need 132px. The old 130px was sized for five and
+						   wrapped the fifth star onto a second line whenever the X was showing.
+						    140px was sufficient for Mozzilla Firefox. 149px is needed for Google Chrome *}
+						<th style="min-width: 149px; white-space: nowrap;">{translate text='Star Rating'}</th>
 						<th>&nbsp;</th>
 					</tr>
 					</thead>
@@ -53,10 +58,10 @@
 								>
 									{include file='MyAccount/star-rating.tpl' id=$rating.groupedWorkId ratingData=$rating.ratingData ratingTitle=$rating.title}
 								</div>
-								<p style="white-space: normal">{$rating.review}</p>
+								{if !empty($rating.review)}<p style="white-space: normal">{$rating.review}</p>{/if}
 							</td>
 							<td>
-								<span class="btn btn-xs btn-warning" onclick="return Pika.GroupedWork.clearUserRating('{$rating.groupedWorkId}');">Delete</span>
+								<button type="button" class="btn btn-xs btn-warning" onclick="return Pika.GroupedWork.clearUserRating('{$rating.groupedWorkId}');">Delete</button>
 							</td>
 						</tr>
 					{/foreach}
@@ -100,7 +105,7 @@
 			{/if}
 			{if $notInterested}
 				<h2 class="h3">{translate text='Not Interested'}</h2>
-				<table class="myAccountTable table stripe" id="notInterestedTable">
+				<table class="myAccountTable table table-striped" id="notInterestedTable">
 					<thead>
 					<tr>
 						<th>Date</th>
@@ -115,7 +120,7 @@
 							<td><span data-date="{$notInterestedTitle.dateMarked}">{$notInterestedTitle.dateMarked|date_format}</span></td>
 							<td><a href="{$notInterestedTitle.link}">{$notInterestedTitle.title}</a></td>
 							<td>{$notInterestedTitle.author}</td>
-							<td><span class="btn btn-xs btn-warning" onclick="return Pika.GroupedWork.clearNotInterested('{$notInterestedTitle.id}');">Clear</span></td>
+							<td><button type="button" class="btn btn-xs btn-warning" onclick="return Pika.GroupedWork.clearNotInterested('{$notInterestedTitle.id}');">Clear</button></td>
 						</tr>
 					{/foreach}
 					</tbody>

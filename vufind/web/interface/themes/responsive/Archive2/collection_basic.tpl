@@ -1,8 +1,8 @@
 
 {strip}
-	<div class="col-xs-12">
+	<div class="col-sm-12">
 		{* Search Navigation *}
-		{include file="Archive/search-results-navigation.tpl"}
+		{include file="Archive2/search-results-navigation.tpl"}
 		<h1 role="heading" aria-level="1" class="h2">{$title}</h1>
 
 		{if $can_view == false}
@@ -12,9 +12,9 @@
 		{* Thumbnail and description *}
 		<div class="row">
 			{if $thumbnail}
-			<div class="col-xs-12">
+			<div class="col-sm-12">
 				{if $thumbnail_link}<a href="{$thumbnail_link}">{/if}
-				<img src="{$thumbnail}" class="img-responsive" alt="{$title|escape}">
+				<img src="{$thumbnail}" class="img-fluid" alt="{$title|escape}">
 				{if $thumbnail_link}</a>{/if}
 			
 			{/if}
@@ -26,7 +26,7 @@
 		{* Child objects grid *}
 		{if $collectionChildren}
 		<div class="row collection-row-spacer">
-			<div class="col-xs-12">
+			<div class="col-sm-12">
 				{if $recordCount}
 				<p>{$recordCount} items in this collection.</p>
 				{/if}
@@ -39,7 +39,7 @@
 			{include file="Archive2/partials/collection-item.tpl"}
 			{/foreach}
 		</div>
-		{if $pageLinks.all}<div class="pagination">{$pageLinks.all}</div>{/if}
+		{include file="Archive2/components/collection-pager.tpl"}
 		{/if}
 
 		{/if}

@@ -74,7 +74,7 @@ abstract class ScreenScrapingDriver implements DriverInterface {
 			if ($header == null) {
 				global $interface;
 				/** @var string $gitBranch */
-				$gitBranch = $interface->getVariable('gitBranch');
+				$gitBranch = $interface->getTemplateVariable('gitBranch');
 				if (substr($gitBranch, -1) == "\n"){
 					$gitBranch = substr($gitBranch, 0, -1);
 				}
@@ -131,7 +131,7 @@ abstract class ScreenScrapingDriver implements DriverInterface {
 	 */
 	public function _close_curl() {
 		if ($this->curl_connection) {
-			curl_close($this->curl_connection);
+			// curl_close($this->curl_connection); - deprecated in PHP 8.5, the CurlHandle frees itself
 			unset($this->curl_connection);
 		}
 		if (!empty($this->cookieJar) && file_exists($this->cookieJar)) {

@@ -56,10 +56,14 @@ class Lion extends Sierra {
 	public function getSelfRegistrationFields(){
 		global $library;
 		// get library code
-		$location            = new Location();
-		$location->libraryId = $library->libraryId;
-		$location->find(true);
-		//if (!$location){
+		$location                         = new Location();
+		$location->libraryId              = $library->libraryId;
+		$location->validHoldPickupBranch  = true;
+		$location->validSelfRegHomeBranch = true;
+		if (!$location->find(true)){
+			$this->logger->error('No valid home location found for Self Registration');
+		}
+				//if (!$location){
 			//return ['success'=>false, 'barcode'=>''];
 		//}
 		$homeLibraryCode = $location->code;

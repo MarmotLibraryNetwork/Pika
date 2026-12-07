@@ -94,7 +94,7 @@ class Person extends TaxonomyObject
         // already normalized and assigned by parent::launch().
         $genealogyLink = $person->getGenealogyLink();
         if ($genealogyLink) {
-            $existingLinks = $interface->getVariable('links') ?? [];
+            $existingLinks = $interface->getTemplateVariable('links') ?? [];
             $interface->assign('links', array_merge([$genealogyLink], $existingLinks) ?: null);
         }
 
@@ -102,8 +102,6 @@ class Person extends TaxonomyObject
         $genealogyPerson = $this->loadGenealogyPerson($person);
         $interface->assign('obituaries', $this->loadObituaries($genealogyPerson));
         $interface->assign('burial',     $this->loadBurialData($genealogyPerson));
-
-        $interface->assign('taxonomy_type_template', 'taxonomy_person');
 
         $title = $this->taxonomyObject->getTitle();
         parent::display('taxonomy_person.tpl', $title);

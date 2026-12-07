@@ -221,7 +221,13 @@ class PersonTaxonomy extends I2Taxonomy
     /** Degree discipline or field of study (field_degree_discipline). */
     public function getDegreeDiscipline(): ?string
     {
-        return $this->termWithoutFieldPrefix['degree_discipline'] ?? null;
+        $degree_discipline = null;
+        if(is_array($this->termWithoutFieldPrefix['degree_discipline'])) {
+            $degree_discipline = implode(', ', $this->termWithoutFieldPrefix['degree_discipline']);
+        } elseif (is_string($this->termWithoutFieldPrefix['degree_discipline'])) {
+            $degree_discipline = $this->termWithoutFieldPrefix['degree_discipline'];
+        }
+        return $degree_discipline;
     }
 
     /** Graduation date string (field_graduation_date). */

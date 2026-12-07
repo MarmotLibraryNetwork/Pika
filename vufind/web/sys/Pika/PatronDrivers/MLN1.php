@@ -51,6 +51,7 @@ class MLN1 extends Sierra {
 	 * @param Library $library
 	 * @return array
 	 */
+/* Commented out for new setting work
 	protected function getSelfRegHomeLocations(Library $library): array{
 		$homeLocations = parent::getSelfRegHomeLocations($library);
 		if ($library->subdomain == 'evld' && !empty($homeLocations)){
@@ -58,7 +59,7 @@ class MLN1 extends Sierra {
 			$homeLocations = array_filter($homeLocations, fn($code) => !in_array($code, ['evall', 'evgll', 'evb']), ARRAY_FILTER_USE_KEY);
 		}
 		return $homeLocations;
-	}
+	}*/
 
 	public function getSelfRegistrationFields(){
 		/** @var Library $library */
@@ -102,15 +103,17 @@ class MLN1 extends Sierra {
 
 		// vail fields
 		if ($libSubDomain == 'vail'/* || $libSubDomain == 'vail2'*/){
-			$fields[] = [
-				'property'    => 'altaddress',
-				'type'        => 'text',
-				'label'       => 'Physical Address',
-				'description' => 'Physical Address.',
-				'maxLength'   => 40,
-				'required'    => false
-			];
-		}
+			foreach ($fields as &$field) {
+				if ($field['property'] === 'email') {
+					$field['required'] = true;
+				}
+				if ($field['property'] === 'primaryphone') {
+					$field['required'] = true;
+					$field['label']    = 'Primary phone';
+					unset($field['simplePhoneUS']); // Allow international phone numbers with spaces. See D-5442
+					}
+			}
+	}
 
 		return $fields;
 	}

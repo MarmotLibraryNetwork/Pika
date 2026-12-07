@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 require_once ROOT_DIR . '/sys/Recommend/RecommendationFactory.php';
+require_once ROOT_DIR . '/sys/Search/SearchSources.php';
 
 /**
  * Search Object abstract base class.
@@ -42,6 +43,14 @@ abstract class SearchObject_Base {
 	protected $defaultSortByType = [];
 	/** @var string */
 	protected string $searchSource = 'none'; // should be overridden by all extended classes
+	/**
+	 * Whether this object took its search source from the saved search it was deminified from,
+	 * rather than falling back to the class default.  Searches saved before the source was stored
+	 * with them carry none, and callers that have a better guess to hand may use it instead.
+	 *
+	 * @var bool
+	 */
+	protected bool $searchSourceRestored = false;
 
 	// Page number
 	protected $page = 1;
@@ -216,6 +225,17 @@ abstract class SearchObject_Base {
 	 */
 	public function getSearchSource(){
 		return $this->searchSource;
+	}
+
+	/**
+	 * Did the search source come from the saved search this object was deminified from?  False
+	 * means the class default is in use, either because this is not a restored search or because
+	 * it was saved before the source was stored with it.
+	 *
+	 * @return bool
+	 */
+	public function hasRestoredSearchSource(): bool{
+		return $this->searchSourceRestored;
 	}
 
 	/**
@@ -1429,6 +1449,29 @@ abstract class SearchObject_Base {
 	}
 
 	/**
+	 * Restore the source a saved search was made under, so the search is scoped, and linked back
+	 * to, the way the patron left it rather than the way the class defaults to (D-5474).
+	 *
+	 * The source only means anything in a context that still offers it: configuration changes, and
+	 * a search restored under a different library than it was made in, can leave a value that no
+	 * longer resolves to a scope.  Fall back to the class default rather than scope the search to
+	 * something that no longer exists.  Searches saved before the source was stored with them
+	 * carry none, and fall back the same way.
+	 *
+	 * Called by every deminify() - the Islandora search objects override the whole method rather
+	 * than extending this one.
+	 *
+	 * @access  protected
+	 * @param   minSO  $minified     A minSO object
+	 */
+	protected function restoreSearchSource(minSO $minified){
+		if (!empty($minified->ss) && SearchSources::isValidSearchSource($minified->ss)){
+			$this->searchSource         = $minified->ss;
+			$this->searchSourceRestored = true;
+		}
+	}
+
+	/**
 	 * Initialize the object from a minified one stored in a cookie or database.
 	 *  Needs to be kept up-to-date with the minSO object at the end of this file.
 	 *
@@ -1450,6 +1493,7 @@ abstract class SearchObject_Base {
 		$this->filterList   = $minified->f;
 		$this->searchType   = $minified->ty;
 		$this->sort         = $minified->sr;
+		$this->restoreSearchSource($minified);
 
 		// Search terms, we need to expand keys
 		$tempTerms = $minified->t;
@@ -1496,20 +1540,28 @@ abstract class SearchObject_Base {
 		$dupSaved  = false;
 		foreach ($searchHistory as $oldSearch) {
 			// Deminify the old search
-			$minSO     = unserialize($oldSearch->search_object);
-			$dupSearch = SearchObjectFactory::deminify($minSO);
+			$dupSearch = SearchObjectFactory::deminifySerialized($oldSearch->search_object);
+			if ($dupSearch === false){
+				// Corrupt or unreadable entry; can't compare it for duplication, skip it
+				continue;
+			}
 			// See if the classes and urls match
-			if (get_class($dupSearch) && get_class($this) &&
+			if (get_class($dupSearch) == get_class($this) &&
 			$dupSearch->renderSearchUrl() == $this->renderSearchUrl()) {
 				// Is the older search saved?
 				if ($oldSearch->saved) {
-					// Flag for later
-					$dupSaved = true;
-					// Record the details
-					$this->searchId    = $oldSearch->id;
-					$this->savedSearch = true;
+					if (UserAccount::isLoggedIn() && $oldSearch->user_id == UserAccount::getActiveUserId()) {
+						// Only claim a saved search when the user is logged in.
+						// (Not just a session Id match.)
+
+						// Flag for later
+						$dupSaved = true;
+						// Record the details
+						$this->searchId    = $oldSearch->id;
+						$this->savedSearch = true;
+					}
 				} else {
-					// Delete this search
+					// The old search is a duplicate of the current search, so delete the old search
 					$oldSearch->delete();
 				}
 			}
@@ -1552,8 +1604,10 @@ abstract class SearchObject_Base {
 			$currentSessionId = session_id();
 			if ($search->session_id == $currentSessionId || $search->user_id == UserAccount::getActiveUserId()) {
 				// They do, deminify it to a new object.
-				$minSO = unserialize($search->search_object);
-				$savedSearch = SearchObjectFactory::deminify($minSO);
+				$savedSearch = SearchObjectFactory::deminifySerialized($search->search_object);
+				if ($savedSearch === false){
+					return null;
+				}
 				return $savedSearch;
 			} else {
 				// Just get out, we don't need to show an error
@@ -1589,8 +1643,12 @@ abstract class SearchObject_Base {
 				//   rights to view this search
 				if ($forceReload || $search->session_id == session_id() || (UserAccount::isLoggedIn() && $search->user_id == UserAccount::getActiveUserId())){
 					// They do, deminify it to a new object.
-					$minSO       = unserialize($search->search_object);
-					$restoredSearch = SearchObjectFactory::deminify($minSO);
+					$restoredSearch = SearchObjectFactory::deminifySerialized($search->search_object);
+					if ($restoredSearch === false){
+						global $pikaLogger;
+						$pikaLogger->withName(__CLASS__)->error("Failed to restore search using $search->id, could not deminify saved search data");
+						return new PEAR_Error('Attempt to access invalid search ID');
+					}
 
 					// Now redirect to the URL associated with the saved search;
 					// this simplifies problems caused by mixing different classes
@@ -1630,7 +1688,7 @@ abstract class SearchObject_Base {
 	 * @var string $searchSource
 	 * @return  boolean
 	 */
-	public function init(string $searchSource = null){
+	public function init(?string $searchSource = null){
 		// Start the timer
 		$this->initTime = microtime(true);
 
@@ -2190,7 +2248,7 @@ abstract class SearchObject_Base {
 	 * @param string|null $groupJoin
 	 * @return array
 	 */
-	private function parseBooleanSearchClauses(string $searchTerm, string $groupJoin = null){
+	private function parseBooleanSearchClauses(string $searchTerm, ?string $groupJoin = null){
 		$clauses       = [];
 		$searchPhrases = preg_split('/(?:\s(AND NOT|OR NOT|AND|OR|NOT)\s)/', $searchTerm, 0, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
 		// Split by boolean phrases so that we have search phrases on their own; as well as the boolean operator without surrounding spaces
@@ -2506,35 +2564,56 @@ abstract class SearchObject_Base {
 		return $url;
 	}
 
+	/**
+	 * Escape a filter value for safe inclusion inside a double-quoted Solr/Lucene
+	 * phrase query. Without this, a value containing a literal '"' (e.g., a subject
+	 * heading like Anderson, E. E. "Ernie".) truncates the phrase early, and the
+	 * remaining unescaped quote breaks the query, silently returning no results.
+	 *
+	 * @param   string  $value
+	 * @return  string
+	 */
+	protected function escapeSolrPhraseValue(string $value): string{
+		$value = str_replace('\\', '\\\\', $value);  // escape backslashes first
+		return str_replace('"', '\\"', $value);      // then escape quotes
+	}
+
 }//End of SearchObject_Base
 
 /**
  * ****************************************************
  *
  * A minified search object used exclusively for trimming
- *  a search object down to it's barest minimum size
+ *  a search object down to its barest minimum size
  *  before storage in a cookie or database.
  *
- * It's still contains enough data granularity to
+ * It still contains enough data granularity to
  *  programmatically recreate search urls.
  *
- * This class isn't intended for general use, but simply
+ * This class isn't intended for general use but simply
  *  a way of storing/retrieving data from a search object:
  *
- * eg. Store
+ * e.g., Store
  * $searchHistory[] = serialize($this->minify());
  *
- * eg. Retrieve
+ * e.g., Retrieve
  * $searchObject  = SearchObjectFactory::initSearchObject();
- * $searchObject->deminify(unserialize($search));
+ * $searchObject->deminify(unserialize($serializedMinSO, ['allowed_classes' => ['minSO']]));
  *
  */
 class minSO {
-	public $t = [];  // search terms
-	public $f = [];  // search filters
-	public $hf = []; // hidden search filters
-	public $fc = []; // facet configurations
-	public $id, $i, $s, $r, $ty, $sr;
+	public $t  = [];   // search terms
+	public $f  = [];   // search filters
+	public $hf = [];   // hidden search filters
+	public $fc = [];   // facet configurations
+	public $ss = null; // search source
+	public $id;        // search id
+	public $i;         // init time - when the search was started
+	public $s;         // query time - how long the search took
+	public $r;         // result total
+	public $ty;        // search type
+	public $sr;        // sort
+	public $q;         // query
 
 	/**
 	 * Constructor. Building minified object from the
@@ -2553,6 +2632,7 @@ class minSO {
 		$this->ty = $searchObject->getSearchType();
 		$this->sr = $searchObject->getSort();
 		$this->q  = $searchObject->getQuery();
+		$this->ss = $searchObject->getSearchSource();
 
 		// Search terms, we'll shorten keys
 		$tempTerms = $searchObject->getSearchTerms();

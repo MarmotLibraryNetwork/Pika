@@ -279,7 +279,10 @@ class SearchObject_Islandora extends SearchObject_Base {
 				$current = null; // empty out in case we don't find the matching record
 				foreach ($this->indexResult['response']['docs'] as $index => $doc) {
 					if (!empty($doc['PID']) && $doc['PID'] == $currentId) {
-						$current = & $this->indexResult['response']['docs'][$index];
+						// A copy, not a reference. A reference would still point into $indexResult when
+						// the next iteration runs $current = null, blanking the document out of the array
+						// that this loop is still reading.
+						$current = $this->indexResult['response']['docs'][$index];
 						break;
 					}
 				}
@@ -1368,8 +1371,10 @@ class SearchObject_Islandora extends SearchObject_Base {
 				$interface->assign('page', $page);
 
 				/** @var SearchObject_Islandora $searchObject */
-				$minSO        = unserialize($s->search_object);
-				$searchObject = SearchObjectFactory::deminify($minSO);
+				$searchObject = SearchObjectFactory::deminifySerialized($s->search_object);
+				if ($searchObject === false){
+					return;
+				}
 				$searchObject->setPage($page);
 				$searchObject->setLimit(24); // Assume 24 for Archive Searches; or // TODO: Add pagelimit to saved search?
 				//Run the search
@@ -1473,6 +1478,7 @@ class SearchObject_Islandora extends SearchObject_Base {
 		$this->sort         = $minified->sr;
 		$this->hiddenFilters= $minified->hf;
 		$this->facetConfig  = $minified->fc;
+		$this->restoreSearchSource($minified);
 
 		// Search terms, we need to expand keys
 		$tempTerms = $minified->t;
@@ -1559,7 +1565,7 @@ class SearchObject_Islandora extends SearchObject_Base {
 					}elseif (preg_match('/\\A\\[.*?\\sTO\\s.*?]\\z/', $value)){
 						$filterQuery[] = "$field:$value";
 					}elseif (!empty($value)){
-						$filterQuery[] = "$field:\"$value\"";
+						$filterQuery[] = "$field:\"" . $this->escapeSolrPhraseValue($value) . '"';
 					}
 
 				}

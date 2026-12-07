@@ -98,8 +98,8 @@ var Pika = (function(){
 			if (modalDialog.is(":visible")){
 				modalDialog.modal('hide');
 				if (callback != undefined){
-					var closeLightboxListener = modalDialog.on('hidden.bs.modal', function (e) {
-						modalDialog.off('hidden.bs.modal');
+					var closeLightboxListener = modalDialog.on('hidden.bs.modal.closeLightbox', function (e) {
+						modalDialog.off('hidden.bs.modal.closeLightbox');
 						callback();
 					});
 				}
@@ -405,7 +405,7 @@ var Pika = (function(){
 						}
 						, autoClose > 1 ? autoClose : 3000);
 			}else if (refreshAfterClose) {
-				modalDialog.on('hide.bs.modal', function(){
+				modalDialog.off('hide.bs.modal.refreshAfterClose').one('hide.bs.modal.refreshAfterClose', function(){
 					location.reload(true)
 				})
 			}
@@ -421,7 +421,7 @@ var Pika = (function(){
 					confirmFunction();
 				}
 			});
-			$("#modalDialog").on('shown.bs.modal', function() {
+			$("#modalDialog").off('shown.bs.modal.confirm').one('shown.bs.modal.confirm', function() {
 				$("#confirm-button").focus();
 			});
 			this.showMessageWithButtons('Confirm?', message, button);
@@ -476,29 +476,44 @@ var Pika = (function(){
 		},
 
 		submitAccessibilityReport: function(){
-			$.post('/Help/AJAX?method=submitAccessibilityReport', $("#accessibilityReport").serialize(),
-					function(data){
-						Pika.showMessage(data.title, data.message,0, true);
-					},
-					'json').fail(Pika.ajaxFail);
+			pikaExecuteRecaptcha(window.pikaRecaptchaAction || 'accessibility_report', function(token) {
+				var $form = $('#accessibilityReport');
+				$form.find('input[name="g-recaptcha-response"]').remove();
+				$('<input type="hidden" name="g-recaptcha-response">').val(token).appendTo($form);
+				$.post('/Help/AJAX?method=submitAccessibilityReport', $form.serialize(),
+						function(data){
+							Pika.showMessage(data.title, data.message, 0, true);
+						},
+						'json').fail(Pika.ajaxFail);
+			});
 			return false;
 		},
 
 		submitOverDriveForm: function() {
-			$.post('/Help/AJAX?method=submitOverDriveForm', $("#overdriveSupport").serialize(),
-					function(data){
-						Pika.showMessage(data.title, data.message, 0, true);
-					},
-					'json').fail(Pika.ajaxFail);
+			pikaExecuteRecaptcha(window.pikaRecaptchaAction || 'overdrive_support', function(token) {
+				var $form = $('#overdriveSupport');
+				$form.find('input[name="g-recaptcha-response"]').remove();
+				$('<input type="hidden" name="g-recaptcha-response">').val(token).appendTo($form);
+				$.post('/Help/AJAX?method=submitOverDriveForm', $form.serialize(),
+						function(data){
+							Pika.showMessage(data.title, data.message, 0, true);
+						},
+						'json').fail(Pika.ajaxFail);
+			});
 			return false;
 		},
 
 		submitOverDrivePurchaseRequest: function() {
-			$.post('/Help/AJAX?method=submitOverDrivePurchaseForm', $("#overdrivePurchaseRequest").serialize(),
-					function(data){
-						Pika.showMessage(data.title, data.message, 0, true);
-					},
-					'json').fail(Pika.ajaxFail);
+			pikaExecuteRecaptcha(window.pikaRecaptchaAction || 'overdrive_purchase', function(token) {
+				var $form = $('#overdrivePurchaseRequest');
+				$form.find('input[name="g-recaptcha-response"]').remove();
+				$('<input type="hidden" name="g-recaptcha-response">').val(token).appendTo($form);
+				$.post('/Help/AJAX?method=submitOverDrivePurchaseForm', $form.serialize(),
+						function(data){
+							Pika.showMessage(data.title, data.message, 0, true);
+						},
+						'json').fail(Pika.ajaxFail);
+			});
 			return false;
 		},
 
@@ -551,4 +566,35 @@ var Pika = (function(){
 	// }
 
 }(Pika || {}));
+
+/**
+ * Global reCAPTCHA v3 helper used by all form submit handlers.
+ *
+ * Runs the risk assessment for the given action and passes the resulting token
+ * to callback(token). If the reCAPTCHA API is not loaded (key not configured,
+ * slow network, etc.) callback(false) is called immediately so the server-side
+ * check can handle the missing token gracefully. The same happens if execute()
+ * rejects (invalid site key, network failure) — callback must always run, or the
+ * caller's submit handler would stall with no request sent and no error shown.
+ *
+ * @param {string}   action   - reCAPTCHA action name matching the server-side
+ *                              expectedAction (e.g. 'email', 'selfreg', 'sms').
+ *                              Shown in the Google admin console for analytics.
+ * @param {Function} callback - Receives the token string, or false on failure.
+ */
+function pikaExecuteRecaptcha(action, callback) {
+	if (typeof grecaptcha === 'undefined' || !window.pikaRecaptchaSiteKey) {
+		callback(false);
+		return;
+	}
+	grecaptcha.ready(function() {
+		// The failure handler is passed as the second argument to then() rather than
+		// chained as a catch(). A chained catch() also fires when callback() itself
+		// throws, which would run the caller's callback a second time with false and
+		// leave it acting on a bogus token.
+		grecaptcha.execute(window.pikaRecaptchaSiteKey, {action: action})
+			.then(function(token) { callback(token); },
+				function() { callback(false); });
+	});
+}
 

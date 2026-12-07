@@ -1,26 +1,33 @@
 {
   "version": "2.0.0",
   "tasks": [
-    // ─── Less (no minification) without auto-prefixing ───────────────────────
-    // Mirrors the PhpStorm file watcher of the same name.
-    // Scope: all *.less EXCEPT css/bootstrap/** and css/lib/**,
-    //        but re-includes css/lib/tablesorter/*.
-    // Per-file command (run in file's own directory):
-    //   lessc <file>.less <file>.tmpcss --no-color --strict-imports
+    // All tasks run the scripts in the root package.json (Terminal → Run Task…).
+    // Prerequisite: npm install
     //
-    // Prerequisite: npm install --save-dev chokidar
+    // The watchers are started manually; they do not run on folder open.
+
+    // ─── SASS watcher (npm run watch:sass) ────────────────────────────────────
+    // Mirrors the PhpStorm "SCSS (Pika build)" file watcher. dart-sass writes
+    // main.css and main.min.css in one pass, so there is nothing to autoprefix or
+    // minify afterwards.
+    // Scope: any *.scss under vufind/web/interface/themes.
+    // Per-file command (run at the repository root):
+    //   node build/css/build.mjs --file=<path>
+    //
+    // Rebuilds only the theme that owns the saved file. A change to a shared
+    // responsive partial still needs a full `npm run build` before committing.
     {
-      "label": "Watch Less (no minification, no autoprefixer)",
-      "type": "shell",
-      "command": "node .vscode/watch-less.js",
+      "label": "Watch SASS (theme scss → main.css + main.min.css)",
+      "type": "npm",
+      "script": "watch:sass",
       "isBackground": true,
       "presentation": {
         "reveal": "silent",
         "panel": "dedicated",
-        "label": "Less Watcher"
+        "label": "SASS Watcher"
       },
       "problemMatcher": {
-        "owner": "less",
+        "owner": "sass",
         "fileLocation": "absolute",
         "pattern": {
           "regexp": "^(.+) in (.+) on line (\\d+), column (\\d+):$",
@@ -31,88 +38,74 @@
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "\\[less\\] Watching",
-          "endsPattern": "\\[less\\]  (→|✗)"
+          "beginsPattern": "\\[sass\\] Watching",
+          "endsPattern": "\\[sass\\]  (→|✗)"
         }
-      },
-      "runOptions": {
-        "runOn": "folderOpen"
       }
-    }
+    },
 
-    ,
-    // ─── PostCSS Autofixer ────────────────────────────────────────────────────
-    // Stage 2 of the Less → CSS pipeline. Mirrors the PhpStorm "PostCSS Autofixer" watcher.
-    // Scope: any file named exactly "main.tmpcss" in any directory.
+    // ─── UglifyJS watcher (npm run watch:js) ──────────────────────────────────
+    // Scope: any *.js file directly in vufind/web/interface/themes/responsive/js/pika,
+    //        excluding files already ending in .min.js.
     // Per-file command (run in file's own directory):
-    //   postcss main.tmpcss --use autoprefixer -o main.css --no-map
-    //
-    // Prerequisites: npm install --save-dev postcss postcss-cli autoprefixer chokidar
+    //   uglifyjs <file>.js -o <file>.min.js
+    // then re-runs merge_javascript.php to rebuild pika.min.js.
     {
-      "label": "Watch PostCSS Autofixer (main.tmpcss → main.css)",
-      "type": "shell",
-      "command": "node .vscode/watch-postcss.js",
+      "label": "Watch UglifyJS Minifier (pika js → min.js)",
+      "type": "npm",
+      "script": "watch:js",
       "isBackground": true,
       "presentation": {
         "reveal": "silent",
         "panel": "dedicated",
-        "label": "PostCSS Watcher"
+        "label": "UglifyJS Watcher"
       },
       "problemMatcher": {
-        "owner": "postcss",
+        "owner": "uglifyjs",
         "fileLocation": "absolute",
         "pattern": {
-          "regexp": "^(.+) in (.+) on line (\\d+), column (\\d+):$",
-          "message": 1,
-          "file": 2,
-          "line": 3,
-          "column": 4
+          "regexp": "^(WARN|ERROR): (.+)$",
+          "severity": 1,
+          "message": 2
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "\\[postcss\\] Watching",
-          "endsPattern": "\\[postcss\\]  (→|✗)"
+          "beginsPattern": "\\[uglifyjs\\] Watching",
+          "endsPattern": "\\[uglifyjs\\]  (→|✗)"
         }
-      },
-      "runOptions": {
-        "runOn": "folderOpen"
       }
-    }
+    },
 
-    ,
-    // ─── CleanCSS Minifier ────────────────────────────────────────────────────
-    // Stage 3 (final) of the Less → CSS pipeline. Mirrors "CleanCSS Minifier" watcher.
-    // Scope: any file named exactly "main.css" in any directory.
-    // Per-file command (run in file's own directory):
-    //   cleancss -O2 main.css -o main.min.css
-    //
-    // Prerequisites: npm install --save-dev clean-css-cli chokidar
+    // Starts both watchers together.
     {
-      "label": "Watch CleanCSS Minifier (main.css → main.min.css)",
-      "type": "shell",
-      "command": "node .vscode/watch-cleancss.js",
-      "isBackground": true,
-      "presentation": {
-        "reveal": "silent",
-        "panel": "dedicated",
-        "label": "CleanCSS Watcher"
-      },
-      "problemMatcher": {
-        "owner": "cleancss",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(.+)$",
-          "message": 1
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "\\[cleancss\\] Watching",
-          "endsPattern": "\\[cleancss\\]  (→|✗)"
-        }
-      },
-      "runOptions": {
-        "runOn": "folderOpen"
-      }
+      "label": "Watch All",
+      "dependsOn": [
+        "Watch SASS (theme scss → main.css + main.min.css)",
+        "Watch UglifyJS Minifier (pika js → min.js)"
+      ],
+      "problemMatcher": []
+    },
+
+    // ─── One-shot builds ──────────────────────────────────────────────────────
+    {
+      "label": "Build all theme CSS",
+      "type": "npm",
+      "script": "build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build core theme CSS (responsive)",
+      "type": "npm",
+      "script": "build:core",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Vendor frontend assets",
+      "type": "npm",
+      "script": "vendor",
+      "problemMatcher": []
     }
   ]
 }

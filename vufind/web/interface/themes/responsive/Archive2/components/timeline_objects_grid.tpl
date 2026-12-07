@@ -20,7 +20,7 @@
 					{if $collectionChild.year != $current_year || $current_year == "__none__"}
 						{if $current_year != "__none__"}</div></div>{/if}
 						{assign var="current_year" value=$collectionChild.year}
-						<div class="collection-timeline-year col-xs-12">
+						<div class="collection-timeline-year col-sm-12">
 						<h2 class="timeline-year-heading h4">{if $collectionChild.year}{$collectionChild.year}{else}Unknown date{/if}</h2>
 						<div class="row">
 					{/if}
@@ -34,17 +34,19 @@
 			{/if}
 		</div>
 		{if $pageCount > 1}
-			<div class="text-center">
-				<ul class="pagination pagination-sm timeline-pager">
+			<nav class="d-flex justify-content-center" aria-label="Timeline pages">
+				<ul class="pagination collection-pager">
 					{if $page > 1}
-						<li><a href="#" onclick="return Pika.Archive2.gotoTimelinePage({$page} - 1);">&laquo; Previous</a></li>
+						<li class="page-item"><a class="page-link" href="#" onclick="return Pika.Archive2.gotoTimelinePage(1);">&laquo; First</a></li>
+						<li class="page-item"><a class="page-link" href="#" onclick="return Pika.Archive2.gotoTimelinePage({$page} - 1);">&lsaquo; Previous</a></li>
 					{/if}
-					<li class="disabled"><span>Page {$page} of {$pageCount}</span></li>
+					<li class="page-item disabled"><span class="page-link">Page {$page} of {$pageCount}</span></li>
 					{if $page < $pageCount}
-						<li><a href="#" onclick="return Pika.Archive2.gotoTimelinePage({$page} + 1);">Next &raquo;</a></li>
+						<li class="page-item"><a class="page-link" href="#" onclick="return Pika.Archive2.gotoTimelinePage({$page} + 1);">Next &rsaquo;</a></li>
+						<li class="page-item"><a class="page-link" href="#" onclick="return Pika.Archive2.gotoTimelinePage({$pageCount});">Last &raquo;</a></li>
 					{/if}
 				</ul>
-			</div>
+			</nav>
 		{/if}
 	{else}
 		<p>No items found{if $selectedPlaceName} for this location{/if}.</p>

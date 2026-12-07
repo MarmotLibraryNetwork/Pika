@@ -97,6 +97,10 @@ class MyAccount_CheckedOut extends MyAccount{
 					if ($hasOnlyEContentCheckOuts && !str_contains($i, 'OverDrive') && !str_contains($i, 'Hoopla')) {
 						$hasOnlyEContentCheckOuts = false;
 					}
+					// Flag when INN-Reach title lookups failed because Sierra DNA couldn't be reached
+					if (!empty($curTitle['illConnectionError'])) {
+						$interface->assign('illLoanConnectionError', true);
+					}
 					$sortTitle = !empty($curTitle['title_sort']) ? $curTitle['title_sort'] : (empty($curTitle['title'])? $this::SORT_LAST_ALPHA : $curTitle['title']);
 					$sortKey   = $sortTitle;
 					if ($selectedSortOption == 'title') {
@@ -130,7 +134,7 @@ class MyAccount_CheckedOut extends MyAccount{
 						$sortKey =  $curTitle['user'] . '-' . $sortTitle;
 					}
 					$sortKey = strtolower($sortKey);
-					$sortKey = utf8_encode($sortKey . '-' . $curTransaction);
+					$sortKey = mb_convert_encoding($sortKey . '-' . $curTransaction, 'UTF-8', 'ISO-8859-1');
 
 					$itemBarcode = $curTitle['barcode'] ?? null;
 					$itemId      = $curTitle['itemid'] ?? null;
@@ -184,7 +188,7 @@ class MyAccount_CheckedOut extends MyAccount{
 		$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 
 		// Set properties
-		$gitBranch = $interface->getVariable('gitBranch');
+		$gitBranch = $interface->getTemplateVariable('gitBranch');
 		$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 		->setLastModifiedBy('Pika ' . $gitBranch)
 		->setTitle("Office 2007 XLSX Document")

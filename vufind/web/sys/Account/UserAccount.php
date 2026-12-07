@@ -483,8 +483,10 @@ class UserAccount {
 						$primaryUser->addLinkedUser($tempUser);
 					}
 				}else{
-					$username = str_replace("’", "'",$_REQUEST['username']) ?? 'No username provided';
-					self::getLogger()->error("Error authenticating patron $username for driver {$driverName}",
+					// Invalid login attempt (bad username or password)
+					$username = str_replace("’", "'", $_REQUEST['username']) ?? 'No username provided';
+					// we replace the curly quote with a straight quote in usernames to account for iPhone smart punctuation.
+					self::getLogger()->error("Error authenticating log in attempt for inputted user name '$username' for driver $driverName",
 						['last_error' => $tempUser->toString()]);
 				}
 			} catch (UnknownAuthenticationMethodException $e){

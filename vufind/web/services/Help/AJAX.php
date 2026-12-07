@@ -19,7 +19,7 @@
 
 require_once ROOT_DIR . '/AJAXHandler.php';
 require_once ROOT_DIR . '/sys/Pika/Functions.php';
-use function Pika\Functions\{recaptchaGetQuestion, recaptchaCheckAnswer};
+use function Pika\Functions\{recaptchaGetQuestion, recaptchaIsValid};
 
 class Help_AJAX extends AJAXHandler {
 	protected $methodsThatRespondWithJSONUnstructured = [
@@ -34,15 +34,7 @@ class Help_AJAX extends AJAXHandler {
 		global $configArray;
 
 		if (isset($_REQUEST['submit'])){
-			if (isset($configArray['ReCaptcha']['privateKey'])) {
-				try{
-					$recaptchaValid = recaptchaCheckAnswer();
-				}catch (Exception $ex){
-					$recaptchaValid = false;
-				}
-			}else{
-				$recaptchaValid = true;
-			}
+			$recaptchaValid = recaptchaIsValid('overdrive_support');
 			if (!$recaptchaValid) {
 				return [
 					'title'   => 'OverDrive Support Form Not Sent',
@@ -50,8 +42,8 @@ class Help_AJAX extends AJAXHandler {
 						. "<p>Please try again.</p>",
 				];
 			}else{
-				require_once  ROOT_DIR . '/sys/Mailer.php';
-				$mail           = new VuFindMailer();
+				require_once  ROOT_DIR . '/sys/PikaMailer.php';
+				$mail           = new PikaMailer();
 				$currentLibrary = Library::getActiveLibrary();
 				if (!empty($currentLibrary->eContentSupportAddress)) {
 					$to = $currentLibrary->eContentSupportAddress;
@@ -135,15 +127,7 @@ class Help_AJAX extends AJAXHandler {
 		global $configArray;
 
 		if (isset($_REQUEST['submit'])){
-			if (isset($configArray['ReCaptcha']['privateKey'])){
-				try {
-					$recaptchaValid = recaptchaCheckAnswer();
-				} catch (Exception $ex){
-					$recaptchaValid = false;
-				}
-			}else{
-				$recaptchaValid = true;
-			}
+			$recaptchaValid = recaptchaIsValid('overdrive_purchase');
 			if (!$recaptchaValid){
 				$this->logger->info('Recaptcha validation failed for OverDrivePurchaseForm');
 				return [
@@ -152,8 +136,8 @@ class Help_AJAX extends AJAXHandler {
 						. '<p>Please try again.</p>',
 				];
 			}else{
-				require_once ROOT_DIR . '/sys/Mailer.php';
-				$mail           = new VuFindMailer();
+				require_once ROOT_DIR . '/sys/PikaMailer.php';
+				$mail           = new PikaMailer();
 				$currentLibrary = Library::getActiveLibrary();
 				if (!empty($currentLibrary->eContentSupportAddress)){
 					$to = $currentLibrary->eContentSupportAddress;
@@ -235,24 +219,15 @@ class Help_AJAX extends AJAXHandler {
 		global $configArray;
 
 		if (isset($_REQUEST['submit'])){
-			if (isset($configArray['ReCaptcha']['privateKey'])){
-				try {
-					$recaptchaValid = recaptchaCheckAnswer();
-				} catch (Exception $e){
-					$this->logger->error('ReCaptcha validation failed: ' . $e->getMessage());
-					$recaptchaValid = false;
-				}
-			}else{
-				$recaptchaValid = true;
-			}
+			$recaptchaValid = recaptchaIsValid('accessibility_report');
 			if (!$recaptchaValid){
 				return [
 					'title'   => 'Accessibility Report Not Sent',
 					'message' => "<p class='alert alert-danger'>The CAPTCHA response was incorrect.</p> <p>Please try again.</p>"
 				];
 			}else{
-				require_once ROOT_DIR . '/sys/Mailer.php';
-				$mail           = new VuFindMailer();
+				require_once ROOT_DIR . '/sys/PikaMailer.php';
+				$mail           = new PikaMailer();
 				$userLibrary    = UserAccount::getUserHomeLibrary();
 				$currentLibrary = Library::getActiveLibrary();
 				if (!empty($userLibrary->accessibilityEmail)){
@@ -284,8 +259,9 @@ class Help_AJAX extends AJAXHandler {
 				$cardNumber  = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not Entered';
 				$browser     = !empty($_REQUEST['browser']) ? strip_tags($_REQUEST['browser']) : 'Not Entered';
 				$libraryName = $userLibrary->displayName ?? $currentLibrary->displayName;
+				$problemReport = strip_tags($_REQUEST['report'] ?? '');
 				$interface->assign('libraryName', $libraryName);
-				$interface->assign('report', strip_tags($_REQUEST['report']));
+				$interface->assign('report', $problemReport);
 				$interface->assign('name', $name);
 				$interface->assign('email', $patronEmail);
 				$interface->assign('browser', $browser);
@@ -293,7 +269,8 @@ class Help_AJAX extends AJAXHandler {
 				$interface->assign('subject', $subject);
 
 				$body        = $interface->fetch('Help/accessibilityReportEmail.tpl');
-				$this->logger->info("Accessibility Issue Report sent to $libraryName", [$body]);
+				$this->logger->info("Accessibility Issue Report sent to $libraryName", [$problemReport]);
+				// Only log problem report for now to help keep barcode and email out of logs
 				$emailResult = $mail->send($to, $sendingAddress, $subject, $body, $patronEmail);
 				if (PEAR::isError($emailResult)){
 					$this->logger->error('Accessibility Report email not sent: ' . $emailResult->getMessage());
@@ -302,16 +279,17 @@ class Help_AJAX extends AJAXHandler {
 						'message' => "<p class='alert alert-danger'>We're sorry, an error occurred while submitting your report.</p>" . $emailResult->getMessage()
 					];
 				}elseif ($emailResult){
-					$this->logger->warn('Accessibility Report was sent successfully with following message: ' . $emailResult);
+					$this->logger->warn('Accessibility Report was sent successfully');
+					// Use warning level to keep successful submissions in production logging
 					return [
 						'title'   => 'Accessibility Report Sent',
-						'message' => "<p class='alert alert-success'>Your report was sent to our team.</p><p>Thank you for using the catalog.</p>"
+						'message' => "<p class='alert alert-success'>Your report was sent to our team. Thank you for using the catalog.</p>"
 					];
 				}else{
 					$this->logger->warn('There was an unknown error sending the accessibility e-mail');
 					return [
 						'title'   => 'Support Request Not Sent',
-						'message' => "<p class='alert alert-danger'>We're sorry, but your request could not be submitted to our support team at this time.</p><p>Please try again later.</p>"
+						'message' => "<p class='alert alert-danger'>We're sorry, but your request could not be submitted to our support team at this time.<br>Please try again later.</p>"
 					];
 				}
 			}
@@ -319,7 +297,7 @@ class Help_AJAX extends AJAXHandler {
 			$this->logger->warn('Accessibility Report submission without "submit" request variable set.');
 			return [
 				'title' => 'Error',
-				'message' => "<p class='alert alert-danger'>We're sorry, but your request could not be submitted to our support team at this time.</p><p>Please try again later.</p>"
+				'message' => "<p class='alert alert-danger'>We're sorry: your request could not be submitted to our support team at this time.</p><p>Please try again later.</p>"
 			];
 		}
 

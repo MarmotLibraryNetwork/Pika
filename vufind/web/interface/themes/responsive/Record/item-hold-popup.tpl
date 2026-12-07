@@ -1,9 +1,9 @@
 {strip}
-<div class="content">
+<div>
 	<form{* action="/MyAccount/HoldItems"*} method="POST" class="form">
 		<input type="hidden" name="id" id="id" value="{$id}">
 		<input type="hidden" name="patronId" id="patronId" value="{$patronId}">
-		<input type="hidden" name="patronBarcode" id="patronBarcode" value="{$patronBarcode}">
+		<input type="hidden" name="patronBarcode" id="patronBarcode" value="{$patronBarcode|escape}">{* escape helps prevent injection, e.g '" onfocus="...' *}
 		<input type="hidden" name="campus" id="campus" value="{$campus}">
 		<input type="hidden" name="canceldate" id="canceldate" value="{$canceldate}">
 		<input type="hidden" name="module" id="module" value="{$activeRecordProfileModule}">
@@ -16,7 +16,7 @@
 		{else}
 			<div class="alert alert-warning">Please select the item you would like to place a hold on.</div>
 			<ol class='hold_result_details'>
-				<select id="selectedItem" name="selectedItem" class="form-control">
+				<select id="selectedItem" name="selectedItem" class="form-select">
 					{if array_key_exists('-1', $items) == false}
 						<option class="hold_item" value="-1">Select an item</option>
 					{/if}

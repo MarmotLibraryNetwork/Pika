@@ -327,9 +327,9 @@ class GroupedWorkDriver extends RecordInterface {
 		$interface->assign('relatedManifestations', $relatedManifestations);
 
 		//Build the link URL.
-		//If there is only one record for the work we will link straight to that.
+		//If there is only one record for the work, we will link straight to that.
 		$linkUrl = $this->getMoreInfoLinkUrl();
-		$linkUrl .= '?searchId=' . $interface->get_template_vars('searchId') . '&amp;recordIndex=' . $interface->get_template_vars('recordIndex') . '&amp;page=' . $interface->get_template_vars('page');
+		$linkUrl .= '?searchId=' . $interface->getTemplateVars('searchId') . '&amp;recordIndex=' . $interface->getTemplateVars('recordIndex') . '&amp;page=' . $interface->getTemplateVars('page');
 
 		$interface->assign('summUrl', $linkUrl);
 		$interface->assign('summTitle', $this->getTitleShort());
@@ -475,7 +475,7 @@ class GroupedWorkDriver extends RecordInterface {
 		$id = $this->getUniqueID();
 		$timer->logTime("Starting to load search result for grouped work $id");
 		$interface->assign('summId', $id);
-		if (substr($id, 0, 1) == '.'){
+		if (str_starts_with($id, '.')){
 			$interface->assign('summShortId', substr($id, 1));
 		}else{
 			$interface->assign('summShortId', $id);
@@ -486,7 +486,7 @@ class GroupedWorkDriver extends RecordInterface {
 		$memoryWatcher->logMemory("Loaded related manifestations for {$this->getUniqueID()}");
 
 		//Build the link URL.
-		//If there is only one record for the work we will link straight to that.
+		//If there is only one record for the work, we will link straight to that.
 		$relatedRecords = $this->getRelatedRecords();
 		$timer->logTime('Loaded related records');
 		$memoryWatcher->logMemory('Loaded related records');
@@ -494,11 +494,12 @@ class GroupedWorkDriver extends RecordInterface {
 			$firstRecord = reset($relatedRecords);
 			$linkUrl     = $firstRecord['url'];
 			//We use resultIndex here instead of recordIndex to fix a previous/next button display issue
-			$linkUrl     .= '?searchId=' . $interface->get_template_vars('searchId') . '&amp;recordIndex=' . $interface->get_template_vars('resultIndex') . '&amp;page=' . $interface->get_template_vars('page');
+			$linkUrl     .= '?searchId=' . $interface->getTemplateVars('searchId') . '&amp;recordIndex=' . $interface->getTemplateVars('resultIndex') . '&amp;page=' . $interface->getTemplateVars('page');
+			$linkUrl .= '&amp;searchSource=' . $interface->getTemplateVars('searchSource');
 		}else{
 			//We use resultIndex here instead of recordIndex to fix a previous/next button display issue
-			$linkUrl = '/GroupedWork/' . $id . '/Home?searchId=' . $interface->get_template_vars('searchId') . '&amp;recordIndex=' . $interface->get_template_vars('resultIndex') . '&amp;page=' . $interface->get_template_vars('page');
-			$linkUrl .= '&amp;searchSource=' . $interface->get_template_vars('searchSource');
+			$linkUrl = '/GroupedWork/' . $id . '/Home?searchId=' . $interface->getTemplateVars('searchId') . '&amp;recordIndex=' . $interface->getTemplateVars('resultIndex') . '&amp;page=' . $interface->getTemplateVars('page');
+			$linkUrl .= '&amp;searchSource=' . $interface->getTemplateVars('searchSource');
 		}
 
 		$interface->assign('summUrl', $linkUrl);
@@ -1343,6 +1344,10 @@ class GroupedWorkDriver extends RecordInterface {
 	private $relatedRecords = null;
 	private $relatedItemsByRecordId = null;
 
+	/**
+	 * @param $forCovers
+	 * @return array|null
+	 */
 	public function getRelatedRecords($forCovers = false){
 		$this->loadRelatedRecords($forCovers);
 		return $this->relatedRecords;
@@ -1357,6 +1362,12 @@ class GroupedWorkDriver extends RecordInterface {
 		}
 	}
 
+	/**
+	 * Populate all the Related Records data for this Grouped Work.
+	 *
+	 * @param $forCovers  bool When loading related records for cover generation, some data population can be skipped
+	 * @return void
+	 */
 	private function loadRelatedRecords($forCovers = false){
 		global $timer;
 		global $memoryWatcher;
@@ -1410,7 +1421,7 @@ class GroupedWorkDriver extends RecordInterface {
 			}
 
 			//Sort the records based on format and then edition
-			uasort($relatedRecords, [$this, "compareRelatedRecords"]);
+			uasort($relatedRecords, [$this, 'compareRelatedRecords']);
 
 			$this->relatedRecords = $relatedRecords;
 			$timer->logTime("Finished loading related records {$this->getUniqueID()}");
@@ -1420,6 +1431,9 @@ class GroupedWorkDriver extends RecordInterface {
 	/**
 	 * The vast majority of record information is stored within the index.
 	 * This routine parses the information from the index and restructures it for use within the user interface.
+	 *
+	 * A manifestation is a collection of records and editions for the work that all have the same format.
+	 * For eContent, the manifestation is also confined to the same eContent source as well as the same format.
 	 *
 	 * @return array|null
 	 */
@@ -1471,9 +1485,10 @@ class GroupedWorkDriver extends RecordInterface {
 					//'itemSummaryLocal'     => [],
 					'groupedStatus'        => '',
 
-					// Local Shelving status display for format manifestation level
-					'anyRecordHasStatusBetterThanShelving' => false,
-					'localShelvingItem'                    => false,
+					// Local status override display; see the derivation after this loop
+					'bestLocalGroupedStatus' => 'Currently Unavailable',
+					'localShelvingItem'      => false,
+					'localOnDisplayItem'     => false,
 				];
 			}
 			// If a flag is set for the current record, turn on the equivalent flag for the format manifestion
@@ -1511,17 +1526,9 @@ class GroupedWorkDriver extends RecordInterface {
 			if (!empty($curRecord['hasLocalItem'])){
 				$relatedManifestations[$currentManifestation]['hasLocalItem'] = true;
 
-				if (!$relatedManifestations[$currentManifestation]['anyRecordHasStatusBetterThanShelving'] && $curRecord['anyLocalStatusBetterThanShelving']){
-					$relatedManifestations[$currentManifestation]['anyRecordHasStatusBetterThanShelving'] = true;
-					// Flag to disable displaying Shelving override status at format manifestation level
-					$relatedManifestations[$currentManifestation]['localShelvingItem']   = false;
-					// Unset other flag in case previously set
-				}
-				if (!$relatedManifestations[$currentManifestation]['anyRecordHasStatusBetterThanShelving'] && !empty($curRecord['localShelvingItem'])){
-					// Set manifestation level localShelvingItem flag if a record does have it on.
-					$relatedManifestations[$currentManifestation]['localShelvingItem']   = true;
-					$relatedManifestations[$currentManifestation]['localShelvingStatus'] = $curRecord['localShelvingStatus'];
-				}
+				// Roll the record's best local status up to the format, so a better local status on any
+				// one of the format's records suppresses an override status set on another record.
+				$relatedManifestations[$currentManifestation]['bestLocalGroupedStatus'] = self::keepBestGroupedStatus($curRecord['bestLocalGroupedStatus'], $relatedManifestations[$currentManifestation]['bestLocalGroupedStatus']);
 			}
 			if ($curRecord['shelfLocation']){
 				$relatedManifestations[$currentManifestation]['shelfLocation'][$curRecord['shelfLocation']] = $curRecord['shelfLocation'];
@@ -1580,6 +1587,20 @@ class GroupedWorkDriver extends RecordInterface {
 				}
 			}
 		}
+
+		// An override status only displays when it is the best status among the format's local items,
+		// so that a better local status (e.g. 'On Shelf') on any of its records always wins. This is
+		// the same derivation setupRelatedRecordDetails() runs at the individual record level.
+		foreach ($relatedManifestations as $manifestationFormat => $manifestationDetails){
+			$bestLocalGroupedStatus = $manifestationDetails['bestLocalGroupedStatus'];
+			if (in_array($bestLocalGroupedStatus, ['Shelving', 'Recently Returned'])){
+				$relatedManifestations[$manifestationFormat]['localShelvingItem']   = true;
+				$relatedManifestations[$manifestationFormat]['localShelvingStatus'] = $bestLocalGroupedStatus;
+			}elseif ($bestLocalGroupedStatus == 'On Display'){
+				$relatedManifestations[$manifestationFormat]['localOnDisplayItem'] = true;
+			}
+		}
+
 		$timer->logTime('Finished initial processing of related records');
 		$memoryWatcher->logMemory('Finished initial processing of related records');
 
@@ -2311,21 +2332,21 @@ class GroupedWorkDriver extends RecordInterface {
 			$interface->assign('showMoreLikeThisInExplore', true);
 			$interface->assign('showExploreMore', true);
 			if ($this->getCleanISBN()){
-				if ($interface->getVariable('showSimilarTitles')){
+				if ($interface->getTemplateVariable('showSimilarTitles')){
 					$exploreMoreOptions['similarTitles'] = [
 						'label'         => 'Similar Titles From NoveList',
 						'body'          => '<div id="novelisttitlesPlaceholder"></div>',
 						'hideByDefault' => true
 					];
 				}
-				if ($interface->getVariable('showSimilarAuthors')){
+				if ($interface->getTemplateVariable('showSimilarAuthors')){
 					$exploreMoreOptions['similarAuthors'] = [
 						'label'         => 'Similar Authors From NoveList',
 						'body'          => '<div id="novelistauthorsPlaceholder"></div>',
 						'hideByDefault' => true
 					];
 				}
-				if ($interface->getVariable('showSimilarTitles')){
+				if ($interface->getTemplateVariable('showSimilarTitles')){
 					$exploreMoreOptions['similarSeries'] = [
 						'label'         => 'Similar Series From NoveList',
 						'body'          => '<div id="novelistseriesPlaceholder"></div>',
@@ -2356,7 +2377,7 @@ class GroupedWorkDriver extends RecordInterface {
 			'label' => 'Subjects',
 			'body'  => $interface->fetch('GroupedWork/view-subjects.tpl'),
 		];
-		if ($interface->getVariable('showStaffView')){
+		if ($interface->getTemplateVariable('showStaffView')){
 			$moreDetailsOptions['staff'] = [
 				'label' => 'Staff View',
 				'body'  => $interface->fetch($this->getStaffView()),
@@ -2502,8 +2523,10 @@ class GroupedWorkDriver extends RecordInterface {
 	private function mergeItemSummary($localCopies, $itemSummary){
 		foreach ($itemSummary as $key => $item){
 			if (isset($localCopies[$key])){
-				$localCopies[$key]['totalCopies']     += $item['totalCopies'];
-				$localCopies[$key]['availableCopies'] += $item['availableCopies'];
+				$localCopies[$key]['totalCopies']            += $item['totalCopies'];
+				$localCopies[$key]['availableCopies']        += $item['availableCopies'];
+				$localCopies[$key]['shelvingCopies']         += $item['shelvingCopies'];
+				$localCopies[$key]['recentlyReturnedCopies'] += $item['recentlyReturnedCopies'];
 				if ($item['displayByDefault']){
 					$localCopies[$key]['displayByDefault'] = true;
 				}
@@ -2979,7 +3002,10 @@ class GroupedWorkDriver extends RecordInterface {
 			'holdable'               => false,
 			'itemSummary'            => [],
 			'groupedStatus'          => 'Currently Unavailable',
-			'anyLocalStatusBetterThanShelving' => false,
+			// Local status override display; see the derivation after the item loop below
+			'bestLocalGroupedStatus' => 'Currently Unavailable',
+			'localShelvingItem'      => false,
+			'localOnDisplayItem'     => false,
 			'source'                 => $source,
 			'actions'                => [],
 			'schemaDotOrgType'       => $this->getSchemaOrgType($recordDetails->primaryFormat),
@@ -3005,11 +3031,10 @@ class GroupedWorkDriver extends RecordInterface {
 		$i                 = 0;
 		$allLibraryUseOnly = true;
 
-		// booleans to be used together to determine if the most available local item has
-		// the shelving or recently returned grouped item status; and no other local item is on shelf
-		$anyLocalShelving                 = false;
-		$anyLocalStatusBetterThanShelving = false;
-		$localShelvingStatus              = '';
+		// The best grouped status among this record's local items. After the item loop this decides
+		// whether an override status ('Shelving'/'Recently Returned', 'On Display') displays instead
+		// of the generic 'On Shelf'. See self::$statusRankings for the relative ranking of statuses.
+		$bestLocalGroupedStatus = 'Currently Unavailable';
 
 		/** @var \Pika\BibliographicDrivers\GroupedWork\ItemDetails $curItem */
 		foreach ($this->relatedItemsByRecordId[$recordDetails->recordFullIdentifier] as $curItem){
@@ -3206,13 +3231,9 @@ class GroupedWorkDriver extends RecordInterface {
 				$sectionId                     = 1;
 				$section                       = 'In this library';
 
-				// Check if the best status is Shelving; only check while the relevant flags aren't true.
-				if (!$anyLocalStatusBetterThanShelving && self::$statusRankings[$groupedStatus] > self::$statusRankings['Shelving']){
-					$anyLocalStatusBetterThanShelving = true;
-				} elseif (!$anyLocalStatusBetterThanShelving && !$anyLocalShelving && in_array($groupedStatus, ['Shelving', 'Recently Returned'])){
-					$anyLocalShelving    = true;
-					$localShelvingStatus = $groupedStatus;
-				}
+				// Ties keep the status seen first, so the earliest item wins between equally ranked
+				// statuses (e.g. 'Shelving' and 'Recently Returned').
+				$bestLocalGroupedStatus = self::keepBestGroupedStatus($groupedStatus, $bestLocalGroupedStatus);
 			}elseif ($libraryOwned){
 				if ($libraryShelfLocation == null){
 					$libraryShelfLocation = $shelfLocation;
@@ -3227,13 +3248,7 @@ class GroupedWorkDriver extends RecordInterface {
 				if ($searchLocation == null || $isEcontent){
 					$relatedRecord['hasLocalItem'] = true;
 
-					// Check if the best status is Shelving; only check while the relevant flags aren't true.
-					if (!$anyLocalStatusBetterThanShelving && self::$statusRankings[$groupedStatus] > self::$statusRankings['Shelving']){
-						$anyLocalStatusBetterThanShelving = true;
-					} elseif (!$anyLocalStatusBetterThanShelving && !$anyLocalShelving && in_array($groupedStatus, ['Shelving', 'Recently Returned'])){
-						$anyLocalShelving    = true;
-						$localShelvingStatus = $groupedStatus;
-					}
+					$bestLocalGroupedStatus = self::keepBestGroupedStatus($groupedStatus, $bestLocalGroupedStatus);
 				}
 				$sectionId = 5;
 				$section   = $library->displayName;
@@ -3262,6 +3277,8 @@ class GroupedWorkDriver extends RecordInterface {
 				'allLibraryUseOnly'  => $inLibraryUseOnly,
 				'displayByDefault'   => $displayByDefault,
 				'onOrderCopies'      => $isOrderItem ? $numCopies : 0,
+				'shelvingCopies'         => $groupedStatus == 'Shelving' ? $numCopies : 0,
+				'recentlyReturnedCopies' => $groupedStatus == 'Recently Returned' ? $numCopies : 0,
 //				'isAvailableToOrder' => $groupedStatus == 'Available to Order', // special status for patron-driven acquisitions; The item is available for the patron to request it be Ordered.
 				'status'             => $groupedStatus,
 				'statusFull'         => $status,
@@ -3296,6 +3313,8 @@ class GroupedWorkDriver extends RecordInterface {
 					$relatedRecord['itemSummary'][$itemSummaryKey]['available'] = true;
 				}
 				$relatedRecord['itemSummary'][$itemSummaryKey]['onOrderCopies'] += $itemSummaryInfo['onOrderCopies'];
+				$relatedRecord['itemSummary'][$itemSummaryKey]['shelvingCopies']         += $itemSummaryInfo['shelvingCopies'];
+				$relatedRecord['itemSummary'][$itemSummaryKey]['recentlyReturnedCopies'] += $itemSummaryInfo['recentlyReturnedCopies'];
 				$lastStatus                                                     = $relatedRecord['itemSummary'][$itemSummaryKey]['status'];
 				$relatedRecord['itemSummary'][$itemSummaryKey]['status']        = GroupedWorkDriver::keepBestGroupedStatus($lastStatus, $groupedStatus);
 				if ($lastStatus != $relatedRecord['itemSummary'][$itemSummaryKey]['status']){
@@ -3327,15 +3346,18 @@ class GroupedWorkDriver extends RecordInterface {
 			$recordAvailable          = $relatedRecord['availableLocally'] || $relatedRecord['availableOnline'];
 			$relatedRecord['actions'] = $recordDriver != null ? $recordDriver->getRecordActions($recordAvailable, $recordHoldable, $recordBookable, $recordIsHomePickUp, $isExternalReservationItem, $relatedUrls/*, $volumeData*/) : [];
 
-			if ($anyLocalShelving && !$anyLocalStatusBetterThanShelving){
+			// An override status only displays when it is the best status among the record's local
+			// items, so that a better local status (e.g. 'On Shelf') always wins. The status itself
+			// is carried up to the format manifestation level (search results & grouped work view),
+			// where the same derivation runs across all of the format's records.
+			$relatedRecord['bestLocalGroupedStatus'] = $bestLocalGroupedStatus;
+			if (in_array($bestLocalGroupedStatus, ['Shelving', 'Recently Returned'])){
 				// display override status when the most available local item is being shelved
 				$relatedRecord['localShelvingItem']   = true;
-				$relatedRecord['localShelvingStatus'] = $localShelvingStatus;
-			}
-			if ($anyLocalStatusBetterThanShelving){
-				$relatedRecord['anyLocalStatusBetterThanShelving'] = true;
-				// Use this flag to determine if we can display Shelving grouped status
-				// at format manifestation level (in search results & grouped work view)
+				$relatedRecord['localShelvingStatus'] = $bestLocalGroupedStatus;
+			}elseif ($bestLocalGroupedStatus == 'On Display'){
+				// display override status when the best status among local items is 'On Display'
+				$relatedRecord['localOnDisplayItem'] = true;
 			}
 			$timer->logTime('Loaded actions');
 			$memoryWatcher->logMemory('Loaded actions');
@@ -3491,36 +3513,65 @@ class GroupedWorkDriver extends RecordInterface {
 
 	private function getSchemaOrgType($pikaFormat){
 		switch ($pikaFormat){
+			case 'Adult Literacy Book':
 			case 'Audio':
 			case 'Audio Book':
 			case 'Audio Cassette':
 			case 'Audio CD':
+			case 'Board Book':
 			case 'Book':
 			case 'Book Club Kit':
+			case 'Book with Audio CD':
+			case 'Book with CD-ROM':
+			case 'Book with DVD':
+			case 'Book with DVD-ROM':
+			case 'Braille':
+			case 'Cassette Audiobook': // LION format
+			case 'CD':
+			case 'CD Audiobook':
+			case 'Easy Reader':
+			case 'Easy Reader eBook':
 			case 'eAudiobook':
 			case 'eBook':
 			case 'eMagazine':
-			case 'CD':
+			case 'Illustrated Edition':
 			case 'Journal':
 			case 'Large Print':
+			case 'Magazine': // LION format
 			case 'Manuscript':
+			case 'MP3 Audio CD':
 			case 'Musical Score':
 			case 'Newspaper':
+			case 'Printed Music': // LION format
 			case 'Playaway':
+			case 'Readalong': // LION format
+			case 'Read-Along Book':
 			case 'Serial':
+			case 'Yoto Story Card':
 				return 'Book';
 
 			case 'eComic':
 			case 'Graphic Novel':
+			case 'Manga': // LION format
 				return 'ComicStory';
 
 			case 'eMusic':
+			case 'MP3': // LION format
+			case 'Musical Sound Recording': // LION format
+			case 'Music Cassette':
+			case 'Music CD':
+			case 'Music CD With Blu-Ray':
+			case 'Music CD With DVD':
 			case 'Music Recording':
 			case 'Phonograph':
+			case 'Yoto Music Card':
 				return 'MusicRecording';
 
 			case 'Blu-ray':
+			case 'Blu-Ray': // LION format
+			case 'Blu-Ray/4K Ultra HD Blu-Ray Combo Pack':
 			case 'DVD':
+			case 'DVD Blu-ray Combo Pack':
 			case 'eVideo':
 			case 'VHS':
 			case 'Video':
@@ -3538,17 +3589,36 @@ class GroupedWorkDriver extends RecordInterface {
 			case 'PlayStation':
 			case 'PlayStation 3':
 			case 'PlayStation 4':
+			case 'PlayStation 5':
 			case 'Windows Game':
 			case 'Xbox 360':
 			case 'Xbox 360 Kinect':
 			case 'Xbox One':
+			case 'Xbox Series X':
 				return 'Game';
 
+			case 'Digital Newspaper':
+			case 'eResource': // LION format
+			case 'Online Materials':
 			case 'Web Content':
 				return 'WebPage';
 
 			default:
 				$this->logger->info("No schema.org format set for $pikaFormat");
+			case '2-D Graphic': // LION format
+			case '3-D Object':  // LION format
+			case 'Archival Materials': // LION format
+			case 'BingePass': // Hoopla format
+			case 'CD-ROM':      // LION format
+			case 'Computer File': // LION format
+			case 'Kit':
+			case 'Media Player': // LION format
+			case 'Microfilm':
+			case 'Mixed Material': // LION format
+			case 'Physical Object':
+			case 'Photo':
+			case 'Slide':
+			case 'Resource Kit':
 				return 'CreativeWork';
 		}
 	}
@@ -3572,6 +3642,7 @@ class GroupedWorkDriver extends RecordInterface {
 			case 'eBook':
 			case 'eComic':
 			case 'eMagazine':
+			case 'Easy Reader eBook':
 				return 'EBook';
 
 			case 'Graphic Novel':
@@ -3579,7 +3650,7 @@ class GroupedWorkDriver extends RecordInterface {
 				return 'Paperback';
 
 			default:
-				$this->logger->info('No schema.org book format set for ' . $pikaFormat);
+				//$this->logger->info('No schema.org book format set for ' . $pikaFormat);
 			case 'Book Club Kit':
 			case 'Read-Along Book':
 			case 'Newspaper':

@@ -17,7 +17,7 @@
  */
 
 define ('ROOT_DIR', __DIR__);
-set_include_path(get_include_path() . PATH_SEPARATOR . "/usr/share/composer");
+set_include_path(get_include_path() . PATH_SEPARATOR . '/usr/share/composer');
 
 // autoloader stack
 // Composer autoloader
@@ -46,15 +46,21 @@ $memoryWatcher = new MemoryWatcher();
 $pikaLogger = new Pika\Logger('Pika', true);
 $timer->logTime('Initialized Pika\Logger');
 
-// TODO: how does this interact with other error reporting?
-if ($configArray['System']['debug']) {
-	ini_set('display_errors', true);
-    // don't display warnings, smarty 2 will fill the page with them otherwise. (PHP8)
-	error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT & ~E_WARNING); 
-} else {
-	ini_set('display_errors', 0);
-	ini_set('html_errors', 0);
-}
+// Report everything except deprecations, but never render errors to the page.
+// PHP notices/warnings/errors are forwarded into the Monolog stream by
+// Pika\Logger (see sys/Pika/Logger.php), which is the single destination for
+// them. error_reporting must include warnings here so Monolog's error handler
+// (which only logs levels within error_reporting()) actually captures them.
+// log_errors is left on as a fallback for failures that happen before the
+// logger is initialized or that are too fatal for the Monolog handler to catch;
+// with display_errors off, nothing is written to the web output.
+error_reporting(E_ALL & ~E_DEPRECATED);
+ini_set('display_errors', 0);
+ini_set('html_errors', 0);
+ini_set('log_errors', 1);
+//NOTE: the Logger is shared by CLI/cron, so PHP warnings there now go to the log
+//  rather than echoing to the terminal.
+
 
 // Use output buffering to allow session cookies to have different values
 // this can't be determined before session_start is called
@@ -335,21 +341,23 @@ function loadSearchInformation(){
 			$_SESSION['searchSource'] = $searchSource; //Update the session, so we can remember what the user was doing last.
 		} else {
 			unset( $_GET['searchSource']);
-			global $pikaLogger;
-			$pikaLogger->notice('Invalid search source in url', [$_SERVER['REQUEST_URI']]);
+			global $pikaLogger, $library;
+			$pikaLogger->notice('Invalid search source in url', [
+				'url'     => $_SERVER['REQUEST_URI'],
+				'library' => $library->subdomain ?? 'unknown',
+			]);
 		}
 	}elseif (isset($_SESSION['searchSource'])){ //Didn't get a source, use what the user was doing last
 		$searchSource = $_SESSION['searchSource'];
 	}else{
+		//TODO: NOTE: This runs before loadModuleActionId(), so module isn't known
 		//Use a default search source
 		$module = $_GET['module'] ?? null;
 		if ($module == 'Person'){
 			$searchSource = 'genealogy';
 		}elseif ($module == 'Archive'){
 			$searchSource = 'islandora';
-//			$searchSource = 'islandora2';
 		}elseif ($module == 'Archive2'){
-			//$searchSource = 'islandora';
 			$searchSource = 'islandora2';
 		}elseif ($module == 'EBSCO'){
 			$searchSource = 'ebsco';
@@ -475,73 +483,57 @@ function pika_autoloader($class) {
 	}
 }
 
-// todo: this needs a total rewrite. it doesn't account for autoloader stacks and throws a fatal error.
+/**
+ * Last autoloader. composer and pika loaders come first.
+ *
+ * @param $class
+ * @return void
+ */
 function vufind_autoloader($class) {
-//	if (str_starts_with($class, 'CAS_')) {
-//		return CAS_autoload($class);
-//	}
 	if (strpos($class, '.php') > 0){
 		$class = substr($class, 0, strpos($class, '.php'));
 	}
-	$nameSpaceClass = str_replace('_', '/', $class) . '.php';
-	try{
-		if (file_exists('sys/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('Drivers/' . $class . '.php')){
-			$className = ROOT_DIR . '/Drivers/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Library/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Library/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Location/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Location/' . $class . '.php';
-			require_once $className;
-		} elseif (file_exists('RecordDrivers/' . $class . '.php')){
-			$className = ROOT_DIR . '/RecordDrivers/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('services/MyAccount/lib/' . $class . '.php')){
-			$className = ROOT_DIR . '/services/MyAccount/lib/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('services/' . $class . '.php')){
-			$className = ROOT_DIR . '/services/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Covers/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Covers/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Authentication/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Authentication/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Archive2/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Archive2/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Archive/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Archive/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/Account/' . $class . '.php')){
-			$className = ROOT_DIR . '/sys/Account/' . $class . '.php';
-			require_once $className;
-		}elseif (file_exists('sys/' . $nameSpaceClass)){
-			require_once 'sys/' . $nameSpaceClass;
-		}else{
-			// Appears to be for root directory classes: Action, AJAXHandler,
-			// CatalogConnection, CatalogFactory
-			@include_once $nameSpaceClass;
-			// Ignore failures, presuming we are loading classes for other auto-loaders after thism
-//			if (!class_exists($class, false)){
-//				global $pikaLogger;
-//				if ($pikaLogger){
-//					$pikaLogger->debug("vufind_autoloader: failed to load class '$class' (tried '$nameSpaceClass' via include path)");
-//				}
-//			}
-//			else {
-//				global $pikaLogger;
-//				if ($pikaLogger){
-//					$pikaLogger->debug(__FUNCTION__ . " : loaded class '$class' (tried '$nameSpaceClass' via include path)");
-//				}
-//			}
+
+	$searchDirs = [
+		'sys',
+		'Drivers',
+		'sys/Library',
+		'sys/Location',
+		'RecordDrivers',
+		'services/MyAccount/lib',
+		'services',
+		'sys/Covers',
+		'sys/Authentication',
+		'sys/Archive2',
+		'sys/Archive',
+		'sys/Account',
+	];
+
+	foreach ($searchDirs as $dir) {
+		$filePath = ROOT_DIR . '/' . $dir . '/' . $class . '.php';
+		if (file_exists($filePath)) {
+			require_once $filePath;
+			return;
 		}
-	}catch (Exception $e){
-		// Fail over to next loader instead of throwing error.
 	}
+
+	// Try underscore-to-directory mapping (e.g., Some_Class => sys/Some/Class.php)
+	$nameSpaceClass = str_replace('_', '/', $class) . '.php';
+	$filePath = ROOT_DIR . '/sys/' . $nameSpaceClass;
+	if (file_exists($filePath)) {
+		require_once $filePath;
+		return;
+	}
+
+	// Root directory classes: Action, AJAXHandler, CatalogConnection, CatalogFactory
+	$filePath = ROOT_DIR . '/' . $nameSpaceClass;
+	if (file_exists($filePath)) {
+		require_once $filePath;
+		return;
+	}
+
+	// Last resort: search PHP's include_path (e.g. Composer-managed classes outside
+	// ROOT_DIR, or local dev-environment class shims). Failures are ignored so the
+	// next registered autoloader gets a chance.
+	@include_once $nameSpaceClass;
 }

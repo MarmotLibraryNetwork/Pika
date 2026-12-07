@@ -13,12 +13,12 @@
 		{/if}
 		<div id="titleScroller{$scrollerName}" class="titleScrollerBody">
 			<div class="rightScrollerButton btn" onclick="{$scrollerVariable}.scrollToRight();">
-				<i class="glyphicon glyphicon-chevron-right"></i>
+				<i class="bi bi-chevron-right"></i>
 			</div>
 			<div class="scrollerBodyContainer">
 				<div class="scrollerBody" style="display:none"></div>
 				<div class="scrollerLoadingContainer">
-					<img id="scrollerLoadingImage{$scrollerName}" class="scrollerLoading" src="{img filename="loading_large.gif"}" alt="Loading...">
+					<img id="scrollerLoadingImage{$scrollerName}" class="scrollerLoading" src="{img filename="loading_large.gif"}{if $listWidgetToken}?{$listWidgetToken}{/if}" alt="Loading...">
 				</div>
 			</div>
 			<div class="clearer"></div>

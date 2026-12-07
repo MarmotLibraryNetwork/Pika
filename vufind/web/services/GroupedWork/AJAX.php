@@ -26,7 +26,7 @@ require_once ROOT_DIR . '/AJAXHandler.php';
 require_once ROOT_DIR . '/sys/Grouping/GroupedWork.php'; // Include for Id validation
 require_once ROOT_DIR . '/sys/Pika/Functions.php';
 require_once ROOT_DIR . '/services/MyAccount/MyAccount.php';
-use function Pika\Functions\{recaptchaGetQuestion, recaptchaCheckAnswer};
+use function Pika\Functions\{recaptchaGetQuestion, recaptchaIsValid};
 
 class GroupedWork_AJAX extends AJAXHandler {
 
@@ -368,13 +368,12 @@ class GroupedWork_AJAX extends AJAXHandler {
 		$id           = $_REQUEST['id'];
 		$recordDriver = new GroupedWorkDriver($id);
 
-		if (!empty($_REQUEST['browseCategory'])){ // TODO need to check for $_REQUEST['subCategory'] ??
-			// Changed from $_REQUEST['browseCategoryId'] to $_REQUEST['browseCategory'] to be consistent with Browse Category code.
-			// TODO Need to see when this comes into action and verify it works as expected. plb 8-19-2015
+		if (!empty($_REQUEST['browseCategoryId'])){
 			require_once ROOT_DIR . '/sys/Browse/BrowseCategory.php';
 			$browseCategory         = new BrowseCategory();
 			$browseCategory->textId = $_REQUEST['browseCategory'];
-			if ($browseCategory->find(true)){
+			[$validated,] = $browseCategory->validateTextId();
+			if ($validated && $browseCategory->find(true)){
 				$browseCategory->numTitlesClickedOn++;
 				$browseCategory->update_stats_only();
 			}
@@ -593,7 +592,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 			}
 
 //			$title   = ($library->showFavorites && !$library->showComments) ? 'Rating' : 'Review'; // the library object doesn't seem to have the up-to-date settings.
-			$title   = ($interface->get_template_vars('showRatings') && !$interface->get_template_vars('showComments')) ? 'Rating' : 'Review';
+			$title   = ($interface->getTemplateVars('showRatings') && !$interface->getTemplateVars('showComments')) ? 'Rating' : 'Review';
 			$results = [
 				'title'        => $title,
 				'modalBody'    => $interface->fetch("GroupedWork/review-form-body.tpl"),
@@ -670,7 +669,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 
 	function getSMSForm(){
 		global $interface;
-		require_once ROOT_DIR . '/sys/Mailer.php';
+		require_once ROOT_DIR . '/sys/PikaMailer.php';
 
 		$sms = new SMSMailer();
 		$interface->assign('carriers', $sms->getCarriers());
@@ -681,6 +680,10 @@ class GroupedWork_AJAX extends AJAXHandler {
 			$recordDriver   = new GroupedWorkDriver($id);
 			$relatedRecords = $recordDriver->getRelatedRecords();
 			$interface->assign('relatedRecords', $relatedRecords);
+			if (!UserAccount::isLoggedIn()){
+				$captchaCode = recaptchaGetQuestion('sms');
+				$interface->assign('captcha', $captchaCode);
+			}
 			$results = [
 				'title'        => 'Share via SMS Message',
 				'modalBody'    => $interface->fetch("GroupedWork/sms-form-body.tpl"),
@@ -706,7 +709,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 					$interface->assign('from', $user->email);
 				}
 			}else{
-				$captchaCode = recaptchaGetQuestion();
+				$captchaCode = recaptchaGetQuestion('email_grouped_work');
 				$interface->assign('captcha', $captchaCode);
 			}
 			return [
@@ -731,7 +734,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 					$interface->assign('from', $user->email);
 				}
 			}else{
-				$captchaCode = recaptchaGetQuestion();
+				$captchaCode = recaptchaGetQuestion('email_series');
 				$interface->assign('captcha', $captchaCode);
 			}
 			return [
@@ -746,7 +749,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 	function sendEmail(){
 		global $interface;
 		global $configArray;
-		$recaptchaValid = recaptchaCheckAnswer();
+		$recaptchaValid = recaptchaIsValid('email_grouped_work');
 		if (UserAccount::isLoggedIn() || $recaptchaValid){
 			$id = $_REQUEST['id'];
 			if (GroupedWork::validGroupedWorkId($id)){
@@ -777,8 +780,8 @@ class GroupedWork_AJAX extends AJAXHandler {
 					$subject = translate('Library Catalog Record') . ': ' . $recordDriver->getTitle();
 					$body    = $interface->fetch('Emails/grouped-work-email.tpl');
 
-					require_once ROOT_DIR . '/sys/Mailer.php';
-					$mail        = new VuFindMailer();
+					require_once ROOT_DIR . '/sys/PikaMailer.php';
+					$mail        = new PikaMailer();
 					$emailResult = $mail->send($to, $configArray['Site']['email'], $subject, $body, $from);
 
 					if ($emailResult === true){
@@ -815,7 +818,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 			// logged in check, or captcha check
 			$result = [
 				'result'  => false,
-				'message' => 'Not logged in or invalid captcha response',
+				'message' => "Sorry, we couldn't confirm you're not a bot. Please try again in a moment, or log in to skip verification.",
 			];
 		}
 		return $result;
@@ -824,7 +827,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 	function sendSeriesEmail(){
 		global $interface;
 		global $configArray;
-		$recaptchaValid = recaptchaCheckAnswer();
+		$recaptchaValid = recaptchaIsValid('email_series');
 		if (UserAccount::isLoggedIn() || $recaptchaValid){
 			$message = $_REQUEST['message'];
 			if (strpos($message, 'http') === false && strpos($message, 'mailto') === false && $message == strip_tags($message)){
@@ -847,8 +850,8 @@ class GroupedWork_AJAX extends AJAXHandler {
 				$subject = translate('Library Catalog Series') . ': ' . $seriesTitle;
 				$body    = $interface->fetch('Emails/series-email.tpl');
 
-				require_once ROOT_DIR . '/sys/Mailer.php';
-				$mail        = new VuFindMailer();
+				require_once ROOT_DIR . '/sys/PikaMailer.php';
+				$mail        = new PikaMailer();
 				$emailResult = $mail->send($to, $configArray['Site']['email'], $subject, $body, $from);
 
 				if ($emailResult === true){
@@ -878,7 +881,7 @@ class GroupedWork_AJAX extends AJAXHandler {
 		}else{ // logged in check, or captcha check
 			$result = [
 				'result'  => false,
-				'message' => 'Not logged in or invalid captcha response',
+				'message' => "Sorry, we couldn't confirm you're not a bot. Please try again in a moment, or log in to skip verification.",
 			];
 		}
 		return $result;
@@ -1173,7 +1176,7 @@ function getCreateSeriesForm(){
 	return [
 		'title'        => 'Create new List',
 		'modalBody'    => $interface->fetch("GroupedWork/series-list-form.tpl"),
-		'modalButtons' => "<span class='tool btn btn-primary' onclick='return Pika.GroupedWork.createSeriesList(\"{$id}\");'>Create List</span>",
+		'modalButtons' => "<button class='tool btn btn-primary' onclick='return Pika.GroupedWork.createSeriesList(\"{$id}\");'>Create List</button>",
 	];
 }
 
@@ -1420,7 +1423,15 @@ function getSaveSeriesToListForm(){
 		global $configArray;
 		global $interface;
 
-		require_once ROOT_DIR . '/sys/Mailer.php';
+		// Only logged-out users are issued a captcha, so only they are checked against one.
+		if (!UserAccount::isLoggedIn()){
+			$recaptchaValid = recaptchaIsValid('sms');
+			if (!$recaptchaValid){
+				return ['result' => false, 'message' => 'The CAPTCHA response was incorrect, please try again.'];
+			}
+		}
+
+		require_once ROOT_DIR . '/sys/PikaMailer.php';
 		$sms = new SMSMailer();
 
 		// Get Holdings
@@ -1463,8 +1474,7 @@ function getSaveSeriesToListForm(){
 		}elseif (PEAR_Singleton::isError($smsResult)){
 			$result = [
 				'result'  => false,
-				'message' => 'Your text message was count not be sent {$smsResult}.'
-				//			'message' => "Your text message count not be sent: {$smsResult->message}."
+				'message' => 'Your text message could not be sent: ' . $smsResult->getMessage()
 			];
 		}else{
 			$result = [
@@ -1692,7 +1702,8 @@ function getSaveSeriesToListForm(){
 	private function sendReloadCoverURl(GroupedWorkDriver $recordDriver, string $size): bool{
 		global $configArray;
 		$reloadCoverURL = $recordDriver->getBookcoverUrl($size, true) . '&reload';
-		$options        = ['http' => ['user_agent' => $configArray['Islandora2']['userAgent'] ]];
+		$userAgent      = empty($configArray['Site']['internalUserAgent']) ? 'Pika' : $configArray['Site']['internalUserAgent'];
+		$options        = ['http' => ['user_agent' => $userAgent]];
 		$context        = stream_context_create($options);
 		$response       = file_get_contents($reloadCoverURL, false, $context);
 		if ($response === false){
@@ -1821,7 +1832,7 @@ function getSaveSeriesToListForm(){
 			try {
 				global $interface;
 				$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-				$gitBranch   = $interface->getVariable('gitBranch');
+				$gitBranch   = $interface->getTemplateVariable('gitBranch');
 				$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 					->setLastModifiedBy('Pika ' . $gitBranch)
 					->setTitle("Office 2007 XLSX Document")

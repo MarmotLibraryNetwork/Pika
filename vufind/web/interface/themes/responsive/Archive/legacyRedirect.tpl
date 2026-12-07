@@ -4,7 +4,7 @@
  * Islandora 2 Archive2 equivalent.  The 301 Location header is already sent by
  * the PHP controller; this page is the human-readable response body.
  *}
-<div class="col-xs-12">
+<div class="col-sm-12">
   <h1>Page Permanently Moved</h1>
 
   {if $newUrl}
@@ -20,7 +20,7 @@
       <strong><span id="legacy-redirect-countdown">5</span></strong>
       seconds.
     </p>
-
+{literal}
     <script>
       (function () {
         'use strict';
@@ -40,7 +40,7 @@
         }, 1000);
       }());
     </script>
-
+  {/literal}
   {else}
 
     <p>This page has been permanently moved, but the new address could not be determined automatically.</p>

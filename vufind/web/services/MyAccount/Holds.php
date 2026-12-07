@@ -42,7 +42,7 @@ class MyAccount_Holds extends MyAccount{
 		// If $showPosition is already true don't override that setting
 		// #D-3420
 		if(!$showPosition && isset($configArray['OPAC']['showPosition'])) {
-			$showPosition = (boolean)$configArray['OPAC']['showPosition'];
+			$showPosition = (bool)$configArray['OPAC']['showPosition'];
 		}
 		$showExpireTime                  = ($ils == 'Horizon' || $ils == 'Symphony');
 		$suspendRequiresReactivationDate = ($ils == 'Polaris' || $ils == 'Horizon' || $ils == 'Symphony' || $ils == 'Koha' || $ils == 'CarlX');
@@ -115,6 +115,16 @@ class MyAccount_Holds extends MyAccount{
 
 				$allHolds = $user->getMyHolds(true, $selectedUnavailableSortOption, $selectedAvailableSortOption);
 				$interface->assign('recordList', $allHolds);
+
+				// Flag when INN-Reach title lookups failed because Sierra DNA couldn't be reached
+				foreach ($allHolds as $sectionHolds) {
+					foreach ($sectionHolds as $hold) {
+						if (!empty($hold['illConnectionError'])) {
+							$interface->assign('illHoldConnectionError', true);
+							break 2;
+						}
+					}
+				}
 
 				//make call to export function
 				if ((isset($_GET['exportToExcelAvailable'])) || (isset($_GET['exportToExcelUnavailable']))) {
@@ -215,7 +225,7 @@ class MyAccount_Holds extends MyAccount{
 
 		// Set properties
 		global $interface;
-		$gitBranch = $interface->getVariable('gitBranch');
+		$gitBranch = $interface->getTemplateVariable('gitBranch');
 		$objPHPExcel->getProperties()->setCreator('Pika ' . $gitBranch)
 			->setLastModifiedBy('Pika ' . $gitBranch)
 		->setTitle("Office 2007 XLSX Document")
