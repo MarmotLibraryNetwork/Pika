@@ -78,8 +78,8 @@ class Archive2_ClaimAuthorship extends Action{
 
 			} else {
 				$claimAuthorshipFields['dateRequested']['value'] = time();
-				$claimAuthorshipFields['nid']['default'] = $nid;
-				$claimAuthorshipFields['nid']['value']   = $nid;
+				$claimAuthorshipFields['nid']['default']         = $nid;
+				$claimAuthorshipFields['nid']['value']           = $nid;
 				/** @var \Archive2\ClaimAuthorshipRequest $newObject */
 				$newObject = $this->insertObject($claimAuthorshipFields);
 				$interface->assign('requestSubmitted', true);
@@ -91,13 +91,16 @@ class Archive2_ClaimAuthorship extends Action{
 
 					if (!empty($owningLibrary)){
 						//Send a copy of the request to the proper administrator
-						if (strpos($body, 'http') === false && strpos($body, 'mailto') === false && $body == strip_tags($body)){
+						if (!str_contains($body, 'http') && !str_contains($body, 'mailto') && $body == strip_tags($body)){
 							require_once ROOT_DIR . '/sys/PikaMailer.php';
 							$body        .= $claimedObject->getAbsoluteUrl();
-							$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $configArray['Site']['email'];
-							$mail        = new PikaMailer();
-							$subject     = 'New Authorship Claim for Archive Content';
-							$emailResult = $mail->send($libraryArchiveEmail, $newObject->email, $subject, $body);
+							$siteEmail           = $configArray['Site']['email'];
+							$libraryArchiveEmail = !empty($owningLibrary->archiveRequestEmail) ? $owningLibrary->archiveRequestEmail: $siteEmail;
+							$mail                = new PikaMailer();
+							$subject             = 'New Authorship Claim for Archive Content';
+							// Send from the site email since sending from another email address will result in the email being marked as spam.
+							// Reply-To the claimant so library staff can answer them directly.
+							$emailResult         = $mail->send($libraryArchiveEmail, $siteEmail, $subject, $body, $newObject->email);
 
 							if ($emailResult === true){
 							} elseif (PEAR_Singleton::isError($emailResult)){
@@ -105,7 +108,7 @@ class Archive2_ClaimAuthorship extends Action{
 								$pikaLogger->error("Archive Claim Authorship Mail Error: {$emailResult->message}", is_array($emailResult->backtrace) ? $emailResult->backtrace : []);
 							} else {
 								$interface->assign('error', "Your request could not be sent due to an unknown error.");
-								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $owningLibrary->archiveRequestEmail, $newObject->email, $subject, $body");
+								$pikaLogger->error("Mail List Failure (unknown reason), parameters: $libraryArchiveEmail, $siteEmail, $subject, $body");
 							}
 						} else {
 							$interface->assign('error', 'Please do not include html or links within your request');

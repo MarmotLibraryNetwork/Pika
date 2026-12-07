@@ -34,14 +34,14 @@ class ClaimAuthorshipRequest extends DB_DataObject
 	public $phone;
 	public $email;
 	public $message;
-	public $pid;
+	public $pid; // legacy column
 	public $nid;
 	public $libraryTid;
 	public $dateRequested;
 
 	public static function getObjectStructure(){
 		$structure = [
-			'nid'			      => ['property' => 'nid', 'type' => 'archive2node', 'label' => 'Node ID', 'description' => 'Object Node ID', 'maxLength' => 11, 'required' => true],
+			'nid' => ['property' => 'nid', 'type' => 'archive2node', 'label' => 'Node ID', 'description' => 'Object Node ID', 'maxLength' => 11, 'required' => true],
 			['property' => 'name', 'type' => 'text', 'label' => 'Name', 'description' => 'Name', 'maxLength' => 100, 'required' => true],
 			['property' => 'phone', 'type' => 'text', 'label' => 'Phone', 'description' => 'Phone', 'maxLength' => 20, 'required' => true],
 			['property' => 'email', 'type' => 'email', 'label' => 'E-mail Address', 'description' => 'E-mail Address', 'maxLength' => 100, 'required' => true],
@@ -53,10 +53,9 @@ class ClaimAuthorshipRequest extends DB_DataObject
 		return $structure;
 	}
 
-    public function insert()
-    {
-        $this->dateRequested = time();
-        return parent::insert();
-    }
+	public function insert(){
+		$this->dateRequested = time();
+		return parent::insert();
+	}
 
 }
