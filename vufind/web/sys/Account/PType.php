@@ -62,6 +62,7 @@ class PType extends DB_DataObject {
 		if (!empty($this->label)){
 			return $this->label;
 		}
+		return null;
 	}
 }
 
