@@ -131,11 +131,12 @@ class ColoradoBookClub_AJAX extends Record_AJAX {
 
 		require_once ROOT_DIR . '/sys/PikaMailer.php';
 		global $configArray;
-		$mail          = new PikaMailer();
-		$to            = $homeLibrary->bookClubKitContactEmail;
-		$siteEmail     = $configArray['Site']['email'] ?? null;
-		$sendingAddress = !empty($siteEmail) ? $siteEmail : $request->email;
-		$emailResult   = $mail->send($to, $sendingAddress, $subject, $body, $request->email, $siteEmail);
+		$mail           = new PikaMailer();
+		$to             = $homeLibrary->bookClubKitContactEmail;
+		$siteEmail      = $configArray['Site']['email'] ?? null;
+		// Never send as the patron, which gets the email marked as spam; the patron is the Reply-To.
+		$sendingAddress = !empty($siteEmail) ? $siteEmail : (PikaMailer::splitAddressList($to)[0] ?? $to);
+		$emailResult    = $mail->send($to, $sendingAddress, $subject, $body, $request->email, $siteEmail);
 		//TODO: cc requestee as well?
 
 		if (PEAR::isError($emailResult)){
