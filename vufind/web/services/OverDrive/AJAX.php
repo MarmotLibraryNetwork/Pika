@@ -606,16 +606,12 @@ class OverDrive_AJAX extends AJAXHandler {
 					'message' => "<p>We're sorry, but your request could not be submitted because we do not have a support email address on file.</p><p>Please contact your local library.</p>"
 				];
 			}
-			$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
-			if (!empty($multipleEmailAddresses)){
-				$to = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
-			}
 			// Send from the site email since sending from another email address (such as the library's own support
 			// address) will result in the email being marked as spam. The patron's email is set as the Reply-To below.
 			if (!empty($configArray['Site']['email'])){
 				$sendingAddress = $configArray['Site']['email'];
 			}else{
-				$sendingAddress = $multipleEmailAddresses[0] ?? $to;
+				$sendingAddress = PikaMailer::splitAddressList($to)[0] ?? $to;
 			}
 
 			$name        = $_REQUEST['name'];

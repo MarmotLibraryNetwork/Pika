@@ -61,10 +61,6 @@ class Help_AJAX extends AJAXHandler {
 				}else {
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
 				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
-				if (!empty($multipleEmailAddresses)){
-					$to             = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
-				}
 				$user = null;
 				$cardNumber  = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not provided';
 				if(UserAccount::isLoggedIn()){
@@ -155,10 +151,6 @@ class Help_AJAX extends AJAXHandler {
 				}else{
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
 				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
-				if (!empty($multipleEmailAddresses)){
-					$to = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
-				}
 				$user       = null;
 				$cardNumber = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not provided';
 				if (UserAccount::isLoggedIn()){
@@ -247,10 +239,6 @@ class Help_AJAX extends AJAXHandler {
 					$sendingAddress = $configArray['Site']['email'];
 				}else {
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
-				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
-				if (!empty($multipleEmailAddresses)){
-					$to             = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
 				}
 
 				$name        = strip_tags($_REQUEST['name']);

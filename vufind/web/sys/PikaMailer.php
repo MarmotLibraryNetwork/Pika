@@ -168,10 +168,24 @@ class PikaMailer {
 			return [];
 		}
 		// PHPMailer's parser splits only on commas, so a semicolon separated list (the Outlook habit)
-		// parses as a single invalid address and the whole list is rejected. The admin "multiemail"
-		// validation accepts either separator, so treat semicolons as commas here.
-		$addressList = str_replace(';', ',', $addressList);
+		// parses as a single invalid address and the whole list is rejected. Rejoin with commas.
+		$addressList = implode(',', self::splitAddressList($addressList));
 		return PHPMailer::parseAddresses($addressList, false, PHPMailer::CHARSET_UTF8);
+	}
+
+	/**
+	 * Split an email address list on commas or semicolons, the two separators the admin "multiemail"
+	 * validation accepts. Callers do not need to normalize separators before calling send(); this is
+	 * for when the individual addresses are needed, e.g. the first address of a library setting.
+	 *
+	 * @param string|null $addressList
+	 * @return string[]  the trimmed, non-empty entries, in order (not validated as addresses)
+	 */
+	public static function splitAddressList($addressList){
+		if (empty($addressList)){
+			return [];
+		}
+		return preg_split('/\s*[;,]\s*/', trim($addressList), -1, PREG_SPLIT_NO_EMPTY);
 	}
 }
 
