@@ -23,9 +23,9 @@ use function Pika\Functions\{recaptchaGetQuestion, recaptchaIsValid};
 
 class Help_AJAX extends AJAXHandler {
 	protected $methodsThatRespondWithJSONUnstructured = [
-		"submitAccessibilityReport",
-		"submitOverDriveForm",
-		"submitOverDrivePurchaseForm",
+		'submitAccessibilityReport',
+		'submitOverDriveForm',
+		'submitOverDrivePurchaseForm',
 	];
 	protected $methodsThatRespondThemselves = [];
 
@@ -59,10 +59,11 @@ class Help_AJAX extends AJAXHandler {
 				if (!empty($configArray['Site']['email'])){
 					$sendingAddress = $configArray['Site']['email'];
 				}else {
-					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
+					// Never send as the patron, which gets the email marked as spam; the patron is the Reply-To.
+					$sendingAddress = PikaMailer::splitAddressList($to)[0] ?? $to;
 				}
-				$user = null;
-				$cardNumber  = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not provided';
+				$user       = null;
+				$cardNumber = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not provided';
 				if(UserAccount::isLoggedIn()){
 					$user        = UserAccount::getLoggedInUser();
 					$cardNumber  = $user->barcode;
@@ -149,7 +150,8 @@ class Help_AJAX extends AJAXHandler {
 				if (!empty($configArray['Site']['email'])){
 					$sendingAddress = $configArray['Site']['email'];
 				}else{
-					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
+					// Never send as the patron, which gets the email marked as spam; the patron is the Reply-To.
+					$sendingAddress = PikaMailer::splitAddressList($to)[0] ?? $to;
 				}
 				$user       = null;
 				$cardNumber = !empty($_REQUEST['libraryCardNumber']) ? strip_tags($_REQUEST['libraryCardNumber']) : 'Not provided';
@@ -238,7 +240,8 @@ class Help_AJAX extends AJAXHandler {
 				if(!empty($configArray['Site']['email'])){
 					$sendingAddress = $configArray['Site']['email'];
 				}else {
-					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
+					// Never send as the patron, which gets the email marked as spam; the patron is the Reply-To.
+					$sendingAddress = PikaMailer::splitAddressList($to)[0] ?? $to;
 				}
 
 				$name        = strip_tags($_REQUEST['name']);
