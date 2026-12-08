@@ -46,15 +46,16 @@ class AJAX extends AJAXHandler {
 	// Email Search Results
 	function sendEmail(){
 		global $interface;
+		global $configArray;
 		$recaptchaValid = recaptchaIsValid('email_search_results');
 		if (UserAccount::isLoggedIn() || $recaptchaValid){
 
 			$subject = translate('Library Catalog Search Result');
 			$url     = $_REQUEST['sourceUrl'];
 			$to      = $_REQUEST['to'];
-			$from    = $_REQUEST['from'];
+			$replyTo = $_REQUEST['from']; // Use this for the reply-to field of the email now.
 			$message = $_REQUEST['message'];
-			$interface->assign('from', $from);
+			$interface->assign('from', $replyTo);
 			if (!str_contains($message, 'http') && !str_contains($message, 'mailto') && $message == strip_tags($message)){
 				$interface->assign('message', $message);
 				$interface->assign('msgUrl', $url);
@@ -62,7 +63,9 @@ class AJAX extends AJAXHandler {
 
 				require_once ROOT_DIR . '/sys/PikaMailer.php';
 				$mail        = new PikaMailer();
-				$emailResult = $mail->send($to, $from, $subject, $body);
+				// Send from the site email since sending from another email address will result in the email being marked as spam.
+				// Reply-To the sender's address so the recipient can answer them directly.
+				$emailResult = $mail->send($to, $configArray['Site']['email'], $subject, $body, $replyTo);
 
 				if ($emailResult === true){
 					$result = [
@@ -80,7 +83,7 @@ class AJAX extends AJAXHandler {
 						'message' => 'Your e-mail message could not be sent due to an unknown error.',
 					];
 
-					$this->logger->error("Mail List Failure (unknown reason), parameters: $to, $from, $subject, $body");
+					$this->logger->error("Mail List Failure (unknown reason), parameters: $to, $replyTo, $subject, $body");
 				}
 			}else{
 				$result = [

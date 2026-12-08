@@ -17,14 +17,14 @@
 			<textarea name="message" id="message" rows="3" cols="40" class="form-control"></textarea>
 		</div>
 	</div>
-    {* Show Recaptcha spam control if set. *}
-    {if $captcha}
+		{* Show Recaptcha spam control if set. *}
+		{if $captcha}
 			<div class="row mb-3">
 				<div class="col-md-9 offset-md-3">
-            {$captcha}
+						{$captcha}
 				</div>
 			</div>
-    {/if}
+		{/if}
 </form>
 
 <script>
