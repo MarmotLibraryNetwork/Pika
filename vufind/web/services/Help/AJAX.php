@@ -61,7 +61,7 @@ class Help_AJAX extends AJAXHandler {
 				}else {
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
 				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, null, PREG_SPLIT_NO_EMPTY);
+				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
 				if (!empty($multipleEmailAddresses)){
 					$to             = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
 				}
@@ -155,7 +155,7 @@ class Help_AJAX extends AJAXHandler {
 				}else{
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
 				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, null, PREG_SPLIT_NO_EMPTY);
+				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
 				if (!empty($multipleEmailAddresses)){
 					$to = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
 				}
@@ -248,7 +248,7 @@ class Help_AJAX extends AJAXHandler {
 				}else {
 					$sendingAddress = filter_input(INPUT_POST,'email', FILTER_VALIDATE_EMAIL);
 				}
-				$multipleEmailAddresses = preg_split('/[;,]/', $to, null, PREG_SPLIT_NO_EMPTY);
+				$multipleEmailAddresses = preg_split('/[;,]/', $to, -1, PREG_SPLIT_NO_EMPTY);
 				if (!empty($multipleEmailAddresses)){
 					$to             = str_replace(';', ',', $to); //The newer mailer needs 'to' addresses to be separated by commas rather than semicolon
 				}
