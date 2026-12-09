@@ -1,0 +1,57 @@
+name: Security scan
+
+# Semgrep PHP security rules (SQL injection, XSS, unsafe unserialize, ...).
+# Findings go to the repository's Security -> Code scanning page. CodeQL does
+# not support PHP, so Semgrep fills that role.
+#
+# Advisory for now: findings do not fail the run. Once the existing findings
+# are triaged, make high-severity findings blocking by setting
+# SEMGREP_BLOCKING to "true" below and requiring this check on main.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "20[0-9][0-9].[0-9][0-9].[0-9]*"
+  schedule:
+    - cron: "17 6 * * 1"   # weekly, so new rules catch old code
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    # Fork pull requests cannot upload code-scanning results
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to code scanning
+    container:
+      image: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+    env:
+      SEMGREP_BLOCKING: "false"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: Scan PHP
+        run: |
+          semgrep scan --config p/php --metrics=off \
+            --exclude vufind/web/sys/tuque \
+            --exclude vufind/web/interface/compile \
+            --severity ERROR --severity WARNING \
+            --sarif --output semgrep.sarif \
+            vufind/web || [ "$SEMGREP_BLOCKING" != "true" ]
+
+      - name: Upload results to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6  # v3.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep

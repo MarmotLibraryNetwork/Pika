@@ -1,12 +1,26 @@
 version: 2
 updates:
+  # Action versions are pinned by SHA; Dependabot keeps them current
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Security updates only for the PHP and Node dependencies: feature bumps are
+  # handled deliberately at release time. With open-pull-requests-limit 0,
+  # Dependabot opens only security-update PRs (enable "Dependabot security
+  # updates" under Settings -> Code security).
   - package-ecosystem: composer
     directory: /install
     schedule:
       interval: weekly
-    # Security updates only — feature bumps are handled deliberately at release time
+    open-pull-requests-limit: 0
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
     open-pull-requests-limit: 0

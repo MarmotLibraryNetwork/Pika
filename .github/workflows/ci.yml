@@ -1,59 +1,74 @@
 name: CI
 
+# Checks every pull request and every push to main and the release branches.
+# Every job runs on GitHub-hosted runners: pull request code never reaches a
+# Pika server. deploy.yml calls this workflow as a gate before any deploy.
+
 on:
   pull_request:
   push:
     branches:
       - main
-      - "20[0-9][0-9].[0-9][0-9].*"   # release branches, e.g. 2026.02.0
-  # Allows deploy.yml to require CI before deploying
+      - "20[0-9][0-9].[0-9][0-9].[0-9]*"   # release branches, e.g. 2026.05.0
   workflow_call:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to a pull request cancels its older run. Pushes (and the CI
+  # gate inside deploy.yml, which runs under the caller's workflow_ref) are
+  # never cancelled.
+  group: ci-${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   php:
-    name: PHP Lint & Static Analysis
+    name: PHP lint, static analysis, templates
     runs-on: ubuntu-latest
+    env:
+      COMPOSER_VENDOR_DIR: vendor
+      # Tells phpstan-bootstrap.php and compileTemplates.php where composer installed to
+      PIKA_COMPOSER_AUTOLOAD: ${{ github.workspace }}/install/vendor/autoload.php
 
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
-
-      - name: Setup PHP 8.4
-        uses: shivammathur/setup-php@44454db4f0199b8b9685a5d763dc37cbf79108e1  # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
-          php-version: "8.4"
-          tools: composer, phpstan
+          persist-credentials: false
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # v2
+        with:
+          php-version: "8.5"
+          # phpstan is pinned so the committed baseline matches the version that checks it
+          tools: composer, phpstan:2.4.0
+          extensions: ctype, curl, dom, fileinfo, gd, iconv, intl, mbstring, simplexml, xml, xmlreader, xmlwriter, zip
           coverage: none
 
       - name: Get Composer cache directory
         id: composer-cache-dir
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Composer dependencies
+      - name: Cache Composer downloads
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
-          path: |
-            ${{ steps.composer-cache-dir.outputs.dir }}
-            install/vendor
+          path: ${{ steps.composer-cache-dir.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('install/composer.lock') }}
           restore-keys: |
             composer-${{ runner.os }}-
 
       - name: Validate composer.json
-        run: composer validate --strict
+        run: composer validate --strict --no-check-publish
         working-directory: install
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
         working-directory: install
-        env:
-          COMPOSER_VENDOR_DIR: vendor
 
       - name: Check for dependency vulnerabilities
-        run: composer audit --no-interaction
+        run: composer audit --no-interaction --locked
         working-directory: install
-        env:
-          COMPOSER_VENDOR_DIR: vendor
 
       - name: PHP syntax lint
         run: |
@@ -62,7 +77,6 @@ jobs:
             php -l "$file" > /dev/null || errors=$((errors + 1))
           done < <(find vufind/web -name "*.php" \
             -not -path "*/tuque/*" \
-            -not -path "*/PEAR/*" \
             -print0)
           if [ "$errors" -gt 0 ]; then
             echo "::error::$errors PHP syntax error(s) found"
@@ -71,17 +85,146 @@ jobs:
           echo "All PHP files passed syntax check."
 
       - name: PHPStan static analysis
-        run: phpstan analyse --no-progress --error-format=github
+        # Existing findings are in phpstan-baseline.neon; only new ones fail
+        run: phpstan analyse --no-progress --memory-limit=4G --error-format=github
 
-  shellcheck:
-    name: Shell Script Lint
+      - name: Compile all Smarty templates
+        run: php vufind/web/compileTemplates.php
+
+  css:
+    name: CSS build is up to date
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install build tools
+        run: npm ci --no-fund
+
+      - name: Check build tools for vulnerabilities
+        run: npm audit --omit=optional --audit-level=high
+
+      - name: Build all themes
+        run: npm run build
+
+      - name: Committed CSS matches the SCSS source
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::Compiled CSS is out of date. Run 'npm run build' and commit the result (SASS - / CSS - commit pair)."
+            git diff --stat
+            exit 1
+          fi
+          if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "::error::The build created files that are not committed:"
+            git ls-files --others --exclude-standard
+            exit 1
+          fi
+          echo "Compiled CSS is up to date."
+
+  java:
+    name: Java sources compile
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # for the src-changed-but-jar-not-rebuilt warning
+
+      - name: Set up Java 8
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4
+        with:
+          distribution: temurin
+          java-version: "8"
+
+      - name: Compile each component
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: bash .github/scripts/java-compile-check.sh "$BASE_REF"
+
+  shellcheck:
+    name: Shell script lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
 
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@00b27aa7cb85167568cb48a3838b75f4265f2bca  # master
+        run: shellcheck --version && shellcheck -S warning vufind/bash/*.sh .github/scripts/*.sh
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
-          scandir: "./vufind/bash"
-          severity: warning
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSLo "$RUNNER_TEMP/$tarball" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scan new commits for secrets
+        # Only the commits this PR or push adds, so old history doesn't block every PR
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            range="$PUSH_BEFORE..$GITHUB_SHA"
+          else
+            range="-1 $GITHUB_SHA"
+          fi
+          echo "Scanning $range"
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="$range" .
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: Block pull requests that add vulnerable dependencies
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48  # v4.9.0
+        with:
+          fail-on-severity: high
+
+  workflows:
+    name: Workflow security lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1  # v0.9.2
+        with:
+          advanced-security: false
