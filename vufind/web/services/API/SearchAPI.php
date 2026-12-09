@@ -450,7 +450,7 @@ class SearchAPI extends AJAXHandler {
 		require_once ROOT_DIR . '/sys/Search/' . $configArray['Index']['engine'] . '.php';
 		$timer->logTime('Include search engine');
 
-		//setup the results array.
+		//set up the results array.
 		$jsonResults = [];
 
 		// Initialize from the current search globals
@@ -477,7 +477,6 @@ class SearchAPI extends AJAXHandler {
 
 		if ($searchObject->getResultTotal() < 1){
 			// No record found
-			$interface->setTemplate('list-none.tpl');
 			$jsonResults['recordCount'] = 0;
 
 			// Was the empty result set due to an error?
