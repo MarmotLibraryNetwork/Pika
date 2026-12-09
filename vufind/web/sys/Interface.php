@@ -28,6 +28,92 @@ class UInterface extends Smarty {
 	private $isMobile;  // Leave unset till isMobile() is called
 	private $url;
 
+	/**
+	 * Register Pika's custom Smarty plugins and the PHP functions templates may call.
+	 * Shared by the constructor and the compileTemplates.php CI check, so both
+	 * compile templates against the same set of plugins.
+	 *
+	 * @param Smarty $smarty
+	 * @param string $local  The vufind/web directory ([Site] local)
+	 */
+	public static function registerPikaPlugins(Smarty $smarty, string $local): void{
+		// Register block and function plugins (Smarty 5 replaces register_block/register_function with registerPlugin)
+		$smarty->registerPlugin('block', 'display_if_inconsistent', 'display_if_inconsistent');
+//		$smarty->registerPlugin('block', 'display_if_inconsistent_in_any_manifestation', 'display_if_inconsistent_in_any_manifestation');
+		$smarty->registerPlugin('block', 'display_if_set', 'display_if_set');
+		$smarty->registerPlugin('function', 'translate', 'translate');
+		$smarty->registerPlugin('modifier', 'translate', 'translate');
+//		$smarty->registerPlugin('function', 'char', 'char');
+
+		// Smarty 5 no longer auto-loads plugins_dir; require and register each custom plugin explicitly.
+		$pluginDir = "$local/interface/plugins";
+		// Function plugins
+		require_once "$pluginDir/function.css.php";
+		$smarty->registerPlugin('function', 'css', 'smarty_function_css');
+		require_once "$pluginDir/function.formatJSON.php";
+		$smarty->registerPlugin('function', 'formatJSON', 'smarty_function_formatJSON');
+		require_once "$pluginDir/function.img.php";
+		$smarty->registerPlugin('function', 'img', 'smarty_function_img');
+		require_once "$pluginDir/function.img_assign.php";
+		$smarty->registerPlugin('function', 'img_assign', 'smarty_function_img_assign');
+		require_once "$pluginDir/function.implode.php";
+		$smarty->registerPlugin('function', 'implode', 'smarty_function_implode');
+		require_once "$pluginDir/function.js.php";
+		$smarty->registerPlugin('function', 'js', 'smarty_function_js');
+		// Modifier plugins
+		require_once "$pluginDir/modifier.addEllipsis.php";
+		$smarty->registerPlugin('modifier', 'addEllipsis', 'smarty_modifier_addEllipsis');
+		require_once "$pluginDir/modifier.addURLParams.php";
+		$smarty->registerPlugin('modifier', 'addURLParams', 'smarty_modifier_addURLParams');
+		require_once "$pluginDir/modifier.contains.php";
+		$smarty->registerPlugin('modifier', 'contains', 'smarty_modifier_contains');
+		require_once "$pluginDir/modifier.escapeCSS.php";
+		$smarty->registerPlugin('modifier', 'escapeCSS', 'smarty_modifier_escapeCSS');
+		require_once "$pluginDir/modifier.file_size.php";
+		$smarty->registerPlugin('modifier', 'file_size', 'smarty_modifier_file_size');
+		require_once "$pluginDir/modifier.formatISBN.php";
+		$smarty->registerPlugin('modifier', 'formatISBN', 'smarty_modifier_formatISBN');
+		require_once "$pluginDir/modifier.getvalue.php";
+		$smarty->registerPlugin('modifier', 'getvalue', 'smarty_modifier_getvalue');
+		require_once "$pluginDir/modifier.highlight.php";
+		$smarty->registerPlugin('modifier', 'highlight', 'smarty_modifier_highlight');
+		require_once "$pluginDir/modifier.printms.php";
+		$smarty->registerPlugin('modifier', 'printms', 'smarty_modifier_printms');
+		require_once "$pluginDir/modifier.removeTrailingPunctuation.php";
+		$smarty->registerPlugin('modifier', 'removeTrailingPunctuation', 'smarty_modifier_removeTrailingPunctuation');
+		require_once "$pluginDir/modifier.removeURLParam.php";
+		$smarty->registerPlugin('modifier', 'removeURLParam', 'smarty_modifier_removeURLParam');
+		require_once "$pluginDir/modifier.safe_money_format.php";
+		$smarty->registerPlugin('modifier', 'safe_money_format', 'smarty_modifier_safe_money_format');
+		require_once "$pluginDir/modifier.stripRelatorCode.php";
+		$smarty->registerPlugin('modifier', 'stripRelatorCode', 'smarty_modifier_stripRelatorCode');
+		require_once "$pluginDir/modifier.stripTags.php";
+		$smarty->registerPlugin('modifier', 'stripTags', 'smarty_modifier_stripTags');
+		require_once "$pluginDir/modifier.substr.php";
+		$smarty->registerPlugin('modifier', 'substr', 'smarty_modifier_substr');
+		require_once "$pluginDir/modifier.truncate_html.php";
+		$smarty->registerPlugin('modifier', 'truncate_html', 'smarty_modifier_truncate_html');
+		require_once "$pluginDir/modifier.unhighlight.php";
+		$smarty->registerPlugin('modifier', 'unhighlight', 'smarty_modifier_unhighlight');
+
+		// PHP functions used directly in templates / {if} expressions must be registered as modifiers in Smarty 5.
+		foreach ([
+			// Array
+			'array_key_exists', 'array_keys', 'array_values', 'in_array', 'is_array', 'count',
+			// Number
+			'is_numeric', 'is_int', 'ctype_digit', 'number_format', 'intval',
+			// String
+			'is_string', 'trim', 'ucwords', 'ucfirst', 'explode', 'strstr', 'strlen', 'strpos', 'stripos',
+			'strtolower', 'strtoupper', 'strcasecmp',
+			// Encoding
+			'json_encode', 'urlencode', 'htmlentities', 'html_entity_decode',
+			// Other
+			'print_r', 'get_class', 'is_null', 'is_object', 'method_exists',
+		] as $phpFunction){
+			$smarty->registerPlugin('modifier', $phpFunction, $phpFunction);
+		}
+	}
+
 	public function __construct(){
 		parent::__construct();
 
@@ -99,81 +185,7 @@ class UInterface extends Smarty {
 			$this->setCompileCheck(true);
 		}
 
-		// Register block and function plugins (Smarty 5 replaces register_block/register_function with registerPlugin)
-		$this->registerPlugin('block', 'display_if_inconsistent', 'display_if_inconsistent');
-//		$this->registerPlugin('block', 'display_if_inconsistent_in_any_manifestation', 'display_if_inconsistent_in_any_manifestation');
-		$this->registerPlugin('block', 'display_if_set', 'display_if_set');
-		$this->registerPlugin('function', 'translate', 'translate');
-		$this->registerPlugin('modifier', 'translate', 'translate');
-//		$this->registerPlugin('function', 'char', 'char');
-
-		// Smarty 5 no longer auto-loads plugins_dir; require and register each custom plugin explicitly.
-		$pluginDir = "$local/interface/plugins";
-		// Function plugins
-		require_once "$pluginDir/function.css.php";
-		$this->registerPlugin('function', 'css', 'smarty_function_css');
-		require_once "$pluginDir/function.formatJSON.php";
-		$this->registerPlugin('function', 'formatJSON', 'smarty_function_formatJSON');
-		require_once "$pluginDir/function.img.php";
-		$this->registerPlugin('function', 'img', 'smarty_function_img');
-		require_once "$pluginDir/function.img_assign.php";
-		$this->registerPlugin('function', 'img_assign', 'smarty_function_img_assign');
-		require_once "$pluginDir/function.implode.php";
-		$this->registerPlugin('function', 'implode', 'smarty_function_implode');
-		require_once "$pluginDir/function.js.php";
-		$this->registerPlugin('function', 'js', 'smarty_function_js');
-		// Modifier plugins
-		require_once "$pluginDir/modifier.addEllipsis.php";
-		$this->registerPlugin('modifier', 'addEllipsis', 'smarty_modifier_addEllipsis');
-		require_once "$pluginDir/modifier.addURLParams.php";
-		$this->registerPlugin('modifier', 'addURLParams', 'smarty_modifier_addURLParams');
-		require_once "$pluginDir/modifier.contains.php";
-		$this->registerPlugin('modifier', 'contains', 'smarty_modifier_contains');
-		require_once "$pluginDir/modifier.escapeCSS.php";
-		$this->registerPlugin('modifier', 'escapeCSS', 'smarty_modifier_escapeCSS');
-		require_once "$pluginDir/modifier.file_size.php";
-		$this->registerPlugin('modifier', 'file_size', 'smarty_modifier_file_size');
-		require_once "$pluginDir/modifier.formatISBN.php";
-		$this->registerPlugin('modifier', 'formatISBN', 'smarty_modifier_formatISBN');
-		require_once "$pluginDir/modifier.getvalue.php";
-		$this->registerPlugin('modifier', 'getvalue', 'smarty_modifier_getvalue');
-		require_once "$pluginDir/modifier.highlight.php";
-		$this->registerPlugin('modifier', 'highlight', 'smarty_modifier_highlight');
-		require_once "$pluginDir/modifier.printms.php";
-		$this->registerPlugin('modifier', 'printms', 'smarty_modifier_printms');
-		require_once "$pluginDir/modifier.removeTrailingPunctuation.php";
-		$this->registerPlugin('modifier', 'removeTrailingPunctuation', 'smarty_modifier_removeTrailingPunctuation');
-		require_once "$pluginDir/modifier.removeURLParam.php";
-		$this->registerPlugin('modifier', 'removeURLParam', 'smarty_modifier_removeURLParam');
-		require_once "$pluginDir/modifier.safe_money_format.php";
-		$this->registerPlugin('modifier', 'safe_money_format', 'smarty_modifier_safe_money_format');
-		require_once "$pluginDir/modifier.stripRelatorCode.php";
-		$this->registerPlugin('modifier', 'stripRelatorCode', 'smarty_modifier_stripRelatorCode');
-		require_once "$pluginDir/modifier.stripTags.php";
-		$this->registerPlugin('modifier', 'stripTags', 'smarty_modifier_stripTags');
-		require_once "$pluginDir/modifier.substr.php";
-		$this->registerPlugin('modifier', 'substr', 'smarty_modifier_substr');
-		require_once "$pluginDir/modifier.truncate_html.php";
-		$this->registerPlugin('modifier', 'truncate_html', 'smarty_modifier_truncate_html');
-		require_once "$pluginDir/modifier.unhighlight.php";
-		$this->registerPlugin('modifier', 'unhighlight', 'smarty_modifier_unhighlight');
-
-		// PHP functions used directly in templates / {if} expressions must be registered as modifiers in Smarty 5.
-		foreach ([
-			// Array
-			'array_key_exists', 'array_keys', 'array_values', 'in_array', 'is_array', 'count',
-			// Number
-			'is_numeric', 'is_int', 'ctype_digit', 'number_format', 'intval',
-			// String
-			'is_string', 'trim', 'ucwords', 'ucfirst', 'explode', 'strstr', 'strlen', 'strpos', 'stripos',
-			'strtolower', 'strtoupper', 'strcasecmp',
-			// Encoding
-			'json_encode', 'urlencode', 'htmlentities', 'html_entity_decode',
-			// Other
-			'print_r', 'get_class', 'is_null', 'is_object', 'method_exists',
-		] as $phpFunction){
-			$this->registerPlugin('modifier', $phpFunction, $phpFunction);
-		}
+		self::registerPikaPlugins($this, $local);
 
 		$this->assign('fullPath', str_replace('&', '&amp;', $_SERVER['REQUEST_URI']));
 		$url       = isset($_SERVER['HTTPS']) ? 'https://' : 'http://';
