@@ -1,0 +1,2761 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property AJAXHandler\:\:\$methodsThatRespondThemselves\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/AJAXHandler.php
+
+		-
+			message: '#^Class SourceAndId referenced with incorrect case\: sourceAndId\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: vufind/web/CatalogConnection.php
+
+		-
+			message: '#^Method CatalogConnection\:\:getReadingHistory\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/CatalogConnection.php
+
+		-
+			message: '#^Variable \$errors might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/CatalogConnection.php
+
+		-
+			message: '#^Variable \$patron in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/CatalogConnection.php
+
+		-
+			message: '#^Variable \$recordDriver in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/CatalogConnection.php
+
+		-
+			message: '#^Variable \$sessionId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/Drivers/Anythink.php
+
+		-
+			message: '#^Method Aspencat\:\:getMyHolds\(\) invoked with 5 parameters, 1\-4 required\.$#'
+			identifier: arguments.count
+			count: 4
+			path: vufind/web/Drivers/Aspencat.php
+
+		-
+			message: '#^Access to an undefined property ByWaterKoha\:\:\$debug\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/Drivers/ByWaterKoha.php
+
+		-
+			message: '#^Access to an undefined property ByWaterKoha\:\:\$holdsByBib\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/Drivers/ByWaterKoha.php
+
+		-
+			message: '#^Access to an undefined property ByWaterKoha\:\:\$sipHost\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/Drivers/ByWaterKoha.php
+
+		-
+			message: '#^Access to an undefined property ByWaterKoha\:\:\$sipPort\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/Drivers/ByWaterKoha.php
+
+		-
+			message: '#^Access to an undefined property ByWaterKoha\:\:\$transactions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/Drivers/ByWaterKoha.php
+
+		-
+			message: '#^Access to an undefined property CarlX\:\:\$logger\.$#'
+			identifier: property.notFound
+			count: 28
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Undefined variable\: \$fines$#'
+			identifier: variable.undefined
+			count: 5
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Variable \$branchCode in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Variable \$lastName on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Variable \$mySip might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Variable \$newObject might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/CarlX.php
+
+		-
+			message: '#^Call to an undefined method Horizon\:\:translateFineMessageType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_connect not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_fetch_array not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_fetch_assoc not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_num_rows not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_query not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function mssql_select_db not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_connect not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_fetch_array not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_fetch_assoc not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_min_client_severity not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_num_rows not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Function sybase_query not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Variable \$fineList might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Variable \$sessionId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/Drivers/Horizon.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Variable \$fullName on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Variable \$holdKeys might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Variable \$lastName on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Variable \$title might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/Drivers/HorizonAPI.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/KohaILSDI.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/KohaILSDI.php
+
+		-
+			message: '#^Variable \$lastName in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/Drivers/KohaILSDI.php
+
+		-
+			message: '#^Method LibrarySolution\:\:getNumHoldsOnRecord\(\) should return int\|false but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/Drivers/LibrarySolution.php
+
+		-
+			message: '#^Method SIP2Driver\:\:initSipConnection\(\) invoked with 0 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: vufind/web/Drivers/SIP2Driver.php
+
+		-
+			message: '#^Access to an undefined property ScreenScrapingDriver\:\:\$logger\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/Drivers/ScreenScrapingDriver.php
+
+		-
+			message: '#^Cannot unset property ScreenScrapingDriver\:\:\$curl_connection because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/Drivers/ScreenScrapingDriver.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/ScreenScrapingDriver.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/ScreenScrapingDriver.php
+
+		-
+			message: '#^Variable \$host might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: vufind/web/Drivers/ScreenScrapingDriver.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$fullName in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$fullName on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$lastName in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$resetToken in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$updateErrors might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/Drivers/SirsiDynixROA.php
+
+		-
+			message: '#^Variable \$previousRecord in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/RecordDrivers/CollectionDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getBreadcrumb\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getCitation\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getCitationFormats\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getExport\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getExportFormats\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getListEntry\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Method EbscoRecordDriver\:\:getSemanticData\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/EbscoRecordDriver.php
+
+		-
+			message: '#^Class AbstractFedoraObject not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/Factory.php
+
+		-
+			message: '#^Variable \$driver might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/RecordDrivers/Factory.php
+
+		-
+			message: '#^Variable \$path might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/RecordDrivers/Factory.php
+
+		-
+			message: '#^Variable \$recordDriver might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/RecordDrivers/Factory.php
+
+		-
+			message: '#^Method GroupedWorkDriver\:\:eContentComparison\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/GroupedWorkDriver.php
+
+		-
+			message: '#^Method GroupedWorkDriver\:\:getExport\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/GroupedWorkDriver.php
+
+		-
+			message: '#^Method GroupedWorkDriver\:\:getExportFormats\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/GroupedWorkDriver.php
+
+		-
+			message: '#^Method GroupedWorkDriver\:\:hasFullText\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/GroupedWorkDriver.php
+
+		-
+			message: '#^Method GroupedWorkDriver\:\:hasRDF\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/GroupedWorkDriver.php
+
+		-
+			message: '#^Variable \$marcRecord in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/RecordDrivers/HooplaRecordDriver.php
+
+		-
+			message: '#^Call to an undefined method IndexRecord\:\:getHighlightedSnippet\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IndexRecord.php
+
+		-
+			message: '#^Call to an undefined method IndexRecord\:\:getIdWithSource\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: vufind/web/RecordDrivers/IndexRecord.php
+
+		-
+			message: '#^Call to an undefined method IndexRecord\:\:getPhysicalDescriptions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IndexRecord.php
+
+		-
+			message: '#^Call to an undefined method IndexRecord\:\:getSemanticWorkExamples\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IndexRecord.php
+
+		-
+			message: '#^Method IndexRecord\:\:getBookcoverUrl\(\) invoked with 2 parameters, 0\-1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: vufind/web/RecordDrivers/IndexRecord.php
+
+		-
+			message: '#^Access to an undefined property IslandoraDriver\:\:\$highlight\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Access to an undefined property IslandoraDriver\:\:\$snippet\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Access to an undefined property IslandoraDriver\:\:\$snippetCaptions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Class AbstractFedoraObject not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Constant FEDORA_RELS_EXT_URI not found\.$#'
+			identifier: constant.notFound
+			count: 3
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Method IslandoraDriver\:\:getExport\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Method IslandoraDriver\:\:getExportFormats\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Method IslandoraDriver\:\:getSemanticData\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Method IslandoraDriver\:\:getStaffView\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Method IslandoraDriver\:\:hasRDF\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Variable \$workId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/RecordDrivers/IslandoraDriver.php
+
+		-
+			message: '#^Constructor of class ListRecord has an unused parameter \$groupedWork\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: vufind/web/RecordDrivers/ListRecord.php
+
+		-
+			message: '#^Method ListRecord\:\:getDescriptionFast\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/ListRecord.php
+
+		-
+			message: '#^Access to an undefined property MarcRecord\:\:\$recordFromIndex\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/MarcRecord.php
+
+		-
+			message: '#^Method MarcRecord\:\:getId\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/MarcRecord.php
+
+		-
+			message: '#^Variable \$marcRecord in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/RecordDrivers/MarcRecord.php
+
+		-
+			message: '#^Variable \$subfield in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: vufind/web/RecordDrivers/MarcRecord.php
+
+		-
+			message: '#^Call to an undefined method OverDriveRecordDriver\:\:getISSNs\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:getExport\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:getExportFormats\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:getListEntry\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:getSearchResult\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:hasFullText\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Method OverDriveRecordDriver\:\:hasRDF\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/RecordDrivers/OverDriveRecordDriver.php
+
+		-
+			message: '#^Constructor of class PersonRecord has an unused parameter \$groupedWork\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: vufind/web/RecordDrivers/PersonRecord.php
+
+		-
+			message: '#^Variable \$configArray might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/bookcover.php
+
+		-
+			message: '#^Variable \$pikaLogger might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/bookcover.php
+
+		-
+			message: '#^Variable \$timer might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/bookcover.php
+
+		-
+			message: '#^Path in require_once\(\) "vendor/autoload\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: vufind/web/bootstrap.php
+
+		-
+			message: '#^Variable \$argv might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/compileTemplates.php
+
+		-
+			message: '#^Undefined variable\: \$this$#'
+			identifier: variable.undefined
+			count: 7
+			path: vufind/web/findItemCallnumbers.php
+
+		-
+			message: '#^Variable \$currency_symbol might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$frac_digits might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$mon_decimal_point might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$mon_thousands_sep might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$n_cs_precedes might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$n_sep_by_space might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$n_sign_posn might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$negative_sign might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$p_cs_precedes might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$p_sep_by_space might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$p_sign_posn might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$positive_sign might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.safe_money_format.php
+
+		-
+			message: '#^Variable \$allowable_tags might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.stripTags.php
+
+		-
+			message: '#^Variable \$replace_with_space might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/interface/plugins/modifier.stripTags.php
+
+		-
+			message: '#^Path in require_once\(\) "vendor/autoload\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: vufind/web/runDatabaseUpdates.php
+
+		-
+			message: '#^Variable \$argv might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/runDatabaseUpdates.php
+
+		-
+			message: '#^Variable \$similarTitles might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/API/AnodeAPI.php
+
+		-
+			message: '#^Variable \$upcs in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/API/ItemAPI.php
+
+		-
+			message: '#^Undefined variable\: \$user$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/API/ListAPI.php
+
+		-
+			message: '#^Variable \$user in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/API/ListAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$N because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 2
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_DB_DataObject_version because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_DB_resultid because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_database because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_database_dsn because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_database_dsn_md5 because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_join because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_lastError because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_link_loaded because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_query because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property DB_DataObject\:\:\$_resultFields because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property User\:\:\$__table because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Cannot unset property User\:\:\$created because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/services/API/UserAPI.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/AccountProfiles.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Administrators.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/ArchiveRequests.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/AuthorEnrichment.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/AuthorshipClaims.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/BookClubKitRequests.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/BrowseCategories.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Holidays.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Hours.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/IPAddresses.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/IndexingProfiles.php
+
+		-
+			message: '#^Variable \$indexingStatHeader might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Admin/IndexingStats.php
+
+		-
+			message: '#^Variable \$isSameSearchScope might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Admin/IndexingStats.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LibrarianReviews.php
+
+		-
+			message: '#^Attribute class JetBrains\\PhpStorm\\NoReturn does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: vufind/web/services/Admin/Libraries.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Libraries.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LibraryArchive2SearchFacetSettings.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LibraryFacetSettings.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LibraryLinks.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/ListWidgets.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LoanRuleDeterminers.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LoanRules.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/LocationFacetSettings.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Locations.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/MarcValidations.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Marriages.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/NonGroupedRecords.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Obituaries.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/PTypes.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/People.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/TranslationMaps.php
+
+		-
+			message: '#^Variable \$orderBy on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/services/Admin/Variables.php
+
+		-
+			message: '#^Variable \$theserver might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: vufind/web/services/Admin/memcache-admin-include.php
+
+		-
+			message: '#^Variable \$additionalCollections in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/Archive/AJAX.php
+
+		-
+			message: '#^Variable \$collectionOptionsOriginal in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/Archive/AJAX.php
+
+		-
+			message: '#^Call to an undefined method Archive_ClaimAuthorship\:\:getObjectType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/services/Archive/ClaimAuthorship.php
+
+		-
+			message: '#^Variable \$collectionOptions might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Archive/Exhibit.php
+
+		-
+			message: '#^Variable \$collectionOptionsOriginal in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/Archive/Exhibit.php
+
+		-
+			message: '#^Variable \$imageMapObject in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/Archive/Exhibit.php
+
+		-
+			message: '#^Call to an undefined method Archive_RequestCopy\:\:getObjectType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/services/Archive/RequestCopy.php
+
+		-
+			message: '#^Variable \$claimedObject might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/services/Archive2/ClaimAuthorship.php
+
+		-
+			message: '#^Variable \$owningLibrary might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Archive2/ClaimAuthorship.php
+
+		-
+			message: '#^Variable \$archiveRequestFields might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Archive2/RequestCopy.php
+
+		-
+			message: '#^Variable \$owningLibrary might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Archive2/RequestCopy.php
+
+		-
+			message: '#^Variable \$requestedObject might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/services/Archive2/RequestCopy.php
+
+		-
+			message: '#^Method Browse_AJAX\:\:getSubCategories\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/services/Browse/AJAX.php
+
+		-
+			message: '#^Variable \$result in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/Browse/AJAX.php
+
+		-
+			message: '#^Variable \$searchLocation might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Browse/AJAX.php
+
+		-
+			message: '#^Variable \$numItemsCheckedOut might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Circa/MigrateCircs.php
+
+		-
+			message: '#^Variable \$dueDate might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/services/Circa/OfflineCirculationReport.php
+
+		-
+			message: '#^Variable \$loginsAndStatGroups might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Circa/OfflineCirculationReport.php
+
+		-
+			message: '#^Variable \$loginsToFind in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/Circa/OfflineCirculationReport.php
+
+		-
+			message: '#^Variable \$sierraCircs might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Circa/OfflineCirculationReport.php
+
+		-
+			message: '#^Variable \$subType might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/ExternalEContent/Home.php
+
+		-
+			message: '#^Variable \$result might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/GroupedWork/AJAX.php
+
+		-
+			message: '#^Variable \$results might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/GroupedWork/AJAX.php
+
+		-
+			message: '#^Class HooplaSourceAndID referenced with incorrect case\: HooplaSourceAndId\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: vufind/web/services/Hoopla/AJAX.php
+
+		-
+			message: '#^Variable \$endDateString might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MaterialsRequest/ManageRequests.php
+
+		-
+			message: '#^Variable \$startDateString might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MaterialsRequest/ManageRequests.php
+
+		-
+			message: '#^Variable \$user might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MaterialsRequest/Submit.php
+
+		-
+			message: '#^Undefined variable\: \$userHomeLibrary$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MaterialsRequest/UserReport.php
+
+		-
+			message: '#^Variable \$userHomeLibrary in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/MaterialsRequest/UserReport.php
+
+		-
+			message: '#^Variable \$library in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/MyAccount/AJAX.php
+
+		-
+			message: '#^Variable \$numCancelled might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/AJAX.php
+
+		-
+			message: '#^Variable \$totalCancelled might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/AJAX.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Bookings.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/MyAccount/Bookings.php
+
+		-
+			message: '#^Variable \$allCheckedOut in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/MyAccount/CheckedOut.php
+
+		-
+			message: '#^Variable \$list might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/services/MyAccount/CiteList.php
+
+		-
+			message: '#^Variable \$fineTotals might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Fines.php
+
+		-
+			message: '#^Variable \$outstandingTotal might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Fines.php
+
+		-
+			message: '#^Variable \$userAccountLabel might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Fines.php
+
+		-
+			message: '#^Variable \$user in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/MyAccount/Masquerade.php
+
+		-
+			message: '#^Access to an undefined property MyAccount_MyLists\:\:\$cache\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/services/MyAccount/MyLists.php
+
+		-
+			message: '#^Access to an undefined property PayOnlineNashville\:\:\$cc_fullname\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Access to an undefined property PayOnlineNashville\:\:\$cc_zipcode\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Access to an undefined property PayOnlineNashville\:\:\$librarycard\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$amount might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$invoices might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$patron in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$result in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$result in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/services/MyAccount/PayOnlineNashville.php
+
+		-
+			message: '#^Variable \$canUpdateAddress might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Profile.php
+
+		-
+			message: '#^Variable \$canUpdateContactInfo might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Profile.php
+
+		-
+			message: '#^Variable \$offlineMode might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/Profile.php
+
+		-
+			message: '#^Constructor of class Redirect has an unused parameter \$error_class\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: vufind/web/services/MyAccount/Redirect.php
+
+		-
+			message: '#^Variable \$resetPinResult might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/MyAccount/ResetPin.php
+
+		-
+			message: '#^Variable \$userID in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/MyAccount/ResetPin.php
+
+		-
+			message: '#^Variable \$lendingPeriods might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/OverDrive/AJAX.php
+
+		-
+			message: '#^Variable \$semanticData in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/services/Record/Home.php
+
+		-
+			message: '#^Variable \$oldSearchUrl might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Search/Results.php
+
+		-
+			message: '#^Variable \$oldTerm might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Search/Results.php
+
+		-
+			message: '#^Variable \$replacementTerm might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Search/Results.php
+
+		-
+			message: '#^Variable \$summary might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/services/Search/Results.php
+
+		-
+			message: '#^Variable \$combinedResultSections might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/services/Union/CombinedResults.php
+
+		-
+			message: '#^Class PType referenced with incorrect case\: pType\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: vufind/web/sys/Account/User.php
+
+		-
+			message: '#^Variable \$tempUser might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Account/UserAccount.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''required'' \(''required'', ''required''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: vufind/web/sys/Archive2/ArchiveRequest.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''required'' \(''required'', ''required''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: vufind/web/sys/Archive2/ClaimAuthorshipRequest.php
+
+		-
+			message: '#^Method CASAuthentication\:\:validateAccount\(\) should return bool\|PEAR_Error\|string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Authentication/CASAuthentication.php
+
+		-
+			message: '#^Class PEAR_Error referenced with incorrect case\: PEAR_ERROR\.$#'
+			identifier: class.nameCase
+			count: 5
+			path: vufind/web/sys/Authentication/LDAPAuthentication.php
+
+		-
+			message: '#^Method LDAPAuthentication\:\:validateAccount\(\) should return bool\|PEAR_Error\|string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Authentication/LDAPAuthentication.php
+
+		-
+			message: '#^Access to an undefined property LDAPConfigurationParameter\:\:\$configurationFilePath\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Authentication/LDAPConfigurationParameter.php
+
+		-
+			message: '#^Variable \$patronInfoResponse might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Authentication/SIPAuthentication.php
+
+		-
+			message: '#^Access to an undefined property BrowseCategory\:\:\$subBrowseCategories\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Browse/BrowseCategory.php
+
+		-
+			message: '#^Variable \$location in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Browse/BrowseCategory.php
+
+		-
+			message: '#^Access to an undefined property BookCoverProcessor\:\:\$groupedWorkCacheFileName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Covers/BookCoverProcessor.php
+
+		-
+			message: '#^Method BookCoverProcessor\:\:addWrappedTextToImage\(\) should return float\|int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Covers/BookCoverProcessor.php
+
+		-
+			message: '#^Method BookCoverProcessor\:\:getCustomCoverImageFromMarc\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: vufind/web/sys/Covers/BookCoverProcessor.php
+
+		-
+			message: '#^Variable \$url in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Covers/BookCoverProcessor.php
+
+		-
+			message: '#^Method Cover\:\:update\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Covers/Cover.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 1
+			path: vufind/web/sys/DBMaintenance/legacy_updates/indexing_updates_legacy.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 2
+			path: vufind/web/sys/DBMaintenance/legacy_updates/library_location_updates_legacy.php
+
+		-
+			message: '#^Function createCoversFromDirectory not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: vufind/web/sys/DBMaintenance/legacy_updates/miscellaneous_updates_legacy.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 3
+			path: vufind/web/sys/DBMaintenance/legacy_updates/miscellaneous_updates_legacy.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 2
+			path: vufind/web/sys/DBMaintenance/legacy_updates/user_updates_legacy.php
+
+		-
+			message: '#^Instantiated class Logger not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: vufind/web/sys/DBMaintenance/legacy_updates/user_updates_legacy.php
+
+		-
+			message: '#^Magic constant __CLASS__ is always empty outside a class\.$#'
+			identifier: magicConstant.outOfClass
+			count: 1
+			path: vufind/web/sys/DBMaintenance/legacy_updates/user_updates_legacy.php
+
+		-
+			message: '#^Variable \$valueBefore might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/DataObjectUtil.php
+
+		-
+			message: '#^Access to an undefined property EDS_API\:\:\$logger\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Ebsco/EDS_API.php
+
+		-
+			message: '#^Variable \$data in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 8
+			path: vufind/web/sys/ExternalEnrichment/GoDeeperData.php
+
+		-
+			message: '#^Variable \$defaultOption in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 2
+			path: vufind/web/sys/ExternalEnrichment/GoDeeperData.php
+
+		-
+			message: '#^Variable \$defaultOption might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/ExternalEnrichment/GoDeeperData.php
+
+		-
+			message: '#^Variable \$requestUrl might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/ExternalEnrichment/GoDeeperData.php
+
+		-
+			message: '#^Access to an undefined property Marriage\:\:\$picture\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Genealogy/Marriage.php
+
+		-
+			message: '#^Method Person\:\:update\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: vufind/web/sys/Genealogy/Person.php
+
+		-
+			message: '#^Access to an undefined property PreferredGroupingAuthor\:\:\$userId\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Grouping/PreferredGroupingAuthor.php
+
+		-
+			message: '#^Access to an undefined property PreferredGroupingTitle\:\:\$userId\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Grouping/PreferredGroupingTitle.php
+
+		-
+			message: '#^Access to an undefined property IndexingProfile\:\:\$sierraFieldMappings\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Indexing/IndexingProfile.php
+
+		-
+			message: '#^Access to an undefined property IndexingProfile\:\:\$timeToReshelve\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Indexing/IndexingProfile.php
+
+		-
+			message: '#^Access to an undefined property IndexingProfile\:\:\$translationMaps\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Indexing/IndexingProfile.php
+
+		-
+			message: '#^Variable \$libraryList might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Indexing/LibraryRecordToInclude.php
+
+		-
+			message: '#^Access to an undefined property TranslationMap\:\:\$translationMapValues\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Indexing/TranslationMap.php
+
+		-
+			message: '#^Variable \$searchType in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/InterLibraryLoanDrivers/Prospector.php
+
+		-
+			message: '#^Method Smarty\\Smarty\:\:fetch\(\) invoked with 4 parameters, 0\-3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: vufind/web/sys/Interface.php
+
+		-
+			message: '#^Variable \$library in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: vufind/web/sys/Interface.php
+
+		-
+			message: '#^Variable \$location in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Interface.php
+
+		-
+			message: '#^Access to an undefined property Islandora2\\I2Object\:\:\$created\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Islandora2/I2Object.php
+
+		-
+			message: '#^Variable \$path in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Language/Language.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$archiveMoreDetailsOptions\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$archiveSearchFacets\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$browseCategories\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$combinedResultSections\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$exploreMoreSideBar\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$facets\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$holidays\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$hooplaSettings\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$libraryLinks\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$libraryTopLinks\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$materialsRequestFieldsToDisplay\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$materialsRequestFormFields\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$materialsRequestFormats\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$moreDetailsOptions\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$recordsOwned\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Access to an undefined property Library\:\:\$recordsToInclude\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Library/Library.php
+
+		-
+			message: '#^Variable \$libraryList might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Library/LibraryArchiveSearchFacetSetting.php
+
+		-
+			message: '#^Variable \$libraryList might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Library/LibraryFacetSetting.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$browseCategories\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$combinedResultSections\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$facets\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$hooplaSettings\.$#'
+			identifier: property.notFound
+			count: 3
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$hours\.$#'
+			identifier: property.notFound
+			count: 6
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$moreDetailsOptions\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$recordsOwned\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$recordsToInclude\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Access to an undefined property Location\:\:\$selected\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Cannot unset offset ''facets'' on array\{locationId\: array\{property\: ''locationId'', type\: ''label'', label\: ''Location Id'', description\: ''The unique id of…''\}, catalogUrl\: array\{property\: ''catalogUrl'', type\: ''label'', label\: ''Catalog URL'', description\: ''The catalog url…''\}, displayName\: array\{property\: ''displayName'', type\: ''label'', label\: ''Display Name'', description\: ''The full name of…'', size\: ''40''\}, libraryId\: array\{property\: ''libraryId'', type\: ''enum'', label\: ''Library'', values\: array, description\: ''A link to the…'', required\: true\}, isMainBranch\: array\{property\: ''isMainBranch'', type\: ''checkbox'', label\: ''Is Main Branch'', description\: ''Is this location…'', default\: false\}, changeRequiresReindexing\: array\{property\: ''changeRequiresReind…'', type\: ''dateReadOnly'', label\: ''Change Requires…'', description\: ''Date Time for when…''\}, showInLocationsAndHoursList\: array\{property\: ''showInLocationsAndH…'', type\: ''checkbox'', label\: ''Show In Locations…'', description\: ''Whether or not this…'', hideInLists\: true, default\: true\}, address\: array\{property\: ''address'', type\: ''textarea'', label\: ''Address'', description\: ''The address of the…'', hideInLists\: true\}, \.\.\.\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Variable \$patron in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 3
+			path: vufind/web/sys/Location/Location.php
+
+		-
+			message: '#^Method MarcLoader\:\:getIndexingProfileForId\(\) should return IndexingProfile but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/MarcLoader.php
+
+		-
+			message: '#^Variable \$individualMarcFileName might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/MarcLoader.php
+
+		-
+			message: '#^Variable \$libraryList might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/MaterialsRequest/MaterialsRequestStatus.php
+
+		-
+			message: '#^Method Novelist3\:\:addTitleToTitleList\(\) should return array but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Novelist/Novelist3.php
+
+		-
+			message: '#^Undefined variable\: \$response$#'
+			identifier: variable.undefined
+			count: 5
+			path: vufind/web/sys/Novelist/Novelist3.php
+
+		-
+			message: '#^Variable \$response in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 5
+			path: vufind/web/sys/Novelist/Novelist3.php
+
+		-
+			message: '#^Variable \$seriesName in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Novelist/Novelist3.php
+
+		-
+			message: '#^Constructor of class Pika\\App has an unused parameter \$memCachedPersistentId\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: vufind/web/sys/Pika/App.php
+
+		-
+			message: '#^Access to an undefined property Pika\\BibliographicDrivers\\OverDrive\\OverDriveAPIProductCreators\:\:\$rawData\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Pika/BibliographicDrivers/OverDrive/OverDriveAPIProductCreators.php
+
+		-
+			message: '#^Method LoanRule\:\:update\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Pika/CirculationSystemDrivers/LoanRule.php
+
+		-
+			message: '#^Method LoanRuleDeterminer\:\:update\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Pika/CirculationSystemDrivers/LoanRuleDeterminer.php
+
+		-
+			message: '#^Class Pika\\Logger extends @final class Monolog\\Logger\.$#'
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: vufind/web/sys/Pika/Logger.php
+
+		-
+			message: '#^Method Pika\\PatronDrivers\\eContentSystem\\OverDriveDriver4\:\:getDownloadLink\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/EcontentSystem/OverDriveDriver4.php
+
+		-
+			message: '#^Class Pika\\PatronDrivers\\eContentSystem\\OverDriveDriver4 referenced with incorrect case\: Pika\\PatronDrivers\\EcontentSystem\\OverDriveDriver4\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/EcontentSystem/OverDriveDriverFactory.php
+
+		-
+			message: '#^Method Pika\\PatronDrivers\\HorizonROA\:\:patronLogin\(\) should return User\|false but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Undefined variable\: \$configArray$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Undefined variable\: \$xtraHeaders$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Variable \$additionalHeaders in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Variable \$configArray in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Variable \$lastName on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Variable \$xtraHeaders in empty\(\) is never defined\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/HorizonROA.php
+
+		-
+			message: '#^Method Pika\\PatronDrivers\\MLN1\:\:getBookingCalendar\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/MLN1.php
+
+		-
+			message: '#^Variable \$booking might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/Pika/PatronDrivers/MLN1.php
+
+		-
+			message: '#^Variable \$html in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/MLN1.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$url follows optional parameter \$method\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 3
+			path: vufind/web/sys/Pika/PatronDrivers/Polaris.php
+
+		-
+			message: '#^Variable \$mailer might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Polaris.php
+
+		-
+			message: '#^Variable \$patron_pw in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Polaris.php
+
+		-
+			message: '#^Call to an undefined method Pika\\PatronDrivers\\Sacramento\:\:getLibraryScope\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sacramento.php
+
+		-
+			message: '#^Variable \$successEmail might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sacramento.php
+
+		-
+			message: '#^Caught class Pika\\PatronDrivers\\Exception not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Method Pika\\PatronDrivers\\Sierra\:\:deleteMarkedReadingHistory\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Undefined variable\: \$recordItemStatusMessage$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$address1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$checkoutRes might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$itemsAsVolumes in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$library in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$mailer might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$recordItemStatusMessage in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Variable \$successEmail might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Pika/PatronDrivers/Sierra.php
+
+		-
+			message: '#^Access to an undefined property sip2\:\:\$AA\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/SIP2.php
+
+		-
+			message: '#^Access to an undefined property sip2\:\:\$logger\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/SIP2.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$pickupLocation follows optional parameter \$title\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: vufind/web/sys/SIP2.php
+
+		-
+			message: '#^Variable \$searchOptions might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Search/SearchSources.php
+
+		-
+			message: '#^Access to an undefined property Solr\:\:\$fullSearchUrl\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Search/Solr.php
+
+		-
+			message: '#^Undefined variable\: \$filters$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/Search/Solr.php
+
+		-
+			message: '#^Variable \$batchSize on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/sys/Search/Solr.php
+
+		-
+			message: '#^Variable \$batchSize on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 4
+			path: vufind/web/sys/Search/Solr.php
+
+		-
+			message: '#^Variable \$filters in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Search/Solr.php
+
+		-
+			message: '#^Access to an undefined property SolrDataObject\:\:\$solrId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Search/SolrDataObject.php
+
+		-
+			message: '#^Method SearchObject_Genealogy\:\:buildExcel\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/SearchObject/Genealogy.php
+
+		-
+			message: '#^Variable \$facet might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/SearchObject/Genealogy.php
+
+		-
+			message: '#^Access to an undefined property ParensParser\:\:\$length\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/SearchObject/ParensParser.php
+
+		-
+			message: '#^Cannot unset property SearchObject_Base\:\:\$indexEngine because it might have hooks in a subclass\.$#'
+			identifier: unset.possiblyHookedProperty
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Method SearchObject_Solr\:\:buildExcel\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$boostFactors in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$currentLibrary in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$currentLibrary in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 4
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$dynamicFields might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$fieldsToReturn on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$query might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$searchIndex on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Variable \$userLocation in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/SearchObject/Solr.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$snippet follows optional parameter \$namespace\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 2
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Instantiated class FedoraApi not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Instantiated class FedoraApiSerializer not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Instantiated class FedoraRepository not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Instantiated class RepositoryConnection not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Instantiated class SimpleCache not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Method FedoraUtils\:\:getObjectImageUrl\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Variable \$archiveObject in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: vufind/web/sys/Utils/FedoraUtils.php
+
+		-
+			message: '#^Access to an undefined property ListWidgetList\:\:\$links\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/Widgets/ListWidgetList.php
+
+		-
+			message: '#^Variable \$BorderColor might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pBubble.class.php
+
+		-
+			message: '#^Variable \$return might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pData.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$Antialias\.$#'
+			identifier: property.notFound
+			count: 7
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$AntialiasQuality\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$DataSet\.$#'
+			identifier: property.notFound
+			count: 54
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontColorA\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontColorB\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontColorG\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontColorR\.$#'
+			identifier: property.notFound
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontName\.$#'
+			identifier: property.notFound
+			count: 13
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$FontSize\.$#'
+			identifier: property.notFound
+			count: 26
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$GraphAreaX1\.$#'
+			identifier: property.notFound
+			count: 145
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$GraphAreaX2\.$#'
+			identifier: property.notFound
+			count: 110
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$GraphAreaY1\.$#'
+			identifier: property.notFound
+			count: 134
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$GraphAreaY2\.$#'
+			identifier: property.notFound
+			count: 118
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$LastChartLayout\.$#'
+			identifier: property.notFound
+			count: 13
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$Mask\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$Picture\.$#'
+			identifier: property.notFound
+			count: 81
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$Shadow\.$#'
+			identifier: property.notFound
+			count: 82
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$ShadowB\.$#'
+			identifier: property.notFound
+			count: 16
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$ShadowG\.$#'
+			identifier: property.notFound
+			count: 16
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$ShadowR\.$#'
+			identifier: property.notFound
+			count: 16
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$ShadowX\.$#'
+			identifier: property.notFound
+			count: 32
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$ShadowY\.$#'
+			identifier: property.notFound
+			count: 14
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$Shadowa\.$#'
+			identifier: property.notFound
+			count: 16
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$XSize\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pDraw\:\:\$YSize\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:addToImageMap\(\)\.$#'
+			identifier: method.notFound
+			count: 23
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:getAngle\(\)\.$#'
+			identifier: method.notFound
+			count: 7
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:getFirstDecimal\(\)\.$#'
+			identifier: method.notFound
+			count: 12
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:getLength\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:getTextBox\(\)\.$#'
+			identifier: method.notFound
+			count: 18
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:reversePlots\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:setFontProperties\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Call to an undefined method pDraw\:\:toHTMLColor\(\)\.$#'
+			identifier: method.notFound
+			count: 23
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Align might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Description might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$FloatingOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 8
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Key might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$LabelAlign might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$PicOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Shadow might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Slope might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$Width might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$XLabelOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$XPos might not be defined\.$#'
+			identifier: variable.undefined
+			count: 9
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$XStep might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$YLabelOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$YPos might not be defined\.$#'
+			identifier: variable.undefined
+			count: 17
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Variable \$subKey might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pDraw.class.php
+
+		-
+			message: '#^Access to an undefined property pImage\:\:\$ImageMapFileName\.$#'
+			identifier: property.notFound
+			count: 6
+			path: vufind/web/sys/pChart/class/pImage.class.php
+
+		-
+			message: '#^Access to an undefined property pImage\:\:\$ImageMapStorageFolder\.$#'
+			identifier: property.notFound
+			count: 6
+			path: vufind/web/sys/pChart/class/pImage.class.php
+
+		-
+			message: '#^Variable \$X2 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pIndicator.class.php
+
+		-
+			message: '#^Access to an undefined property pPie\:\:\$Shadow\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$Align might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$Display might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$EndAngle might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$Xc might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$Yc might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: vufind/web/sys/pChart/class/pPie.class.php
+
+		-
+			message: '#^Variable \$Axisoffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: vufind/web/sys/pChart/class/pRadar.class.php
+
+		-
+			message: '#^Variable \$EdgeX1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pRadar.class.php
+
+		-
+			message: '#^Variable \$EdgeY1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pRadar.class.php
+
+		-
+			message: '#^Access to an undefined property pScatter\:\:\$Shadow\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Undefined variable\: \$XSpacing$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Variable \$IconAreaHeight might not be defined\.$#'
+			identifier: variable.undefined
+			count: 13
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Variable \$IconAreaWidth might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Variable \$LabelAlign might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Variable \$LabelOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Variable \$SLabelxRotation might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pScatter.class.php
+
+		-
+			message: '#^Access to an undefined property pSpring\:\:\$Default\.$#'
+			identifier: property.notFound
+			count: 44
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Access to an undefined property pSpring\:\:\$MagneticForceA\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Access to an undefined property pSpring\:\:\$MagneticForceR\.$#'
+			identifier: property.notFound
+			count: 2
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Access to an undefined property pSpring\:\:\$RingSize\.$#'
+			identifier: property.notFound
+			count: 5
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Undefined variable\: \$NodeID$#'
+			identifier: variable.undefined
+			count: 5
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Variable \$Key2 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: vufind/web/sys/pChart/class/pSpring.class.php
+
+		-
+			message: '#^Variable \$LineOffset might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: vufind/web/sys/pChart/class/pStock.class.php
+
+		-
+			message: '#^Access to an undefined property pSurface\:\:\$GridSize\.$#'
+			identifier: property.notFound
+			count: 1
+			path: vufind/web/sys/pChart/class/pSurface.class.php

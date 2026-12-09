@@ -1,9 +1,21 @@
+includes:
+  - phpstan-baseline.neon
+
 parameters:
   level: 1
   paths:
     - vufind/web
   excludePaths:
-    - vufind/web/sys/tuque
-    - vufind/web/PEAR
-  # Legacy codebase — suppress noisy checks until incrementally fixed
+    # tuque is an upstream git submodule (Islandora/tuque); CI does not check it out
+    - vufind/web/sys/tuque (?)
+    # Smarty output and caches
+    - vufind/web/interface/compile (?)
+    - vufind/web/interface/cache (?)
+    # Dead code: extends a JSON class that no longer exists and nothing references it
+    - vufind/web/services/AJAX/JSON_Autocomplete.php
+  bootstrapFiles:
+    - phpstan-bootstrap.php
+  # Legacy codebase: existing findings live in phpstan-baseline.neon, so CI
+  # fails only on new ones. Fix a baselined error, then regenerate with:
+  #   phpstan analyse --generate-baseline
   reportUnmatchedIgnoredErrors: false
