@@ -159,3 +159,9 @@ CLAUDE.md
 ###############################
 # package.json and package-lock.json are committed; they define the SASS/CSS build toolchain
 node_modules
+
+# CI/CD
+###############################
+# Written on each server by .github/scripts/deploy.sh: which release is deployed.
+# Kept outside the web root (vufind/web) so the version is not public.
+/DEPLOYED_VERSION

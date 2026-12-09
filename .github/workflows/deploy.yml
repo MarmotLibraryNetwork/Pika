@@ -1,41 +1,38 @@
 name: Deploy
 
 # ---------------------------------------------------------------------------
-# Deployment model
+# Deployment model (full guide: documentation/ci-cd.md)
 #
-#   * Every Pika server runs a self-hosted GitHub Actions runner registered
-#     with labels:  self-hosted, pika, <environment>, <instance>
-#     e.g.  [self-hosted, pika, test, marmot]  on the marmot.test server.
+#   * Each Pika server runs a self-hosted GitHub Actions runner with labels
+#       self-hosted, pika, <test|production>, <instance>
+#     e.g. [self-hosted, pika, test, marmot] on marmot.test. The runner pulls
+#     its own deploy job; there is no inbound SSH and no keys in GitHub.
 #
 #   * Push to the active release branch (repo variable ACTIVE_RELEASE_BRANCH,
-#     e.g. "2026.02.0")            ->  deploys to all TEST servers.
-#   * Push a version tag (v20*, e.g. "v2026.02.1")
-#                                  ->  deploys to all PRODUCTION servers,
-#                                      gated by the "production" GitHub
-#                                      Environment (required reviewers).
-#   * workflow_dispatch            ->  deploy any ref to either environment
-#                                      by hand (also used for rollback: run
-#                                      it from an older tag).
+#     e.g. 2026.05.0)          -> CI, then all TEST servers in parallel.
+#   * Push a release tag on main (vYYYY.MM.P, e.g. v2026.05.0)
+#                              -> CI, check the tag is on main, wait for
+#                                 approval, deploy the canary production
+#                                 server, then the rest in parallel.
+#   * workflow_dispatch        -> deploy the selected branch or tag to test
+#                                 or production by hand. Rollback = run it
+#                                 from the previous release tag.
 #
-#   Instance lists come from repo variables TEST_INSTANCES and
-#   PRODUCTION_INSTANCES: JSON arrays such as
-#     ["marmot","clearview","flatirons","lion","wcpl"]
-#
-# The deploy job runs *locally on each Pika server* (git pull in place,
-# composer install, Smarty cache clear, Apache reload, DB updates, smoke
-# test) via .github/scripts/deploy.sh — no SSH keys involved.
+#   Repo variables: ACTIVE_RELEASE_BRANCH, TEST_INSTANCES and
+#   PRODUCTION_INSTANCES (JSON arrays, e.g. ["marmot","flatirons","lion","wcpl"]),
+#   PRODUCTION_CANARY (e.g. marmot), SMOKE_EXTRA_PATHS (optional).
 # ---------------------------------------------------------------------------
 
 on:
   push:
     branches:
-      - "20[0-9][0-9].[0-9][0-9].*"   # release branches -> test
+      - "20[0-9][0-9].[0-9][0-9].[0-9]*"           # release branches -> test
     tags:
-      - "v20*"                        # version tags -> production
+      - "v20[0-9][0-9].[0-9][0-9].[0-9]*"          # release tags -> production
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target environment"
+        description: "Target environment (production needs a release tag selected above)"
         required: true
         default: "test"
         type: choice
@@ -43,22 +40,91 @@ on:
           - test
           - production
 
+permissions:
+  contents: read
+
+# One deploy per environment at a time; a newer run waits for the current one
+concurrency:
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref_type == 'tag' && 'production' || 'test') }}
+  cancel-in-progress: false
+
 jobs:
-  # CI must pass before anything is deployed
+  target:
+    name: Choose target
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.target.outputs.environment }}
+    steps:
+      - id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          ACTIVE_RELEASE_BRANCH: ${{ vars.ACTIVE_RELEASE_BRANCH }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            target="$INPUT_ENVIRONMENT"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            target=production
+          elif [ "$REF_NAME" = "$ACTIVE_RELEASE_BRANCH" ]; then
+            target=test
+          else
+            target=none
+            echo "$REF_NAME is not the active release branch ($ACTIVE_RELEASE_BRANCH); nothing to deploy."
+          fi
+          echo "environment=$target" >> "$GITHUB_OUTPUT"
+          echo "Target: $target"
+
   ci:
     name: CI checks
+    needs: target
+    if: needs.target.outputs.environment != 'none'
     uses: ./.github/workflows/ci.yml
 
+  verify-release:
+    name: Verify release tag is on main
+    needs: target
+    if: needs.target.outputs.environment == 'production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ] || ! [[ "$REF_NAME" =~ ^v20[0-9]{2}\.[0-9]{2}\.[0-9]+$ ]]; then
+            echo "::error::Production deploys need a release tag like v2026.05.0; got $REF_TYPE '$REF_NAME'."
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$REF_NAME is not on main. Merge the release into main, then tag the merge commit."
+            exit 1
+          fi
+          echo "$REF_NAME is on main."
+
+  approve:
+    name: Approve production release
+    needs: [ci, verify-release]
+    runs-on: ubuntu-latest
+    # Required reviewers are set on this environment; the job waits for one of them
+    environment: production-approval
+    steps:
+      - env:
+          REF_NAME: ${{ github.ref_name }}
+        run: echo "Production deploy of $REF_NAME approved."
+
   deploy-test:
-    name: "Deploy to test: ${{ matrix.instance }}"
-    needs: ci
-    if: |
-      (github.event_name == 'push' &&
-       github.ref_type == 'branch' &&
-       github.ref_name == vars.ACTIVE_RELEASE_BRANCH) ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.environment == 'test')
-    environment: test
+    name: "Test: ${{ matrix.instance }}"
+    needs: [target, ci]
+    if: needs.target.outputs.environment == 'test'
+    environment:
+      name: test
+      url: ${{ steps.deploy.outputs.url }}
     concurrency:
       group: deploy-test-${{ matrix.instance }}
       cancel-in-progress: false
@@ -66,30 +132,47 @@ jobs:
       fail-fast: false
       matrix:
         instance: ${{ fromJson(vars.TEST_INSTANCES) }}
-    runs-on:
-      - self-hosted
-      - pika
-      - test
-      - ${{ matrix.instance }}
+    runs-on: [self-hosted, pika, test, "${{ matrix.instance }}"]
     steps:
-      # Checkout only to get the current deploy script; the site itself is
+      # The checkout only supplies this ref's deploy script; the site itself is
       # updated in place at /usr/local/pika by the script.
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - id: deploy
+        env:
+          PIKA_SERVER: ${{ matrix.instance }}.test
+          REF_NAME: ${{ github.ref_name }}
+          SMOKE_EXTRA_PATHS: ${{ vars.SMOKE_EXTRA_PATHS }}
+        run: bash .github/scripts/deploy.sh "$PIKA_SERVER" "$REF_NAME"
 
-      - name: Deploy ${{ github.ref_name }} to ${{ matrix.instance }}.test
-        run: bash .github/scripts/deploy.sh "${{ matrix.instance }}.test" "${{ github.ref_name }}"
+  deploy-production-canary:
+    name: "Production canary: ${{ vars.PRODUCTION_CANARY }}"
+    needs: approve
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: deploy-production-${{ vars.PRODUCTION_CANARY }}
+      cancel-in-progress: false
+    runs-on: [self-hosted, pika, production, "${{ vars.PRODUCTION_CANARY }}"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - id: deploy
+        env:
+          PIKA_SERVER: ${{ vars.PRODUCTION_CANARY }}.production
+          REF_NAME: ${{ github.ref_name }}
+          SMOKE_EXTRA_PATHS: ${{ vars.SMOKE_EXTRA_PATHS }}
+        run: bash .github/scripts/deploy.sh "$PIKA_SERVER" "$REF_NAME"
 
   deploy-production:
-    name: "Deploy to production: ${{ matrix.instance }}"
-    needs: ci
-    if: |
-      (github.event_name == 'push' &&
-       github.ref_type == 'tag') ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.environment == 'production')
-    # Configure required reviewers on this GitHub Environment to gate
-    # production deploys behind a manual approval.
-    environment: production
+    name: "Production: ${{ matrix.instance }}"
+    needs: deploy-production-canary
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
     concurrency:
       group: deploy-production-${{ matrix.instance }}
       cancel-in-progress: false
@@ -97,13 +180,16 @@ jobs:
       fail-fast: false
       matrix:
         instance: ${{ fromJson(vars.PRODUCTION_INSTANCES) }}
-    runs-on:
-      - self-hosted
-      - pika
-      - production
-      - ${{ matrix.instance }}
+        exclude:
+          - instance: ${{ vars.PRODUCTION_CANARY }}
+    runs-on: [self-hosted, pika, production, "${{ matrix.instance }}"]
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
-
-      - name: Deploy ${{ github.ref_name }} to ${{ matrix.instance }}.production
-        run: bash .github/scripts/deploy.sh "${{ matrix.instance }}.production" "${{ github.ref_name }}"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - id: deploy
+        env:
+          PIKA_SERVER: ${{ matrix.instance }}.production
+          REF_NAME: ${{ github.ref_name }}
+          SMOKE_EXTRA_PATHS: ${{ vars.SMOKE_EXTRA_PATHS }}
+        run: bash .github/scripts/deploy.sh "$PIKA_SERVER" "$REF_NAME"
