@@ -125,7 +125,7 @@ abstract class KohaILSDI extends ScreenScrapingDriver {
 	 *                                title - the title of the record the user is placing a hold on
 	 * @access  public
 	 */
-	public function placeHold($patron, $recordId, $pickupBranch, $cancelIfNotFilledByDate = null){
+	public function placeHold($patron, $recordId, $pickupBranch, $cancelIfNotFilledByDate = null, $hasHomePickupItems = false){
 		$holdResult = array(
 			'success' => false,
 			'message' => 'Your hold could not be placed. '

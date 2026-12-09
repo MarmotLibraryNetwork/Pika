@@ -63,6 +63,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * @return bool true on success false otherwise
 	 * Note this value is returned internally to PHP for processing.
 	 */
+	#[\ReturnTypeWillChange]
 	public function close()
 	{
 		return parent::close();
@@ -78,6 +79,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * @return bool true on success false otherwise
 	 * Note this value is returned internally to PHP for processing.
 	 */
+	#[\ReturnTypeWillChange]
 	public function destroy($session_id)
 	{
 		// Delete the searches stored for this session
@@ -106,6 +108,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * @return bool true on success false otherwise
 	 *
 	 */
+	#[\ReturnTypeWillChange]
 	public function gc($maxlifetime)
 	{
 		return parent::gc($maxlifetime);
@@ -120,6 +123,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * @return bool true on success false otherwise
 	 * Note this value is returned internally to PHP for processing.
 	 */
+	#[\ReturnTypeWillChange]
 	public function open($save_path, $name)
 	{
 		return parent::open($save_path, $name);
@@ -134,6 +138,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * If nothing was read, it must return an empty string.
 	 * Note this value is returned internally to PHP for processing.
 	 */
+	#[\ReturnTypeWillChange]
 	public function read($session_id)
 	{
 		return @parent::read($session_id);
@@ -154,6 +159,7 @@ class MemcachedSession extends SessionHandler implements SessionHandlerInterface
 	 * @return bool true on success false otherwise
 	 * Note this value is returned internally to PHP for processing.
 	 */
+	#[\ReturnTypeWillChange]
 	public function write($session_id, $session_data)
 	{
 		return parent::write($session_id, $session_data);

@@ -27,7 +27,7 @@ require_once ROOT_DIR . '/RecordDrivers/IndexRecord.php';
  */
 class ListRecord extends IndexRecord{
 
-	public function __construct($record){
+	public function __construct($record, $groupedWork = null){
 		// Call the parent's constructor...
 		parent::__construct($record, -1);  // -1 to prevent uselessly trying to fetch a grouped work for a person record
 	}

@@ -31,7 +31,7 @@ namespace Pika\Cache;
 use Psr\SimpleCache\CacheException;
 
 
-class Exception extends \RuntimeException implements Psr\SimpleCache\CacheException
+class Exception extends \RuntimeException implements CacheException
 {
 
 }
