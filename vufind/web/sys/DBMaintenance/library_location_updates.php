@@ -149,5 +149,14 @@ function getLibraryLocationUpdates(): array{
 					"ALTER TABLE `location` ADD COLUMN `validSelfRegHomeBranch`  BOOL DEFAULT TRUE after `showHoldButton`;"
 				]
 		],
+		'2026.05.0_add_self_reg_waiver_url' =>[
+			'release'         => '2026.05.0',
+			'title'           => 'Add column to for self-reg waiver URL',
+			'description'     => 'Add column for the self registration waiver URL in order to display a specific field in Self reg form',
+			'continueOnError' => true,
+			'sql'             => [
+				"ALTER TABLE `library` ADD COLUMN `selfRegistrationWaiverUrl`  VARCHAR(255) NULL DEFAULT NULL AFTER `externalSelfRegistrationUrl`;"
+			]
+		],
 	];
 }
