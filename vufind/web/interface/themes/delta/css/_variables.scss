@@ -32,8 +32,9 @@ $btn-primary-bg: $theme-primary-color;
 $btn-primary-color: #000;
 $btn-primary-border: $theme-primary-color;
 
-$alert-info-bg: $other-gray;
-$alert-info-border: $border-gray;
+// Bootstrap 3 alert variables; Bootstrap 5 does not use them, so they had no effect.
+//$alert-info-bg: $other-gray;
+//$alert-info-border: $border-gray;
 
 $menu-bar-color: #333; // https://webaim.org/resources/contrastchecker/?fcolor=333333&bcolor=46ACA4
 $menu-bar-selected-color: #000;

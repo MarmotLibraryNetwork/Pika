@@ -51,8 +51,9 @@ $btn-info-bg: $scranton-light-blue;
 $btn-info-border: $scranton-light-blue;
 $btn-info-color: $spl-black;
 
-$alert-info-bg: $spl-other-gray;
-$alert-info-border: $spl-border-gray;
+// Bootstrap 3 alert variables; Bootstrap 5 does not use them, so they had no effect.
+//$alert-info-bg: $spl-other-gray;
+//$alert-info-border: $spl-border-gray;
 
 $menu-bar-background-color: $scranton-grey-blue;
 $menu-bar-selected-background-color: $scranton-green;

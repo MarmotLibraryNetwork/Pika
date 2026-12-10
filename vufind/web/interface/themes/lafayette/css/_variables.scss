@@ -72,7 +72,8 @@ $home-page-login-background-color: $light-blue;
 $header-buttons-background-color: $light-blue;
 $header-buttons-color:#fff;
 
-$alert-info-text: black;
+// Bootstrap 3 alert variables; Bootstrap 5 does not use them, so they had no effect.
+//$alert-info-text: black;
 
 // Sidebar buttons
 $sidebar-button-bg-color: $grey-lafayette;
