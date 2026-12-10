@@ -24831,23 +24831,23 @@ a .header-button:hover {
 }
 
 .alert a {
-  color: #FFF;
+  color: #212529;
 }
 .alert a:hover {
-  color: #FFF;
+  color: #212529;
   text-shadow: 0 0 15px rgb(246.81, 247.98, 249.15);
 }
 
 .alert-info {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-danger {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-warning {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-success a {
