@@ -21539,7 +21539,7 @@ table.table.dataTable td.dt-type-date {
 .jcarousel li {
   width: 200px;
   float: left;
-  border: 1px solid #fff;
+  border: 1px solid transparent;
   box-sizing: border-box;
 }
 .jcarousel img {
