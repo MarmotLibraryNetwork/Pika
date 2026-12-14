@@ -487,10 +487,10 @@
 }
 
 .archiveComponentContainer.browseButtonBox {
-  flex: 0 0 auto;
+  flex: 0 0 content;
 
   .archiveComponent {
-    width: 160px;
+    width: 155px;
     height: 200px;
     display: flex;
     flex-direction: column;
