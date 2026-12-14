@@ -24515,8 +24515,12 @@ div.noFreeze {
   border: 2px solid #ddd;
   border-radius: 6px;
   padding: 15px;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   background: #fff;
+}
+.archive-compound-item:focus-visible {
+  outline: #E15F15 solid 2px;
+  outline-offset: 2px;
 }
 
 .archive-compound-item-title {
