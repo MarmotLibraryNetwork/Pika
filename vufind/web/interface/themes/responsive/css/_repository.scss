@@ -875,8 +875,14 @@
   border: 2px solid #ddd;
   border-radius: 6px;
   padding: 15px;
-  transition: all 0.3s ease;
+  // Only the hover/active changes animate; animating the focus outline would fade it in from the dark text color
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   background: #fff;
+
+  &:focus-visible {
+    outline: $focus-ring-color solid 2px;
+    outline-offset: 2px;
+  }
 }
 
 // Archive2 — Item title in the compound grid (audio_compound.tpl, video_compound.tpl)
