@@ -11,6 +11,8 @@
 <div class="archive-compound-grid">
     {foreach from=$children item=child name=videoLoop}
         <div class="video-item archive-compound-item"
+             role="button"
+             tabindex="0"
              data-video-url="{$child.videoUrl}"
              data-video-mime="{$child.videoMime}"
              data-video-title="{$child.title|escape}"
@@ -22,11 +24,11 @@
             {if $child.posterUrl}
                 <div class="archive-video-item-thumbnail">
                     <img src="{$child.posterUrl}"
-                         alt="{$child.title|escape}"
+                         alt=""
                          class="archive-video-item-thumbnail-image">
                     {* Play icon overlay *}
                     <div class="archive-video-item-play-icon">
-                        <svg width="60" height="60" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)">
+                        <svg aria-hidden="true" focusable="false" width="60" height="60" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)">
                             <circle cx="12" cy="12" r="10" fill="rgba(0,0,0,0.6)"/>
                             <path d="M8 5v14l11-7z" fill="rgba(255,255,255,0.9)"/>
                         </svg>
@@ -34,7 +36,7 @@
                 </div>
             {else}
                 <div class="archive-video-item-thumbnail-placeholder">
-                    <svg width="80" height="80" viewBox="0 0 24 24" fill="#666">
+                    <svg aria-hidden="true" focusable="false" width="80" height="80" viewBox="0 0 24 24" fill="#666">
                         <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
                     </svg>
                 </div>
@@ -47,7 +49,7 @@
 
             {* Active indicator *}
             <div class="active-indicator">
-                ▶ Now Playing
+                <span aria-hidden="true">▶</span> Now Playing
             </div>
         </div>
     {/foreach}
@@ -111,11 +113,13 @@
             i.style.borderColor = '#ddd';
             i.style.boxShadow = 'none';
             i.querySelector('.active-indicator').style.display = 'none';
+            i.removeAttribute('aria-current');
         });
 
         item.style.borderColor = '#666';
         item.style.boxShadow = '0 4px 12px rgba(102, 102, 102, .2)';
         item.querySelector('.active-indicator').style.display = 'block';
+        item.setAttribute('aria-current', 'true');
 
         // Resume playback if was playing
         if (wasPlaying) {
@@ -133,10 +137,18 @@
         }
     });
 
-    // Click handlers for video items
+    // Click and keyboard handlers for video items
     videoItems.forEach((item, index) => {
         item.addEventListener('click', function() {
             loadVideoTrack(item, index);
+        });
+
+        // Keyboard activation, matching native button behavior
+        item.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                loadVideoTrack(item, index);
+            }
         });
 
         // Add hover effect

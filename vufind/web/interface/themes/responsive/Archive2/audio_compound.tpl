@@ -13,6 +13,8 @@
 <div class="archive-compound-grid">
     {foreach from=$children item=child name=audioLoop}
         <div class="audio-item archive-compound-item"
+             role="button"
+             tabindex="0"
              data-audio-url="{$child.audioUrl}"
              data-audio-mime="{$child.audioMime}"
              data-audio-title="{$child.title|escape}"
@@ -24,12 +26,12 @@
             {if $child.thumbnailUrl}
                 <div class="archive-audio-item-thumbnail">
                     <img src="{$child.thumbnailUrl}"
-                         alt="{$child.title|escape}"
+                         alt=""
                          class="archive-audio-item-thumbnail-image">
                 </div>
             {else}
                 <div class="archive-audio-item-thumbnail-placeholder">
-                    <svg width="80" height="80" viewBox="0 0 24 24" fill="#ccc">
+                    <svg aria-hidden="true" focusable="false" width="80" height="80" viewBox="0 0 24 24" fill="#ccc">
                         <path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/>
                     </svg>
                 </div>
@@ -42,7 +44,7 @@
 
             {* Active indicator *}
             <div class="active-indicator">
-                ▶ Now Playing
+                <span aria-hidden="true">▶</span> Now Playing
             </div>
         </div>
     {/foreach}
@@ -102,11 +104,13 @@
             i.style.borderColor = '#ddd';
             i.style.boxShadow = 'none';
             i.querySelector('.active-indicator').style.display = 'none';
+            i.removeAttribute('aria-current');
         });
 
         item.style.borderColor = '#666';
         item.style.boxShadow = '0 4px 12px rgba(102, 102, 102, .2)';
         item.querySelector('.active-indicator').style.display = 'block';
+        item.setAttribute('aria-current', 'true');
 
         // Resume playback if was playing
         if (wasPlaying) {
@@ -173,10 +177,18 @@
         }
     });
 
-    // Click handlers for audio items
+    // Click and keyboard handlers for audio items
     audioItems.forEach((item, index) => {
         item.addEventListener('click', function() {
             loadAudioTrack(item, index);
+        });
+
+        // Keyboard activation, matching native button behavior
+        item.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                loadAudioTrack(item, index);
+            }
         });
 
         // Add hover effect
