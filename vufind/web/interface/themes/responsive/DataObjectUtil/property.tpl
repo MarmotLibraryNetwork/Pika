@@ -25,7 +25,7 @@
 				<a href="{$property.helpLink}" aria-label="Help Link" target="_blank"><span class="help-icon bi bi-question-circle-fill" title="Help" aria-hidden="true"></span></a>
 			</div>
 			</div>
-		{elseif $property.type != 'section' && $property.type != 'checkbox' && $property.type != 'checkboxWarn' && $property.type != 'header'}
+		{elseif $property.type != 'section' && $property.type != 'checkbox' && $property.type != 'checkboxWarn' && $property.type != 'header' && $property.type != 'waiverBox'}
 			{if !empty($property.helpLink)}
 				<div class="row">
 					<div class="col-sm-11">
@@ -106,6 +106,9 @@
 			{/if}
 		{elseif $property.type == 'partialDate'}
 			{include file="DataObjectUtil/partialDate.tpl"}
+
+		{elseif $property.type == 'waiverBox'}
+			{include file="DataObjectUtil/waiverBox.tpl"}
 
 		{elseif $property.type == 'textarea' || $property.type == 'html' || $property.type == 'crSeparated'}
 			{include file="DataObjectUtil/textarea.tpl"}

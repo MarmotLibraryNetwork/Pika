@@ -94,7 +94,6 @@ class Genealogy_Results extends Union_Results {
 		if ($searchObject->getResultTotal() < 1){
 			// No record found
 			$interface->assign('subpage', 'Genealogy/list-none.tpl');
-			$interface->setTemplate('Genealogy/list.tpl');
 			$interface->assign('recordCount', 0);
 
 			// Was the empty result set due to an error?
@@ -130,7 +129,6 @@ class Genealogy_Results extends Union_Results {
 
 			// Setup Display
 			$interface->assign('subpage', 'Genealogy/list-list.tpl');
-			$interface->setTemplate('Genealogy/list.tpl');
 
 			// Process Paging
 			$link    = $searchObject->renderLinkPageTemplate();

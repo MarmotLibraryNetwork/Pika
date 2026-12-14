@@ -28,6 +28,6 @@ class OverDrivePurchaseRequest extends Action {
 		global $interface;
 		$captchaCode = recaptchaGetQuestion('overdrive_purchase');
 		$interface->assign('captcha', $captchaCode);
-		$this->display('overdrivePurchaseRequest.tpl', 'Request OverDrive Purchase');
+		$this->display('overdrivePurchaseForm.tpl', 'Request OverDrive Purchase');
 	}
 }

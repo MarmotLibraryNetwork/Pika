@@ -14,7 +14,7 @@ $wallingford-collab: #EB4912;
 $alert-danger-bg: #A01727;
 $alert-warning-bg: #E79F0D;
 $alert-info-bg: #104A1D;
-$alert-info-color: #FFF;
+$alert-info-color: $wallingford-color-dark;
 $alert-shadow: darken($wallingford-color-light, .4);
 
 $home-search-top-color: transparent;

@@ -32,8 +32,9 @@ $btn-primary-bg: $englewood-light-green;
 $btn-primary-color: $englewood-near-black;
 $btn-primary-border: $englewood-light-green;
 
-$alert-info-bg: $englewood-bright-yellow;
-$alert-info-border: $englewood-bright-yellow;
+// Bootstrap 3 alert variables; Bootstrap 5 does not use them, so they had no effect.
+//$alert-info-bg: $englewood-bright-yellow;
+//$alert-info-border: $englewood-bright-yellow;
 
 $menu-bar-background-color: $englewood-purple;
 $menu-bar-selected-background-color: $englewood-dark-blue;

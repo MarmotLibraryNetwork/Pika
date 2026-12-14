@@ -21523,7 +21523,7 @@ table.table.dataTable td.dt-type-date {
 .jcarousel li {
   width: 200px;
   float: left;
-  border: 1px solid #fff;
+  border: 1px solid transparent;
   box-sizing: border-box;
 }
 .jcarousel img {
@@ -24145,10 +24145,10 @@ div.noFreeze {
 }
 
 .archiveComponentContainer.browseButtonBox {
-  flex: 0 0 auto;
+  flex: 0 0 content;
 }
 .archiveComponentContainer.browseButtonBox .archiveComponent {
-  width: 160px;
+  width: 155px;
   height: 200px;
   display: flex;
   flex-direction: column;

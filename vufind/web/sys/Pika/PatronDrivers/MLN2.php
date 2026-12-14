@@ -247,6 +247,18 @@ class MLN2 extends Sierra {
 			];
 		}
 
+		if (!empty($library->selfRegistrationWaiverUrl)){
+			$fields[] = [
+				'property'    => 'confirmWaiver',
+				'type'        => 'waiverBox',
+				'waiverUrl'   => $library->selfRegistrationWaiverUrl,
+				'label'       => translate('Initial to confirm waiver signature'),
+				'description' => translate('Please enter your initials to confirm that you have read and signed our waiver.'),
+				'maxLength'   => 20,
+				'required'    => true,
+			];
+		}
+
 		return $fields;
 	}
 
@@ -269,6 +281,16 @@ class MLN2 extends Sierra {
 		global $library;
 		$libSubDomain       = strtolower($library->subdomain);
 		$extraSelfRegParams = [];
+
+		if (!empty($library->selfRegistrationWaiverUrl)){
+			if (empty(trim($_POST['confirmWaiver'] ?? ''))){
+				// The form marks the field required, but don't rely on client-side validation alone
+				return ['success' => false, 'barcode' => '', 'message' => 'Please initial to confirm that you have read and signed the waiver.'];
+			}
+			// Sierra note (x) field, sent with the registration itself
+			$extraSelfRegParams['varFields'][] = ['fieldTag' => 'x', 'content' => 'Self-registration waiver signed ' . date('Y-m-d g:i a')];
+		}
+
 		// set boulder home location code
 		if ($libSubDomain == 'boulder'){
 			$extraSelfRegParams['homeLibraryCode'] = 'bm';

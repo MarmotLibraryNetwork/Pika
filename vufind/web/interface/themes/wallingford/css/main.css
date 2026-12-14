@@ -21522,7 +21522,7 @@ table.table.dataTable td.dt-type-date {
 .jcarousel li {
   width: 200px;
   float: left;
-  border: 1px solid #fff;
+  border: 1px solid transparent;
   box-sizing: border-box;
 }
 .jcarousel img {
@@ -24143,10 +24143,10 @@ div.noFreeze {
 }
 
 .archiveComponentContainer.browseButtonBox {
-  flex: 0 0 auto;
+  flex: 0 0 content;
 }
 .archiveComponentContainer.browseButtonBox .archiveComponent {
-  width: 160px;
+  width: 155px;
   height: 200px;
   display: flex;
   flex-direction: column;
@@ -24835,23 +24835,23 @@ a .header-button:hover {
 }
 
 .alert a {
-  color: #FFF;
+  color: #212529;
 }
 .alert a:hover {
-  color: #FFF;
+  color: #212529;
   text-shadow: 0 0 15px rgb(246.81, 247.98, 249.15);
 }
 
 .alert-info {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-danger {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-warning {
-  color: #FFF;
+  color: #212529;
 }
 
 .alert-success a {

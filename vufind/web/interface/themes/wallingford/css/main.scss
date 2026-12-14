@@ -44,7 +44,7 @@ a .header-button{
 
 .alert{
   a {
-    color: #FFF;
+    color: $alert-info-color;
 
     &:hover{
       color: $alert-info-color;

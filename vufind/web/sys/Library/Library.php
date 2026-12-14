@@ -97,6 +97,7 @@ class Library extends DB_DataObject {
 
 	public $enableSelfRegistration;
 	public $externalSelfRegistrationUrl;
+	public $selfRegistrationWaiverUrl;
 	public $promptForBirthDateInSelfReg;
 	public $selfRegistrationDefaultpType;
 	public $selfRegistrationBarcodeLength;
@@ -577,7 +578,8 @@ class Library extends DB_DataObject {
 							'promptForBirthDateInSelfReg'    => ['property' => 'promptForBirthDateInSelfReg', 'type' => 'checkbox', 'label' => 'Prompt For Birth Date', 'description' =>'Whether or not to prompt for birth date when self registering'],
 							'selfRegistrationFormMessage'    => ['property' =>'selfRegistrationFormMessage', 'type' =>'html', 'label' =>'Self Registration Form Message', 'description' =>'Message shown to users with the form to submit the self registration.  Leave blank to give users the default message.', 'allowableTags' => '<p><div><span><a><strong><b><em><i><ul><ol><li><br><hr><h1><h2><h3><h4><h5><h6><script>', 'hideInLists' => true],
 							'selfRegistrationSuccessMessage' => ['property' =>'selfRegistrationSuccessMessage', 'type' =>'html', 'label' =>'Self Registration Success Message', 'description' =>'Message shown to users when the self registration has been completed successfully.  Leave blank to give users the default message.', 'allowableTags' => '<p><div><span><a><strong><b><em><i><ul><ol><li><br><hr><h1><h2><h3><h4><h5><h6><script>', 'hideInLists' => true],
-						]],
+							'selfRegistrationWaiverUrl'      => ['property' => 'selfRegistrationWaiverUrl', 'type'=>'text', 'label'=>'URL for Self Registration Waiver/Terms of Service', 'description'=>'Enter the url for the self registration patron waiver', 'hideInLists' => true, 'default' => '',]
+					]],
 					'masqueradeModeSection' => ['property'   => 'masqueradeModeSection', 'type' => 'section', 'label' => 'Masquerade Mode', 'hideInLists' => true,
 					                            'helpLink' =>'https://marmot-support.atlassian.net/l/c/Vfk2LzSr', 'properties' => [
 						'allowMasqueradeMode'                        => ['property' =>'allowMasqueradeMode', 'type' =>'checkbox', 'label' =>'Allow Masquerade Mode', 'description' => 'Whether or not staff users (depending on pType setting) can use Masquerade Mode.', 'hideInLists' => true, 'default' => false],
