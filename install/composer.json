@@ -5,6 +5,22 @@
       "php": "8.4.0"
     }
   },
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "mozilla/pdf.js",
+        "version": "6.5.438",
+        "type": "library",
+        "license": "Apache-2.0",
+        "dist": {
+          "type": "zip",
+          "url": "https://github.com/mozilla/pdf.js/releases/download/v6.5.438/pdfjs-6.5.438-dist.zip",
+          "shasum": "1cc3b50fae3b8a9a82d7d02ecf92d977a2179ac6"
+        }
+      }
+    }
+  ],
   "require": {
     "php": ">=8.3",
     "php-curl-class/php-curl-class": "12.*",
@@ -22,6 +38,12 @@
     "google/recaptcha": "^1.3.1",
     "apereo/phpcas": "~1.6",
     "phpoffice/phpspreadsheet": "~3.6",
-    "professional-wiki/edtf": "^3.1"
+    "professional-wiki/edtf": "^3.1",
+    "mozilla/pdf.js": "6.5.438"
+  },
+  "scripts": {
+    "install-pdfjs": "if [ -f install_pdfjs.sh ]; then bash install_pdfjs.sh; fi",
+    "post-install-cmd": "@install-pdfjs",
+    "post-update-cmd": "@install-pdfjs"
   }
 }

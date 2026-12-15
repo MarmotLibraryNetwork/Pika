@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1f8b495d546266232865682cd20d0a95",
+    "content-hash": "bc27785a4ae7119914b2699bfa8451bc",
     "packages": [
         {
             "name": "apereo/phpcas",
@@ -731,6 +731,19 @@
                 }
             ],
             "time": "2026-11-16T10:43:05+00:00"
+        },
+        {
+            "name": "mozilla/pdf.js",
+            "version": "6.5.438",
+            "dist": {
+                "type": "zip",
+                "url": "https://github.com/mozilla/pdf.js/releases/download/v6.5.438/pdfjs-6.5.438-dist.zip",
+                "shasum": "1cc3b50fae3b8a9a82d7d02ecf92d977a2179ac6"
+            },
+            "type": "library",
+            "license": [
+                "Apache-2.0"
+            ]
         },
         {
             "name": "nesbot/carbon",

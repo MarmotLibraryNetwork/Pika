@@ -1,0 +1,25 @@
+/* Button display overrides */
+#printButton {
+  display: none;
+}
+
+#downloadButton {
+  display: none;
+}
+
+/* Same buttons in the overflow menu shown on narrow screens */
+#secondaryPrint {
+  display: none;
+}
+
+#secondaryDownload {
+  display: none;
+}
+
+#editorStamp {
+  display: none;
+}
+
+#editorModeSeparator {
+  display: none;
+}
