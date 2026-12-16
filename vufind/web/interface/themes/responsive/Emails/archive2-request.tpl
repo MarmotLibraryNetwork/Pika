@@ -11,18 +11,21 @@ Address:
 {$requestResult->country}
 
 {/if}
-{if $requestResult->phone}Phone: {$requestResult->phone}{/if}
+{if $requestResult->phone}Phone: {$requestResult->phone}{*Ensure line return when populated*}
+{/if}
 {if $requestResult->alternatePhone}Alternate Phone: {$requestResult->alternatePhone}{/if}
 
 E-mail: {$requestResult->email}
 
-{if $requestResult->format}Format Requested: {$requestResult->format}{/if}
+{if $requestResult->format}Format Requested: {$requestResult->format}{*Ensure line return when populated*}
+{/if}
 Purpose:
 {$requestResult->purpose}
 
 Object Requested:
 {if $requestedObject}
 {$requestedObject->getTitle()}
+NID is {$requestResult->nid}
 {else}
 Could not load the requested object.  NID is {$requestResult->nid}
 {/if}
