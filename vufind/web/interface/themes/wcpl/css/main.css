@@ -24793,3 +24793,12 @@ input.btn.btn-warning {
 .badge.badge-danger {
   background-color: #a83f3c;
 }
+.btn-group-vertical .btn {
+  font-weight: bold;
+  background: #242D40;
+  color: #fff;
+  border: 1px solid #fff;
+}
+.btn-group-vertical .btn:hover {
+  color: #edc51d;
+}

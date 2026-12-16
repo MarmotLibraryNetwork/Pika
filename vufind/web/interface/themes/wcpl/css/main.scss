@@ -29,14 +29,25 @@
 }
 
 .sidebar-button {
-  background:#242D40;
+  background:$wcpl-button-blue-background;
 }
 
 input.btn.btn-warning {
-  background-color: #a83f3c;
-  border-color: #a83f3c;
+  background-color: $wcpl-dark-red;
+  border-color: $wcpl-dark-red;
 }
 
 .badge.badge-danger {
-  background-color: #a83f3c;
+  background-color: $wcpl-dark-red;
+}
+
+// Hold buttons
+.btn-group-vertical .btn{
+  font-weight:bold;
+  background: $wcpl-button-blue-background;
+  color: #fff;
+  border: 1px solid #fff;
+  &:hover {
+    color: $wcpl-gold;
+  }
 }
