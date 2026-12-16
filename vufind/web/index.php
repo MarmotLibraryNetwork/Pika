@@ -88,6 +88,12 @@ if (!UserAccount::isLoggedIn() && ((isset($_POST['username']) && isset($_POST['p
 	//The user is trying to log in
 	$user = UserAccount::login();
 	$timer->logTime('Login the user');
+	// Count newspaper subscription logins here, because a failed login never reaches the newspaper action.
+	// The actions are the keys of NewspaperLogin::NEWSPAPERS, repeated to avoid loading the class for every login
+	if ($module == 'MyAccount' && in_array($action, ['NYTimes', 'WSJ', 'WP'])){
+		require_once ROOT_DIR . '/services/MyAccount/NewspaperLogin.php';
+		NewspaperLogin::recordLoginAttempt($action, $user);
+	}
 	if (PEAR_Singleton::isError($user)){
 		require_once ROOT_DIR . '/services/MyAccount/Login.php';
 		$launchAction = new MyAccount_Login();

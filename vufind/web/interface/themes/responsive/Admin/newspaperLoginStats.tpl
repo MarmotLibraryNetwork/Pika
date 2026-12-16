@@ -1,0 +1,60 @@
+{strip}
+<div id="main-content" class="col-lg-12">
+	<h1 role="heading" aria-level="1" class="h2">Newspaper Login Statistics</h1>
+	<p>
+		Monthly counts of patron logins through the New York Times, Wall Street Journal and Washington Post subscription pages.{* strip joins lines, so the space must be explicit *}{' '}
+		A failed login is counted for the library whose site the patron was on; a successful login is counted for the patron's home library, whose subscription they are sent to.
+	</p>
+	<dl class="row">
+		<dt class="col-sm-3">Login Attempts</dt>
+		<dd class="col-sm-9">Every submission of the login form, successful or not.</dd>
+		<dt class="col-sm-3">Successful Logins</dt>
+		<dd class="col-sm-9">Logins that sent the patron on to the newspaper.</dd>
+		<dt class="col-sm-3">Already Logged In</dt>
+		<dd class="col-sm-9">Patrons sent on to the newspaper without logging in, because they were already logged in to the catalog.</dd>
+	</dl>
+
+	<form method="get" action="/Admin/NewspaperLoginStats" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+		<label for="year" class="col-form-label">Year</label>
+		<select id="year" name="year" class="form-select w-auto">
+			{foreach from=$years item=optionYear}
+				<option value="{$optionYear}"{if $optionYear == $year} selected="selected"{/if}>{$optionYear}</option>
+			{/foreach}
+		</select>
+		<button type="submit" class="btn btn-primary">Show</button>
+		<a href="/Admin/NewspaperLoginStats?year={$year}&amp;download=1" class="btn btn-outline-secondary">Download {$year} as CSV</a>
+	</form>
+
+	{if $rows}
+		<div class="table-responsive">
+			<table class="table table-striped table-bordered table-sm" id="newspaperLoginStatsTable">
+				<caption>Newspaper logins for {$year}</caption>
+				<thead>
+					<tr>
+						<th scope="col">Library</th>
+						<th scope="col">Newspaper</th>
+						<th scope="col">Month</th>
+						<th scope="col" class="text-end">Login Attempts</th>
+						<th scope="col" class="text-end">Successful Logins</th>
+						<th scope="col" class="text-end">Already Logged In</th>
+					</tr>
+				</thead>
+				<tbody>
+					{foreach from=$rows item=row}
+						<tr>
+							<td>{$row.libraryName|escape}</td>
+							<td>{$row.newspaperName|escape}</td>
+							<td>{$row.monthName}</td>
+							<td class="text-end">{$row.loginAttempts|number_format}</td>
+							<td class="text-end">{$row.successfulLogins|number_format}</td>
+							<td class="text-end">{$row.loggedInAccesses|number_format}</td>
+						</tr>
+					{/foreach}
+				</tbody>
+			</table>
+		</div>
+	{else}
+		<div class="alert alert-info">There are no newspaper logins recorded for {$year}.</div>
+	{/if}
+</div>
+{/strip}

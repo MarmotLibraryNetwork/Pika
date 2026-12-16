@@ -91,7 +91,7 @@
 
 			{* Admin Functionality if Available *}
 			{if $loggedIn && $userRoles && (in_array('opacAdmin', $userRoles) || in_array('libraryAdmin', $userRoles) || in_array('partnerAdmin', $userRoles) || in_array('contentEditor', $userRoles) || in_array('libraryManager', $userRoles) || in_array('locationManager', $userRoles) || in_array('bookClubKitAdmin', $userRoles))}
-				{if in_array($action, array('Libraries', 'Locations', 'IPAddresses', 'ListWidgets', 'BrowseCategories', 'PTypes', 'LoanRules', 'LoanRuleDeterminers', 'AccountProfiles', 'NYTLists', 'BlockPatronAccountLinks', 'UserAdmin', 'BookClubKitRequests'))}
+				{if in_array($action, array('Libraries', 'Locations', 'IPAddresses', 'ListWidgets', 'BrowseCategories', 'PTypes', 'LoanRules', 'LoanRuleDeterminers', 'AccountProfiles', 'NYTLists', 'BlockPatronAccountLinks', 'UserAdmin', 'BookClubKitRequests', 'NewspaperLoginStats'))}
 					{assign var="curSection" value=true}
 				{else}
 					{assign var="curSection" value=false}
@@ -143,6 +143,9 @@
 
 							{if (in_array('opacAdmin', $userRoles) || in_array('libraryAdmin', $userRoles) || in_array('bookClubKitAdmin', $userRoles))}
 								<div class="adminMenuLink{if $action == "BookClubKitRequests"} active{/if}"><a href="/Admin/BookClubKitRequests">Book Club Kit Requests</a></div>
+							{/if}
+							{if (in_array('opacAdmin', $userRoles) || in_array('libraryAdmin', $userRoles) || in_array('libraryManager', $userRoles))}
+								<div class="adminMenuLink{if $action == "NewspaperLoginStats"} active{/if}"><a href="/Admin/NewspaperLoginStats">Newspaper Login Stats</a></div>
 								<hr class="menu">
 							{/if}
 							{* OPAC Admin Actions*}

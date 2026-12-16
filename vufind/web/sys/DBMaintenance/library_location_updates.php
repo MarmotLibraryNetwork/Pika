@@ -158,5 +158,26 @@ function getLibraryLocationUpdates(): array{
 				"ALTER TABLE `library` ADD COLUMN `selfRegistrationWaiverUrl`  VARCHAR(255) NULL DEFAULT NULL AFTER `externalSelfRegistrationUrl`;"
 			]
 		],
+		'2026.05.0_newspaper_login_stats' => [
+			'release'         => '2026.05.0',
+			'title'           => 'Newspaper login statistics',
+			'description'     => 'Monthly counts of newspaper subscription logins (NY Times, WSJ, Washington Post) for each library',
+			'continueOnError' => false,
+			'sql'             => [
+				"CREATE TABLE IF NOT EXISTS `newspaper_login_stats` (
+					`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`libraryId` INT NOT NULL,
+					`newspaper` VARCHAR(10) NOT NULL COMMENT 'The newspaper login action: NYTimes, WSJ or WP',
+					`year` SMALLINT NOT NULL,
+					`month` TINYINT NOT NULL,
+					`loginAttempts` INT NOT NULL DEFAULT 0,
+					`successfulLogins` INT NOT NULL DEFAULT 0,
+					`loggedInAccesses` INT NOT NULL DEFAULT 0,
+					PRIMARY KEY (`id`),
+					UNIQUE KEY `libraryNewspaperMonth` (`libraryId`, `newspaper`, `year`, `month`),
+					KEY `year` (`year`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+			],
+		],
 	];
 }
