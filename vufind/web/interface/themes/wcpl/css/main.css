@@ -24788,11 +24788,17 @@ a .header-button:hover {
 input.btn.btn-warning {
   background-color: #a83f3c;
   border-color: #a83f3c;
+  color: #fff;
+}
+input.btn.btn-warning:hover {
+  background-color: rgb(130.4210526316, 48.9078947368, 46.5789473684);
+  border-color: rgb(130.4210526316, 48.9078947368, 46.5789473684);
 }
 
 .badge.badge-danger {
   background-color: #a83f3c;
 }
+
 .btn-group-vertical .btn {
   font-weight: bold;
   background: #242D40;

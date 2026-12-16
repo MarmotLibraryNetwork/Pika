@@ -35,6 +35,12 @@
 input.btn.btn-warning {
   background-color: $wcpl-dark-red;
   border-color: $wcpl-dark-red;
+  color: #fff;
+
+  &:hover {
+    background-color: darken($wcpl-dark-red, 10%);
+    border-color: darken($wcpl-dark-red, 10%);
+  }
 }
 
 .badge.badge-danger {
