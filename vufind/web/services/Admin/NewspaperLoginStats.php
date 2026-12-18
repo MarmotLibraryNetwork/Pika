@@ -46,20 +46,30 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 			$libraryId = 0;
 		}
 
+		// An empty string means all newspapers; anything not offered in the filter is treated as all
+		$newspapers = $this->getNewspaperOptions();
+		$newspaper  = (string)($_REQUEST['newspaper'] ?? '');
+		if (!isset($newspapers[$newspaper])){
+			$newspaper = '';
+		}
+
 		$libraries = $this->getLibraryOptions([empty($homeLibrary) ? 0 : (int)$homeLibrary->libraryId, $libraryId]);
-		$rows      = $this->getStats($year, $libraryId);
+		$rows      = $this->getStats($year, $libraryId, $newspaper);
 
 		if (isset($_REQUEST['download'])){
-			$this->downloadCsv($year, $libraryId ? ($libraries[$libraryId]['subdomain'] ?: (string)$libraryId) : '', $rows);
+			$this->downloadCsv($year, $libraryId ? ($libraries[$libraryId]['subdomain'] ?: (string)$libraryId) : '', $newspaper, $rows);
 		}
 
 		$interface->assign([
-			'year'        => $year,
-			'years'       => $this->getYears($currentYear),
-			'libraryId'   => $libraryId,
-			'libraryName' => $libraryId ? $libraries[$libraryId]['displayName'] : '',
-			'libraries'   => $libraries,
-			'rows'        => $rows,
+			'year'          => $year,
+			'years'         => $this->getYears($currentYear),
+			'libraryId'     => $libraryId,
+			'libraryName'   => $libraryId ? $libraries[$libraryId]['displayName'] : '',
+			'libraries'     => $libraries,
+			'newspaper'     => $newspaper,
+			'newspaperName' => $newspaper === '' ? '' : $newspapers[$newspaper], // Also the name NewspaperLogin's login pages use, but those never share a request with this page
+			'newspapers'    => $newspapers,
+			'rows'          => $rows,
 		]);
 		$this->display('newspaperLoginStats.tpl', 'Newspaper Login Statistics');
 	}
@@ -85,6 +95,27 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 		$libraries = $this->getLibraryNames($libraryIds);
 		uasort($libraries, fn($a, $b) => strcasecmp($a['displayName'], $b['displayName']));
 		return $libraries;
+	}
+
+	/**
+	 * The newspapers to offer in the newspaper filter: every current newspaper login, plus any other
+	 * newspaper value that has stats (one since removed from NewspaperLogin::NEWSPAPERS), so its old
+	 * counts can still be picked out. Sorted by name.
+	 *
+	 * @return array newspaper => display name
+	 */
+	private function getNewspaperOptions(): array{
+		$newspapers = NewspaperLogin::NEWSPAPERS;
+		$stat       = new NewspaperLoginStat();
+		$stat->selectAdd();
+		$stat->selectAdd('DISTINCT newspaper');
+		if ($stat->find()){
+			while ($stat->fetch()){
+				$newspapers[$stat->newspaper] ??= $stat->newspaper;
+			}
+		}
+		asort($newspapers, SORT_STRING | SORT_FLAG_CASE);
+		return $newspapers;
 	}
 
 	/**
@@ -119,16 +150,20 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 	 * sorted by library, then newspaper, then month.
 	 *
 	 * @param int $year
-	 * @param int $libraryId Limit to this library; 0 for all libraries
+	 * @param int    $libraryId Limit to this library; 0 for all libraries
+	 * @param string $newspaper Limit to this newspaper; empty for all newspapers
 	 * @return array
 	 */
-	private function getStats(int $year, int $libraryId): array{
+	private function getStats(int $year, int $libraryId, string $newspaper): array{
 		$rows       = [];
 		$libraryIds = [];
 		$stat       = new NewspaperLoginStat();
 		$stat->year = $year;
 		if ($libraryId){
 			$stat->libraryId = $libraryId;
+		}
+		if ($newspaper !== ''){
+			$stat->newspaper = $newspaper;
 		}
 		if ($stat->find()){
 			while ($stat->fetch()){
@@ -183,9 +218,10 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 	/**
 	 * @param int    $year
 	 * @param string $librarySuffix The filtered library's subdomain for the file name; empty for all libraries
+	 * @param string $newspaper     The filtered newspaper for the file name; empty for all newspapers
 	 * @param array  $rows
 	 */
-	private function downloadCsv(int $year, string $librarySuffix, array $rows): void{
+	private function downloadCsv(int $year, string $librarySuffix, string $newspaper, array $rows): void{
 		$csvHnd = fopen('php://temp', 'r+');
 		// An empty escape keeps this RFC 4180, so quotes are doubled rather than backslash escaped
 		fputcsv($csvHnd, ['Year', 'Month', 'Library', 'Library Subdomain', 'Newspaper', 'Login Attempts', 'Successful Logins', 'Already Logged In Accesses'], ',', '"', '', "\r\n");
@@ -206,7 +242,14 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 		fclose($csvHnd);
 
 		header('Content-Type: text/csv');
-		$fileName = 'newspaper_login_stats_' . $year . ($librarySuffix === '' ? '' : '_' . preg_replace('/[^A-Za-z0-9_-]/', '', $librarySuffix)) . '.csv';
+		$fileName = 'newspaper_login_stats_' . $year;
+		foreach ([$librarySuffix, $newspaper] as $suffix){
+			$suffix = preg_replace('/[^A-Za-z0-9_-]/', '', $suffix);
+			if ($suffix !== ''){
+				$fileName .= '_' . $suffix;
+			}
+		}
+		$fileName .= '.csv';
 		header('Content-Disposition: attachment; filename="' . $fileName . '"');
 		header('Content-Length: ' . strlen($csvContents));
 		echo $csvContents;

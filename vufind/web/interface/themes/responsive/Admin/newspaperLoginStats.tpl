@@ -28,14 +28,21 @@
 				<option value="{$optionLibraryId}"{if $optionLibraryId == $libraryId} selected="selected"{/if}>{$optionLibrary.displayName|escape}</option>
 			{/foreach}
 		</select>
+		<label for="newspaper" class="col-form-label">Newspaper</label>
+		<select id="newspaper" name="newspaper" class="form-select w-auto">
+			<option value=""{if !$newspaper} selected="selected"{/if}>All newspapers</option>
+			{foreach from=$newspapers key=optionNewspaper item=optionNewspaperName}
+				<option value="{$optionNewspaper|escape}"{if $optionNewspaper == $newspaper} selected="selected"{/if}>{$optionNewspaperName|escape}</option>
+			{/foreach}
+		</select>
 		<button type="submit" class="btn btn-primary">Show</button>
-		<a href="/Admin/NewspaperLoginStats?year={$year}&amp;libraryId={$libraryId}&amp;download=1" class="btn btn-outline-secondary">Download as CSV</a>
+		<a href="/Admin/NewspaperLoginStats?year={$year}&amp;libraryId={$libraryId}&amp;newspaper={$newspaper|escape:'url'}&amp;download=1" class="btn btn-outline-secondary">Download as CSV</a>
 	</form>
 
 	{if $rows}
 		<div class="table-responsive">
 			<table class="table table-striped table-bordered table-sm" id="newspaperLoginStatsTable">
-				<caption>Newspaper logins for {if $libraryId}{$libraryName|escape}, {/if}{$year}</caption>
+				<caption>{if $newspaper}{$newspaperName|escape}{else}Newspaper{/if} logins for {if $libraryId}{$libraryName|escape}, {/if}{$year}</caption>
 				<thead>
 					<tr>
 						<th scope="col">Library</th>
@@ -61,7 +68,7 @@
 			</table>
 		</div>
 	{else}
-		<div class="alert alert-info">There are no newspaper logins recorded for {if $libraryId}{$libraryName|escape} in {/if}{$year}.</div>
+		<div class="alert alert-info">There are no {if $newspaper}{$newspaperName|escape}{else}newspaper{/if} logins recorded for {if $libraryId}{$libraryName|escape} in {/if}{$year}.</div>
 	{/if}
 </div>
 {/strip}
