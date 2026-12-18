@@ -1,6 +1,9 @@
 {strip}
 <div id="main-content" class="col-lg-12">
 	<h1 role="heading" aria-level="1" class="h2">Newspaper Login Statistics</h1>
+	<div class="alert alert-info">
+		For more information about Newspaper Authentication, see the <a href="https://marmot-support.atlassian.net/wiki/x/DAAqfw">online documentation</a>.
+	</div>
 	<p>
 		Monthly counts of patron logins through the New York Times, Wall Street Journal and Washington Post subscription pages.{* strip joins lines, so the space must be explicit *}{' '}
 		A failed login is counted for the library whose site the patron was on; a successful login is counted for the patron's home library, whose subscription they are sent to.
