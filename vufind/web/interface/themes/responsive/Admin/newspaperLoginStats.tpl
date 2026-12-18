@@ -65,6 +65,14 @@
 						</tr>
 					{/foreach}
 				</tbody>
+				<tfoot>
+					<tr class="fw-bold">
+						<th scope="row" colspan="3">Total</th>
+						<td class="text-end">{$totals.loginAttempts|number_format}</td>
+						<td class="text-end">{$totals.successfulLogins|number_format}</td>
+						<td class="text-end">{$totals.loggedInAccesses|number_format}</td>
+					</tr>
+				</tfoot>
 			</table>
 		</div>
 	{else}

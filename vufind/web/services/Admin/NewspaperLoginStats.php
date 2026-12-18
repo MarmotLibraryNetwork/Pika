@@ -70,6 +70,11 @@ class Admin_NewspaperLoginStats extends Admin_Admin {
 			'newspaperName' => $newspaper === '' ? '' : $newspapers[$newspaper], // Also the name NewspaperLogin's login pages use, but those never share a request with this page
 			'newspapers'    => $newspapers,
 			'rows'          => $rows,
+			'totals'        => [
+				'loginAttempts'    => array_sum(array_column($rows, 'loginAttempts')),
+				'successfulLogins' => array_sum(array_column($rows, 'successfulLogins')),
+				'loggedInAccesses' => array_sum(array_column($rows, 'loggedInAccesses')),
+			],
 		]);
 		$this->display('newspaperLoginStats.tpl', 'Newspaper Login Statistics');
 	}
