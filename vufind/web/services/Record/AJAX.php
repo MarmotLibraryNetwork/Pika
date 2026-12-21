@@ -104,14 +104,16 @@ class Record_AJAX extends AJAXHandler {
 
 			$multipleAccountPickupLocations = false;
 			$linkedUsers                    = $user->getLinkedUsers();
-			if (count($linkedUsers) >= 1){
-				foreach ($locations as $location){
-					if (!empty($location->pickupUsers) && is_array($location->pickupUsers) && count($location->pickupUsers) > 1){
-						$_pu = implode(',', $location->pickupUsers);
-						unset($location->pickupUsers);
-						$location->pickupUsers          = $_pu;
+			// hold-popup.tpl prints pickupUsers into a data-users="[...]" attribute, so it must be a comma separated string.
+			// Left as an array (one account, no linked users), it printed "[Array]" and $.each() in the popup script threw a TypeError.
+			foreach ($locations as $location){
+				if ($location instanceof Location && !empty($location->pickupUsers) && is_array($location->pickupUsers)){
+					if (count($location->pickupUsers) > 1 && count($linkedUsers) >= 1){
 						$multipleAccountPickupLocations = true;
 					}
+					$_pu = implode(',', $location->pickupUsers);
+					unset($location->pickupUsers);
+					$location->pickupUsers = $_pu;
 				}
 			}
 
