@@ -1,36 +1,4 @@
 {strip}
-<div id="listWidgetHelp">
-	<h2 class="h3">List Widget Integration Notes</h2>
-	<div class="card">
-		<div class="card-body">
-		<p>To integrate this widget into another site, insert an iFrame into your site with a source of :</p>
-		<blockquote class="alert-info bold">{$url}/API/SearchAPI?method=getListWidget&amp;id={$object->id}{if $proxyTokenParam}&amp;{$proxyTokenParam}{/if}</blockquote>
-		<p>
-			<code style="white-space: normal">&lt;iframe src=&quot;{$url}/API/SearchAPI?method=getListWidget&amp;id={$object->id}{if $proxyTokenParam}&amp;{$proxyTokenParam}{/if}&quot;&nbsp;&nbsp;
-				title=&quot;[Useful description of the embedded widget for text-only viewers]&quot;&nbsp;&nbsp;
-				width=&quot;{$width}&quot; height=&quot;{$height}&quot;&nbsp;&nbsp;
-				scrolling=&quot;{if $selectedStyle == "text-list"}yes{else}no{/if}&quot;&gt;&lt;/iframe&gt;
-			</code>
-		</p>
-		<blockquote class="alert-info"><strong>Accessibility : </strong>
-			The iframe needs a title attribute to meet accessibility standards. The iframe title provides text-only users with a good decision point for them to choose to either enter the iframe content or to move on to the next element in the page.&nbsp;
-			(<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe#accessibility_concerns">Developer documentation with more information.</a>)
-		</blockquote>
-
-		<p>Width and height can be adjusted as needed to fit within your site.</p>
-		<blockquote class="alert-warning"> Note: Please avoid using percentages for the iframe width &amp; height as these values are not respected on iPads and other iOS devices & browsers.</blockquote>
-		<blockquote class="alert-warning"> Note: Text Only List Widgets use the iframe's scrollbar.</blockquote>
-		<blockquote class="alert-warning"> Recommend: Set iframe attribute frameborder="0" and put border any desired styling in your Style Sheet. The attribute frameborder is now deprecated.</blockquote>
-		</div>
-	</div>
-</div>
-
-<h3 class="h4">Live Preview</h3>
-
-<iframe src="{$url}/API/SearchAPI?method=getListWidget&id={$object->id}&reload=true{if $proxyTokenParam}&{$proxyTokenParam}{/if}" title="{$object->name}" width="{$width}" height="{$height}" scrolling="{if $selectedStyle == "text-list"}yes{else}no{/if}" >
-	<p>Your browser does not support iframes. :( </p>
-</iframe>
-<hr>
 <h2 class="h3">List Widget with Resizing Integration Notes</h2>
 <div class="card">
 <div class="card-body">
@@ -142,3 +110,35 @@
 	};
 </script>
 {/literal}
+<hr>
+<div id="listWidgetHelp">
+	<h2 class="h3">List Widget Integration Notes (without Resizing Integration)</h2>
+	<div class="card">
+		<div class="card-body">
+		<p>To integrate this widget into another site, insert an iFrame into your site with a source of :</p>
+		<blockquote class="alert-info bold">{$url}/API/SearchAPI?method=getListWidget&amp;id={$object->id}{if $proxyTokenParam}&amp;{$proxyTokenParam}{/if}</blockquote>
+		<p>
+			<code style="white-space: normal">&lt;iframe src=&quot;{$url}/API/SearchAPI?method=getListWidget&amp;id={$object->id}{if $proxyTokenParam}&amp;{$proxyTokenParam}{/if}&quot;&nbsp;&nbsp;
+				title=&quot;[Useful description of the embedded widget for text-only viewers]&quot;&nbsp;&nbsp;
+				width=&quot;{$width}&quot; height=&quot;{$height}&quot;&nbsp;&nbsp;
+				scrolling=&quot;{if $selectedStyle == "text-list"}yes{else}no{/if}&quot;&gt;&lt;/iframe&gt;
+			</code>
+		</p>
+		<blockquote class="alert-info"><strong>Accessibility : </strong>
+			The iframe needs a title attribute to meet accessibility standards. The iframe title provides text-only users with a good decision point for them to choose to either enter the iframe content or to move on to the next element in the page.&nbsp;
+			(<a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe#accessibility_concerns">Developer documentation with more information.</a>)
+		</blockquote>
+
+		<p>Width and height can be adjusted as needed to fit within your site.</p>
+		<blockquote class="alert-warning"> Note: Please avoid using percentages for the iframe width &amp; height as these values are not respected on iPads and other iOS devices & browsers.</blockquote>
+		<blockquote class="alert-warning"> Note: Text Only List Widgets use the iframe's scrollbar.</blockquote>
+		<blockquote class="alert-warning"> Recommend: Set iframe attribute frameborder="0" and put border any desired styling in your Style Sheet. The attribute frameborder is now deprecated.</blockquote>
+		</div>
+	</div>
+</div>
+
+<h3 class="h4">Live Preview</h3>
+
+<iframe src="{$url}/API/SearchAPI?method=getListWidget&id={$object->id}&reload=true{if $proxyTokenParam}&{$proxyTokenParam}{/if}" title="{$object->name}" width="{$width}" height="{$height}" scrolling="{if $selectedStyle == "text-list"}yes{else}no{/if}" >
+	<p>Your browser does not support iframes. :( </p>
+</iframe>
