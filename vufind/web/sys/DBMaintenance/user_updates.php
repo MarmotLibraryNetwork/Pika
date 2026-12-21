@@ -65,6 +65,15 @@ function getUserUpdates(): array{
 			'sql'             => [
 				'CREATE TABLE `list_migration` (`id` INT(11) NOT NULL AUTO_INCREMENT, `listId` INT(11) NOT NULL, `previousListId` INT(11) NOT NULL, `userId` INT(11) NOT NULL, `barcode` VARCHAR(45), `migrationDate` INT(11) NOT NULL, PRIMARY KEY(`id`), KEY (`listId`))'
 			]
+		],
+		'2027.01.0_add_ptype_allow_multiple_copy_holds' => [
+			'release'         => '2027.01.0',
+			'title'           => 'Add Allow Multiple Copy Holds to P-Types',
+			'description'     => 'Add a P-Type option that lets patrons request more than one copy when placing a hold (Sierra)',
+			'continueOnError' => false,
+			'sql'             => [
+				'ALTER TABLE `ptype` ADD COLUMN `allowMultipleCopyHolds` TINYINT(1) NOT NULL DEFAULT 0'
+			]
 		]
 	];
 }

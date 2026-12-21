@@ -15,6 +15,9 @@
 			<div class="alert alert-danger">{$message}</div>
 		{else}
 			<div class="alert alert-warning">Please select the item you would like to place a hold on.</div>
+			{if $copiesNotice}
+				<div class="alert alert-info">Only one copy can be requested on an item-level hold. Your request for multiple copies will not be applied.</div>
+			{/if}
 			<ol class='hold_result_details'>
 				<select id="selectedItem" name="selectedItem" class="form-select">
 					{if array_key_exists('-1', $items) == false}

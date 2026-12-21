@@ -86,6 +86,16 @@
 							{/foreach}
 							{literal}
 								};
+							{/literal}var copyUserIds = {$copyUserIds|json_encode};{literal}
+							function toggleCopies(){
+								var show = copyUserIds.indexOf(parseInt($('#user').val(), 10)) !== -1,
+										copies = $('#numberOfCopies');
+								copies.prop('disabled', !show);
+								$('#numberOfCopiesOption').toggleClass('d-none', !show);
+								if (!show){
+									copies.val(1);
+								}
+							}
 							$('#campus').change(function(){
 								var users = $('option:selected', this).data('users'),
 										options = '';
@@ -95,10 +105,20 @@
 									});
 								}
 								$('#userOption select').html(options);
+									toggleCopies();
 							}).change(); /* trigger on initial load */
+								$('#user').change(toggleCopies);
 						});
 						{/literal}
 					</script>
+					{if !empty($copyUserIds)}
+						{* D-5540: only for accounts whose P-Type allows multiple copy holds; shown or hidden as the selected account changes *}
+						<div id="numberOfCopiesOption" class="mb-3 d-none">
+							<label class="form-label" for="numberOfCopies">Number of copies: </label>
+							<input type="number" name="numberOfCopies" id="numberOfCopies" class="form-control w-auto" value="1" min="1" max="{$maxCopiesPerHold}" step="1" inputmode="numeric" aria-describedby="numberOfCopiesHelp" disabled>
+							<div id="numberOfCopiesHelp" class="form-text">Enter a number from 1 to {$maxCopiesPerHold}. Applies to title-level holds.</div>
+						</div>
+					{/if}
           {if $allowStaffPlacedHoldRequest}
 						<div id="staffPlacedHolds" class="mb-3 has-success">
 							<label for="patronBarcode" class="form-label">Or place hold for patron with {$patronBarcodeLabel} :</label>

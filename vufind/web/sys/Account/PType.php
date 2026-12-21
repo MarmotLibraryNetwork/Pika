@@ -30,6 +30,9 @@ class PType extends DB_DataObject {
 	public $isStaffPType; // boolean
 	public $maxHolds;     // int(11)
 	public $masquerade;   // varchar(45)
+	public $allowMultipleCopyHolds; // tinyint(1)
+
+	const MAX_COPIES_PER_HOLD = 30;
 
 	static $masqueradeLevels = [
 		'none'     => 'No Masquerade',
@@ -49,7 +52,8 @@ class PType extends DB_DataObject {
 			'pType'        => ['property' => 'pType', 'type' => 'text', 'label' => 'P-Type', 'description' => 'The P-Type for the patron'],
 			'maxHolds'     => ['property' => 'maxHolds', 'type' => 'integer', 'label' => 'Max Holds', 'description' => 'The maximum holds that a patron can have.', 'default' => 300],
 			'isStaffPType' => ['property' => 'isStaffPType', 'type' => 'checkbox', 'label' => 'Staff P-Type', 'description' => 'This is a P-Type used to designate library staff', 'default' => false],
-			'masquerade'   => ['property' => 'masquerade', 'type' => 'enum', 'values' => self::$masqueradeLevels, 'label' => 'Masquerade Level', 'description' => 'The level at which this ptype can masquerade at', 'default' => 'none']
+			'masquerade'   => ['property' => 'masquerade', 'type' => 'enum', 'values' => self::$masqueradeLevels, 'label' => 'Masquerade Level', 'description' => 'The level at which this ptype can masquerade at', 'default' => 'none'],
+			'allowMultipleCopyHolds' => ['property' => 'allowMultipleCopyHolds', 'type' => 'checkbox', 'label' => 'Allow multiple copy holds', 'description' => 'Patrons of this P-Type can request more than one copy (up to ' . self::MAX_COPIES_PER_HOLD . ') when placing a hold. Sierra only.', 'default' => false],
 		];
 		return $structure;
 	}

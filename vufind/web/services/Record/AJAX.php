@@ -121,6 +121,22 @@ class Record_AJAX extends AJAXHandler {
 			$interface->assign('pickupLocations', $locations);
 			$interface->assign('multipleUsers', $multipleAccountPickupLocations); // switch for displaying the account drop-down (used for linked accounts)
 
+			// D-5540: accounts (the user and linked users) whose P-Type allows requesting multiple copies; Sierra only
+			global $configArray;
+			$copyUserIds = [];
+			if (($configArray['Catalog']['ils'] ?? '') == 'Sierra'){
+				if ($user->allowsMultipleCopyHolds()){
+					$copyUserIds[] = (int)$user->id;
+				}
+				foreach ($linkedUsers as $linkedUser){
+					if ($linkedUser->allowsMultipleCopyHolds()){
+						$copyUserIds[] = (int)$linkedUser->id;
+					}
+				}
+			}
+			$interface->assign('copyUserIds', $copyUserIds);
+			$interface->assign('maxCopiesPerHold', PType::MAX_COPIES_PER_HOLD);
+
 			global $library;
 			$interface->assign('showDetailedHoldNoticeInformation', $library->showDetailedHoldNoticeInformation);
 			$interface->assign('treatPrintNoticesAsPhoneNotices', $library->treatPrintNoticesAsPhoneNotices);
@@ -342,6 +358,27 @@ class Record_AJAX extends AJAXHandler {
 		return $results;
 		}
 
+	/**
+	 * Number of copies requested for a title-level hold, validated server side.
+	 * Returns 1 unless the ILS is Sierra, the account's P-Type allows multiple copy holds, and a whole number
+	 * above 1 was submitted. Capped at PType::MAX_COPIES_PER_HOLD.
+	 *
+	 * @param User $patron The account the hold is being placed for
+	 * @return int
+	 */
+	private function getRequestedNumberOfCopies(User $patron): int{
+		global $configArray;
+		if (($configArray['Catalog']['ils'] ?? '') != 'Sierra' || !isset($_REQUEST['numberOfCopies']) || !$patron->allowsMultipleCopyHolds()){
+			return 1;
+		}
+		require_once ROOT_DIR . '/sys/Account/PType.php';
+		$copies = filter_var($_REQUEST['numberOfCopies'], FILTER_VALIDATE_INT);
+		if ($copies === false || $copies < 1){
+			return 1;
+		}
+		return min($copies, PType::MAX_COPIES_PER_HOLD);
+	}
+
 	function placeHold(){
 		global $interface;
 		$recordId = $_REQUEST['id'];
@@ -458,7 +495,12 @@ class Record_AJAX extends AJAXHandler {
 					}elseif (isset($_REQUEST['volume'])){
 						$return = $patron->placeVolumeHold($shortId, $_REQUEST['volume'], $campus, $cancelDate);
 					}else{
-						$return = $patron->placeHold($shortId, $campus, $cancelDate, $isHomePickupHold);
+						$numberOfCopies = $this->getRequestedNumberOfCopies($patron);
+						$return         = $patron->placeHold($shortId, $campus, $cancelDate, $isHomePickupHold, $numberOfCopies);
+						if ($numberOfCopies > 1 && !empty($return['items'])){
+							// Item-level holds are placed one item at a time; the copies request doesn't carry over.
+							$interface->assign('copiesNotice', true);
+						}
 						// If the hold requires an item-level hold, but there is only one item to choose from, just complete the hold with that one item
 						if (!empty($return['items']) && count($return['items']) == 1){
 							global $pikaLogger;
