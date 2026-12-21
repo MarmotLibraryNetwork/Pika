@@ -42,12 +42,25 @@ public class ExtractOverDriveInfoMain {
 		serverName = args[0];
 		args       = Arrays.copyOfRange(args, 1, args.length);
 		boolean doFullReload          = false;
+		int     fullReloadCollection  = ExtractOverDriveInfo.ALL_COLLECTIONS;
 		String  individualIdToProcess = null;
 		if (args.length == 1) {
 			//Check to see if we got a full reload parameter
 			String firstArg = args[0].replaceAll("\\s", "");
 			if (firstArg.matches("^fullReload(=true|1)?$")) {
 				doFullReload = true;
+
+			} else if (firstArg.matches("^fullReloadCollection=\\d+$")) {
+				// Full reload of only one shared collection (and its Advantage accounts):
+				// N is the 1-based position of the account in the [OverDrive] accountId setting
+				doFullReload         = true;
+				fullReloadCollection = Integer.parseInt(firstArg.substring(firstArg.indexOf('=') + 1));
+
+			} else if (firstArg.equals("fullReloadAlternate")) {
+				// Full reload of the next shared collection after the one reloaded last time,
+				// so that each run only reloads one collection
+				doFullReload         = true;
+				fullReloadCollection = ExtractOverDriveInfo.ALTERNATE_COLLECTIONS;
 
 			}else if (firstArg.equals("singleWork")){
 				//Process a specific overdrive title
@@ -150,7 +163,7 @@ public class ExtractOverDriveInfoMain {
 		} else {
 			// Normal operation
 			ExtractOverDriveInfo extractor = new ExtractOverDriveInfo();
-			extractor.extractOverDriveInfo(systemVariables, pikaConn, econtentConn, logEntry, doFullReload, individualIdToProcess);
+			extractor.extractOverDriveInfo(systemVariables, pikaConn, econtentConn, logEntry, doFullReload, fullReloadCollection, individualIdToProcess);
 		}
 
 		logEntry.setFinished();
