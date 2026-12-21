@@ -118,8 +118,29 @@ class ExtractOverDriveInfo {
 
 	private final Set<String> productsToMarkForReindexing = new HashSet<>();
 
+	/** fullReloadCollection value for a full reload of every shared collection */
+	static final int ALL_COLLECTIONS       = 0;
+	/** fullReloadCollection value for a full reload of the collection after the one reloaded last time */
+	static final int ALTERNATE_COLLECTIONS = -1;
 
-	void extractOverDriveInfo(PikaSystemVariables systemVariables, Connection pikaConn, Connection econtentConn, OverDriveExtractLogEntry logEntry, boolean doFullReload, String individualIdToProcess) {
+	/** System variable holding the 1-based number of the collection the last alternating full reload covered */
+	private static final String LAST_FULL_RELOAD_COLLECTION_VARIABLE = "overdrive_full_reload_last_collection";
+
+	/**
+	 * The shared collection id (-1 for the first accountId, -2 for the second, ...) a single-collection
+	 * full reload is limited to, or 0 when every collection is processed.
+	 */
+	private long                  fullReloadSharedCollectionId = 0L;
+	/**
+	 * For a single-collection full reload, the products only that collection owns. Only these may be
+	 * marked deleted, because a title missing from this collection's API list may still be in another.
+	 */
+	private final Set<String>     fullReloadDeletionCandidates = new HashSet<>();
+	/** Set once a full reload has loaded the API product list and updated the database with it */
+	private boolean               fullReloadCompleted          = false;
+
+
+	void extractOverDriveInfo(PikaSystemVariables systemVariables, Connection pikaConn, Connection econtentConn, OverDriveExtractLogEntry logEntry, boolean doFullReload, int fullReloadCollection, String individualIdToProcess) {
 		this.pikaConn        = pikaConn;
 		this.econtentConn    = econtentConn;
 		this.systemVariables = systemVariables;
@@ -220,6 +241,12 @@ class ExtractOverDriveInfo {
 				}
 			}
 
+			if (doFullReload && individualIdToProcess == null && fullReloadCollection != ALL_COLLECTIONS) {
+				if (!selectFullReloadCollection(fullReloadCollection)) {
+					return;
+				}
+			}
+
 			// When an advantage account is shared, we will take over the pikalibraryIds so that 1 is the shared advantage account for the first overall account, 2 for the second advantage account for the 2nd shared
 			String sharedAdvantageAccountKey = PikaConfigIni.getIniValue("OverDrive", "sharedAdvantageAccountKey");
 			if (sharedAdvantageAccountKey != null && !sharedAdvantageAccountKey.isEmpty()) {
@@ -238,8 +265,9 @@ class ExtractOverDriveInfo {
 			if (individualIdToProcess == null) {
 				//Load last extract time regardless of if we are doing full index or partial index
 				if (doFullReload) {
-					logger.info("Full Reload: Starting reload of all Overdrive records");
-					logEntry.addNote("Full Reload: Starting reload of all Overdrive records");
+					final String message = "Full Reload: Starting reload of " + describeFullReloadScope();
+					logger.info(message);
+					logEntry.addNote(message);
 				} else {
 					//Get the last time we extracted data from OverDrive
 					Long             lastExtractTime  = systemVariables.getLongValuedVariable("last_overdrive_extract_time");
@@ -308,6 +336,9 @@ class ExtractOverDriveInfo {
 							if (!loadAllProductsFromDatabase()) {
 								return;
 							}
+							if (fullReloadSharedCollectionId != 0L && !loadFullReloadDeletionCandidates()) {
+								return;
+							}
 						}
 
 						//Load products from API to figure out what is actually new, what is deleted, and what needs an update
@@ -317,6 +348,7 @@ class ExtractOverDriveInfo {
 
 						//Update products in database
 						updateDatabase(doFullReload);
+						fullReloadCompleted = doFullReload;
 					}
 
 					//Get a list of records to get full details for.  We don't want this to take forever so only do a few thousand
@@ -354,16 +386,29 @@ class ExtractOverDriveInfo {
 						results.addNote(note);
 						logger.debug(note);
 					}
-					systemVariables.setVariable("last_overdrive_extract_time", extractStartTime);
-					note = "Setting last extract time to " + extractStartTime + " " + new Date(extractStartTime * 1000).toString();
+					if (fullReloadSharedCollectionId == 0L) {
+						systemVariables.setVariable("last_overdrive_extract_time", extractStartTime);
+						note = "Setting last extract time to " + extractStartTime + " " + new Date(extractStartTime * 1000).toString();
+					} else {
+						// Only one collection was loaded, so changes in the other collections since the last
+						// partial extract have not been picked up yet; the next partial extract must still look for them.
+						note = "Not setting last extract time since only one collection was reloaded";
+					}
 					results.addNote(note);
 					logger.debug(note);
   				}
 				if (!doFullReload) {
 					updatePartialExtractRunning(false);
 				} else {
-					logger.info("Full Reload: Finished reload of all Overdrive records");
-					logEntry.addNote("Full Reload: Finished reload of all Overdrive records");
+					if (fullReloadSharedCollectionId != 0L && fullReloadCompleted) {
+						// Recorded even when individual products had errors, so that one recurring bad record
+						// can't keep the alternating reload on the same collection every week.
+						// A run that aborted before the database was updated is not recorded, so it is repeated.
+						systemVariables.setVariable(LAST_FULL_RELOAD_COLLECTION_VARIABLE, -fullReloadSharedCollectionId);
+					}
+					final String message = "Full Reload: " + (fullReloadCompleted ? "Finished" : "Did not complete") + " reload of " + describeFullReloadScope();
+					logger.info(message);
+					logEntry.addNote(message);
 				}
 			}
 		} catch (SQLException e) {
@@ -540,6 +585,100 @@ class ExtractOverDriveInfo {
 		return sharedCollectionId;
 	}
 
+	/**
+	 * Limit a full reload to one shared collection (and the Advantage accounts that belong to it).
+	 * Must be called after accountIds has been loaded.
+	 *
+	 * @param fullReloadCollection the 1-based position of the account in the [OverDrive] accountId setting,
+	 *                             or ALTERNATE_COLLECTIONS for the one after the collection reloaded last time
+	 * @return false if the requested collection does not exist
+	 */
+	private boolean selectFullReloadCollection(int fullReloadCollection) {
+		final int numCollections = accountIds.size();
+		if (fullReloadCollection == ALTERNATE_COLLECTIONS) {
+			Long lastCollection = systemVariables.getLongValuedVariable(LAST_FULL_RELOAD_COLLECTION_VARIABLE);
+			if (lastCollection == null || lastCollection < 1L || lastCollection >= numCollections) {
+				fullReloadCollection = 1;
+			} else {
+				fullReloadCollection = (int) (lastCollection + 1);
+			}
+		}
+		if (fullReloadCollection < 1 || fullReloadCollection > numCollections) {
+			final String message = "Full Reload: there is no collection " + fullReloadCollection + "; the accountId setting has " + numCollections + " account(s)";
+			logger.error(message);
+			results.addNote(message);
+			results.incrementErrors();
+			results.saveResults();
+			return false;
+		}
+		if (numCollections > 1) {
+			// With a single account, reloading "one collection" is the same as reloading everything,
+			// so leave fullReloadSharedCollectionId at 0 and do an ordinary full reload.
+			fullReloadSharedCollectionId = -fullReloadCollection;
+		}
+		return true;
+	}
+
+	/**
+	 * @return a description of what the full reload covers, for the log
+	 */
+	private String describeFullReloadScope() {
+		if (fullReloadSharedCollectionId == 0L) {
+			return "all Overdrive records";
+		}
+		final int collectionNumber = (int) -fullReloadSharedCollectionId;
+		return "Overdrive collection " + collectionNumber + " of " + accountIds.size() + " (accountId " + accountIds.get(collectionNumber - 1) + ") and its Advantage accounts";
+	}
+
+	/**
+	 * For a single-collection full reload, load the products owned only by that collection: every availability
+	 * row for the product belongs to the shared collection or to one of its Advantage libraries.
+	 * Products shared with another collection, and products with no availability rows at all, are left out,
+	 * since this collection's API list can't tell us whether they still exist.
+	 *
+	 * @return Successfully loaded the candidates
+	 */
+	private boolean loadFullReloadDeletionCandidates() {
+		ArrayList<Long> collectionLibraryIds = new ArrayList<>();
+		collectionLibraryIds.add(fullReloadSharedCollectionId);
+		for (Long libraryId : advantageCollectionToLibMap.values()) {
+			if (libToSharedCollectionIdMap.getOrDefault(libraryId, -1L) == fullReloadSharedCollectionId) {
+				collectionLibraryIds.add(libraryId);
+			}
+		}
+		StringBuilder placeholders = new StringBuilder("?");
+		for (int i = 1; i < collectionLibraryIds.size(); i++) {
+			placeholders.append(", ?");
+		}
+		final String sql = "SELECT overdriveId FROM overdrive_api_products"
+				+ " INNER JOIN overdrive_api_product_availability ON (overdrive_api_products.id = overdrive_api_product_availability.productId)"
+				+ " WHERE overdrive_api_products.deleted = 0"
+				+ " GROUP BY overdrive_api_products.id"
+				+ " HAVING SUM(overdrive_api_product_availability.libraryId NOT IN (" + placeholders + ")) = 0";
+		try (PreparedStatement loadCandidatesStmt = econtentConn.prepareStatement(sql)) {
+			int curCol = 0;
+			for (Long libraryId : collectionLibraryIds) {
+				loadCandidatesStmt.setLong(++curCol, libraryId);
+			}
+			try (ResultSet loadCandidatesRS = loadCandidatesStmt.executeQuery()) {
+				while (loadCandidatesRS.next()) {
+					fullReloadDeletionCandidates.add(loadCandidatesRS.getString("overdriveId").toLowerCase());
+				}
+			}
+			final String message = "Full Reload: " + fullReloadDeletionCandidates.size() + " products are owned only by this collection (library ids " + collectionLibraryIds + ") and can be marked deleted";
+			logger.info(message);
+			results.addNote(message);
+			results.saveResults();
+			return true;
+		} catch (SQLException e) {
+			logger.warn("Error loading the products owned only by the collection being reloaded", e);
+			results.addNote("Error loading the products owned only by the collection being reloaded " + e.toString());
+			results.incrementErrors();
+			results.saveResults();
+			return false;
+		}
+	}
+
 	private void updateDatabase(boolean doFullReload) throws SocketTimeoutException {
 		int numProcessed = 0;
 		for (String overDriveId : overDriveTitles.keySet()) {
@@ -603,6 +742,10 @@ class ExtractOverDriveInfo {
 		//should not update if we had any timeouts loading products since those products would have been skipped.
 		if (lastUpdateTimeParam.isEmpty() && !hadTimeoutsFromOverDrive) {
 			for (String overDriveId : databaseProducts.keySet()) {
+				if (fullReloadSharedCollectionId != 0L && !fullReloadDeletionCandidates.contains(overDriveId)) {
+					// Single-collection full reload: this product may belong to a collection that wasn't loaded
+					continue;
+				}
 				OverDriveDBInfo overDriveDBInfo = databaseProducts.get(overDriveId);
 				if (!overDriveDBInfo.isDeleted()) {
 					deleteProductInDB(databaseProducts.get(overDriveId));
@@ -845,6 +988,11 @@ class ExtractOverDriveInfo {
 		long sharedCollection = 0L;
 		for (String accountId : accountIds) {
 			sharedCollection--;
+			if (fullReloadSharedCollectionId != 0L && sharedCollection != fullReloadSharedCollectionId) {
+				// Single-collection full reload: skip the other shared collections. Their Advantage accounts are
+				// skipped with them, since those are only loaded while their own shared collection is processed.
+				continue;
+			}
 			WebServiceResponse libraryInfoResponse = callOverDriveURL("https://api.overdrive.com/v1/libraries/" + accountId);
 			if (libraryInfoResponse.getResponseCode() == 200 && libraryInfoResponse.getResponse() != null) {
 				JSONObject libraryInfo = libraryInfoResponse.getResponse();
