@@ -183,8 +183,12 @@ class IndexRecord extends RecordInterface {
 	 * @return  string              Name of Smarty template file to display.
 	 */
 	public function getListEntry($listId = null, $allowEdit = true){
-	// Obsolete method
-		return 'RecordDrivers/Index/listentry.tpl';
+		// Obsolete method
+		global $pikaLogger;
+		if ($pikaLogger){
+			$pikaLogger->error('Call to IndexRecord::getListEntry(). The calling class must have it\'s own definition of getListEntry()');
+		}
+		return 'string:';
 	}
 
 	/**

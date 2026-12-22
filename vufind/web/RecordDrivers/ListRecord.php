@@ -71,9 +71,8 @@ class ListRecord extends IndexRecord{
 	/**
 	 * Lists are not valid entries in another user list, so nothing is shown for one.
 	 *
-	 * IndexRecord::getListEntry() names RecordDrivers/Index/listentry.tpl, which does not exist, and
-	 * Smarty 5 throws on a missing template where Smarty 2 only warned. Returning the built-in
-	 * string: resource gives the caller an empty template to fetch, so the entry renders as nothing.
+	 * Returning the built-in string: resource gives the caller an empty template to fetch, so the entry
+	 * renders as nothing. This overrides IndexRecord::getListEntry(), which logs an error when called.
 	 *
 	 * @param int|null $listId
 	 * @param bool     $allowEdit
