@@ -24874,3 +24874,7 @@ a .header-button:hover {
 .btn-outline-secondary, .btn-default {
   --bs-btn-color: #000;
 }
+
+table.table > thead > tr > td {
+  background-color: transparent;
+}

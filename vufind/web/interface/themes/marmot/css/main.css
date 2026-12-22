@@ -24874,3 +24874,7 @@ a .header-button:hover {
 .card {
   background-color: transparent;
 }
+
+table.table > thead > tr > td {
+  background-color: transparent;
+}
