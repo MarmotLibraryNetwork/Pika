@@ -253,6 +253,7 @@ class IndexRecord extends RecordInterface {
 	 * @param string $view The current view.
 	 *
 	 * @return  string              Name of Smarty template file to display.
+	 * @deprecated Nothing should use the function
 	 */
 	public function getSearchResult($view = 'list') {
 		global $configArray;
