@@ -66,6 +66,15 @@ function getUserUpdates(): array{
 				'CREATE TABLE `list_migration` (`id` INT(11) NOT NULL AUTO_INCREMENT, `listId` INT(11) NOT NULL, `previousListId` INT(11) NOT NULL, `userId` INT(11) NOT NULL, `barcode` VARCHAR(45), `migrationDate` INT(11) NOT NULL, PRIMARY KEY(`id`), KEY (`listId`))'
 			]
 		],
+		'2026.05.1_remove_list_in_list_entries' => [
+			'release'         => '2026.05.1',
+			'title'           => 'Remove list entries that point to user lists',
+			'description'     => 'Before D-5568, a user list could be added to another list through Add Multiple Titles, which stored the list\'s Solr id (list{number}) as a user_list_entry. Those rows are not valid entries and caused an error on display. Deletes every entry whose groupedWorkPermanentId is list followed only by digits.',
+			'continueOnError' => false,
+			'sql'             => [
+				'DELETE FROM user_list_entry WHERE groupedWorkPermanentId REGEXP \'^list[0-9]+$\''
+				]
+			],
 		'2027.01.0_add_ptype_allow_multiple_copy_holds' => [
 			'release'         => '2027.01.0',
 			'title'           => 'Add Allow Multiple Copy Holds to P-Types',
