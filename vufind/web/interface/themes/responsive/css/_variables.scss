@@ -144,7 +144,8 @@ $accessible-blue: #0A75E3 !default; // https://webaim.org/resources/contrastchec
 $accessible-red: #D32522 !default; // https://webaim.org/resources/contrastchecker/?fcolor=D32522&bcolor=F9F9F9
     // #f9f9f9 bg-color for table-striped
 
-$accessible-success-green: #128A0B !default; // https://webaim.org/resources/contrastchecker/?fcolor=FFFFFF&bcolor=128A0B
+$accessible-success-green: #128314 !default; // https://webaim.org/resources/contrastchecker/?fcolor=F5F5F6&bcolor=128314
+// Some themes use a light-gray background color.
 
 $accessible-gray-light: #797676 !default; // https://webaim.org/resources/contrastchecker/?fcolor=FFFFFF&bcolor=797676
 // Use to replace bootstrap $gray-light (#999)
