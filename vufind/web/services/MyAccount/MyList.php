@@ -216,6 +216,8 @@ class MyAccount_MyList extends MyAccount {
 		global $interface;
 		$numAdded        = 0;
 		$notes           = [];
+		$maxListItems    = 2000;
+		$listFull        = false;
 		$listItems       = $list->numValidListItems();
 		$titlesToAdd     = $_REQUEST['titlesToAdd'];
 		$titleSearches[] = preg_split("/\\r\\n|\\r|\\n/", $titlesToAdd);
@@ -234,9 +236,6 @@ class MyAccount_MyList extends MyAccount {
 					if ($results['response'] && $results['response']['numFound'] >= 1){
 						$firstDoc = $results['response']['docs'][0];
 						$id       = $firstDoc['id']; //Get the id of the document
-						if (($listItems + $numAdded + 1) <= 2000){
-							$numAdded++;
-						}
 						$userListEntry                         = new UserListEntry();
 						$userListEntry->listId                 = $list->id;
 						$userListEntry->groupedWorkPermanentId = $id;
@@ -244,12 +243,19 @@ class MyAccount_MyList extends MyAccount {
 						if ($userListEntry->find(true)){
 							$existingEntry = true;
 						}
+						// Re-adding a title that is already in the list does not grow it, so only a new entry
+						// is checked against the limit.
+						if (!$existingEntry && ($listItems + $numAdded) >= $maxListItems){
+							$listFull = true;
+							break;
+						}
 						$userListEntry->notes     = '';
 						$userListEntry->dateAdded = time();
 						if ($existingEntry){
 							$userListEntry->update();
 						}else{
 							$userListEntry->insert();
+							$numAdded++;
 						}
 					}else{
 						$notes[] = "Could not find a title matching " . $titleSearch;
@@ -265,6 +271,9 @@ class MyAccount_MyList extends MyAccount {
 			$notes[] = "Added $numAdded titles to the list";
 		}elseif ($numAdded === 0){
 			$notes[] = 'No titles were added to the list';
+		}
+		if ($listFull){
+			$notes[] = "The list has reached the limit of $maxListItems items. Remaining titles were not added.";
 		}
 
 		return $notes;
