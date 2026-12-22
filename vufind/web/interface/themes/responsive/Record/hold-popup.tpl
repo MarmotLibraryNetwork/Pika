@@ -120,10 +120,10 @@
 						</div>
 					{/if}
           {if $allowStaffPlacedHoldRequest}
-						<div id="staffPlacedHolds" class="mb-3 has-success">
-							<label for="patronBarcode" class="form-label">Or place hold for patron with {$patronBarcodeLabel} :</label>
+						<div id="staffPlacedHolds" class="mb-3">
+							<label for="patronBarcode" class="form-label text-success">Or place hold for patron with {$patronBarcodeLabel} :</label>
 							<div>
-								<input type="text" name="patronBarcode" id="patronBarcode" class="form-control" size="10">
+								<input type="text" name="patronBarcode" id="patronBarcode" class="form-control border-success" size="10">
 							</div>
 						</div>
           {/if}
