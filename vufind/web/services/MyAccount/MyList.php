@@ -229,6 +229,7 @@ class MyAccount_MyList extends MyAccount {
 					$searchObject->setLimit(1);
 					$searchObject->init();
 					$searchObject->clearFacets();
+					$searchObject->addFilter('recordtype:grouped_work'); // Exclude user lists
 					$results = $searchObject->processSearch(false, false);
 					if ($results['response'] && $results['response']['numFound'] >= 1){
 						$firstDoc = $results['response']['docs'][0];
