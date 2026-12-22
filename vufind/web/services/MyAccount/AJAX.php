@@ -50,7 +50,6 @@ class MyAccount_AJAX extends AJAXHandler {
 
 	protected $methodsThatRespondWithHTML = [
 		'LoginForm',
-		'getBulkAddToListForm',
 	];
 
 	protected $methodsThatRespondWithJSONResultWrapper = [];
@@ -207,25 +206,66 @@ class MyAccount_AJAX extends AJAXHandler {
 		return $formDefinition;
 	}
 
+	/**
+	 * Build the popup for adding several titles to a list at once.
+	 *
+	 * Reads the list ID from $_REQUEST['listId']. The popup only collects the
+	 * titles; its form posts to MyAccount/MyList, which searches for them and
+	 * adds them. A list that already has 2000 or more valid entries gets a
+	 * disabled text box and no form. A user who isn't logged in or can't edit the
+	 * list, or an invalid or unknown list ID, gets a popup with an error message
+	 * and no buttons.
+	 *
+	 * @return array{title: string, modalBody: string, modalButtons: string}
+	 */
 	function getBulkAddToListForm(){
-		global $interface;
-		// Display Page
-        $listId = strip_tags($_REQUEST['listId']);
-
-        $list = new UserList();
-        $list->id = $listId;
-        $list->find(true);
-
-        $listItems = $list->numValidListItems();
-        $interface->assign('itemCount', $listItems);
-		$interface->assign('listId', $listId);
-		$interface->assign('popupTitle', 'Add titles to list');
-		$formDefinition = [
-			'title'        => 'Add titles to list',
-			'modalBody'    => $interface->fetch('MyAccount/bulkAddToListPopup.tpl'),
-			'modalButtons' => "<button class='btn btn-primary' onclick='$(\"#bulkAddToList\").submit(); return false;'>Add To List</button>",
-		];
-		return $formDefinition;
+		if (UserAccount::isLoggedIn()){
+			if (ctype_digit($_REQUEST['listId'])){
+				global $interface;
+				// Display Page
+				$listId   = $_REQUEST['listId'];
+				$list     = new UserList();
+				$list->id = $listId;
+				if ($list->find(true)){
+					if (UserAccount::getActiveUserObj()->canEditList($list)){
+						$listItems = $list->numValidListItems();
+						$interface->assign('itemCount', $listItems);
+						$interface->assign('listId', $listId);
+						$interface->assign('popupTitle', 'Add titles to list');
+						return [
+							'title'        => 'Add titles to list',
+							'modalBody'    => $interface->fetch('MyAccount/bulkAddToListPopup.tpl'),
+							// The button is outside the form, which is in the popup body, so it submits it by ID.
+							'modalButtons' => "<button class='btn btn-primary' onclick='$(\"#bulkAddToList\").submit(); return false;'>Add To List</button>",
+						];
+					} else {
+						return [
+							'title'        => 'Add titles to list',
+							'modalBody'    => '<p class="alert alert-danger">Sorry, you do not have permission to edit this list.</p>',
+							'modalButtons' => '',
+						];
+					}
+				} else {
+					return [
+						'title'        => 'Add titles to list',
+						'modalBody'    => '<p class="alert alert-danger">This list does not exist.</p>',
+						'modalButtons' => '',
+					];
+				}
+			} else {
+				return [
+					'title'        => 'Add titles to list',
+					'modalBody'    => '<p class="alert alert-warning">Error: Invalid list ID.</p>',
+					'modalButtons' => '',
+				];
+			}
+		} else {
+			return [
+				'title'        => 'Add titles to list',
+				'modalBody'    => '<p class="alert alert-danger">Sorry, you must be logged in to add titles to a list.</p>',
+				'modalButtons' => '',
+			];
+		}
 	}
 
 
