@@ -2,9 +2,9 @@
 {if $recordCount > 0 || $filterList || ($sideFacetSet && $recordCount > 0)}
 	<div id="searchFilterContainer">
 		{if isset($checkboxFilters) && count($checkboxFilters) > 0}
-			<p>
-				{include file='checkboxFilters.tpl'}
-			</p>
+			<div class="mb-3">
+				{include file='Search/Recommend/checkboxFilters.tpl'}
+			</div>
 		{/if}
 		{* Filters that have been applied *}
 		{if $filterList}
