@@ -225,8 +225,17 @@ EOT;
 
 	private function _connect() {
 		if($this->connectionString){
-			if($db = \pg_connect($this->connectionString)){
-				return $db;
+			try {
+				if($db = \pg_connect($this->connectionString)){
+					return $db;
+				}
+			} catch (\Throwable $e) {
+				// A missing PHP PostgreSQL extension surfaces as "Call to undefined function pg_connect()"
+				if (!function_exists('pg_connect')) {
+					$this->logger->error('Unable to connect to Sierra DNA: the PHP PostgreSQL extension is not installed. Install the php-pgsql package for this PHP version and restart the web server.');
+				} else {
+					$this->logger->error('Unable to connect to Sierra DNA: ' . $e->getMessage());
+				}
 			}
 		}
 		return false;

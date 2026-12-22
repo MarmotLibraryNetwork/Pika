@@ -136,8 +136,18 @@ EOT;
         if (empty($this->connectionString)) {
             return false;
         }
-        // Suppress the connection warning; failure is handled and logged by the caller.
-        return @\pg_connect($this->connectionString);
+        try {
+            // Suppress the connection warning; failure is handled and logged by the caller.
+            return @\pg_connect($this->connectionString);
+        } catch (\Throwable $e) {
+            // A missing PHP PostgreSQL extension surfaces as "Call to undefined function pg_connect()"
+            if (!function_exists('pg_connect')) {
+                $this->logger->error('INN-Reach cannot query Sierra DNA: the PHP PostgreSQL extension is not installed. Install the php-pgsql package for this PHP version and restart the web server.');
+            } else {
+                $this->logger->error('INN-Reach Sierra DNA connection error: ' . $e->getMessage());
+            }
+            return false;
+        }
     }
 
     public function getInnReachCover()
