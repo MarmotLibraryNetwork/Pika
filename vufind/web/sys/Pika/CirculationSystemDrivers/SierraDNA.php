@@ -35,13 +35,13 @@ require_once ROOT_DIR . '/sys/Account/PType.php';
 class SierraDNA {
 
 	private $connectionString;
-	private $configArray;
+	//private $configArray;
 	private $logger;
 
 	public function __construct() {
 		global $configArray;
 		$this->logger = new Logger('CirculationSystemDrives/SierraDNA');
-		$this->configArray = $configArray;
+		//$this->configArray = $configArray;
 		if (isset($configArray['Catalog']['sierra_conn_php'])){
 			$this->connectionString = $configArray['Catalog']['sierra_conn_php'];
 		} else {
@@ -51,39 +51,108 @@ class SierraDNA {
 
 	}
 
-	public function loadPtypes() {
-		if(!$this->connectionString) {
+	public function loadPtypes(){
+		if (!$this->connectionString){
 			return false;
 		}
 		$ptypes = $this->fetchPtypes();
-		if(!$ptypes) {
+		if (!$ptypes){
 			return false;
 		}
-		$c = $this->countPtypes();
-		if($c && (int)$c >= 1) {
-			$this->emptyPtypeTable();
+		return $this->syncPtypes($ptypes);
+	}
+
+	/**
+	 * Bring the ptype table in line with the P-Types reported by Sierra without losing settings managed in Pika.
+	 *
+	 * Sierra only supplies the P-Type code, label and max holds. Every other column (Staff P-Type, Masquerade Level,
+	 * Allow multiple copy holds, and any added later) is maintained in the Pika admin, so existing rows are updated in
+	 * place rather than emptied and reinserted. P-Types new in Sierra are inserted with the column defaults; P-Types
+	 * Sierra no longer reports are deleted.
+	 *
+	 * @param array $sierraPtypes Rows with keys ptype, label, maxholds
+	 * @return bool True when every insert, update and delete succeeded
+	 */
+	protected function syncPtypes(array $sierraPtypes) {
+		$errors = [];
+
+		// Existing rows keyed by P-Type code (string keys; code 0 is valid)
+		$existing = [];
+		$pt       = new \PType();
+		if ($pt->find()) {
+			while ($pt->fetch()) {
+				$existing[(string)$pt->pType] = clone $pt;
+			}
 		}
 
-		$this->savePtypes($ptypes);
+		$seen = [];
+		foreach ($sierraPtypes as $row) {
+			$code = (string)$row['ptype'];
+			if (isset($seen[$code])) {
+				continue; // The Sierra query can repeat a P-Type; first row wins
+			}
+			$seen[$code] = true;
+
+			if (isset($existing[$code])) {
+				$pt = $existing[$code];
+				if ((string)$pt->label !== (string)$row['label'] || (int)$pt->maxHolds !== (int)$row['maxholds']) {
+					$oldLabel    = $pt->label;
+					$oldMaxHolds = $pt->maxHolds;
+					$pt->label    = $row['label'];
+					$pt->maxHolds = $row['maxholds'];
+					if ($pt->update() === false) {
+						$errors[] = $pt->_lastError;
+					} else {
+						$this->logger->notice("Updated P-Type $code from Sierra: label '$oldLabel' to '{$row['label']}', max holds $oldMaxHolds to {$row['maxholds']}");
+					}
+				}
+			} else {
+				$pt           = new \PType();
+				$pt->pType    = $row['ptype'];
+				$pt->label    = $row['label'];
+				$pt->maxHolds = $row['maxholds'];
+				if (!$pt->insert()) {
+					$errors[] = $pt->_lastError;
+				} else {
+					$this->logger->notice("Added P-Type $code '{$row['label']}' from Sierra with max holds {$row['maxholds']}");
+				}
+			}
+		}
+
+		// P-Types that no longer exist in Sierra
+		foreach ($existing as $code => $pt) {
+			if (!isset($seen[$code])) {
+				if ($pt->delete()) {
+					$this->logger->notice("Removed P-Type $code '{$pt->label}', no longer reported by Sierra");
+				} else {
+					$errors[] = $pt->_lastError;
+				}
+			}
+		}
+
+		if (!empty($errors)) {
+			$this->logger->error('Error(s) saving pType to database.', ['errors' => $errors]);
+			return false;
+		}
 		return true;
 	}
 
-	protected function savePtypes($pTypes) {
-		$e = [];
-		foreach ($pTypes as $pType) {
-			$pt = new \PType();
-			$pt->pType = $pType['ptype'];
-			$pt->label = $pType['label'];
-			$pt->maxHolds = $pType['maxholds'];
-			$r = $pt->insert();
-			if(!$r) {
-				$e[] = $pt->_lastError;
-			}
-		}
-		if(!empty($e)){
-			$this->logger->error('Error(s) saving pType to database.', ['errors'=> $e]);
-		}
-	}
+//	protected function savePtypes($pTypes) {
+//		$e = [];
+//		foreach ($pTypes as $pType) {
+//			$pt = new \PType();
+//			$pt->pType = $pType['ptype'];
+//			$pt->label = $pType['label'];
+//			$pt->maxHolds = $pType['maxholds'];
+//			$r = $pt->insert();
+//			if(!$r) {
+//				$e[] = $pt->_lastError;
+//			}
+//		}
+//		if(!empty($e)){
+//			$this->logger->error('Error(s) saving pType to database.', ['errors'=> $e]);
+//		}
+//	}
 
 	/**
 	 * Fetch sierra login names and stat group numbers from sierra DNA.
@@ -139,20 +208,20 @@ EOT;
 		return $ptypes;
 	}
 
-protected function emptyPtypeTable() {
-	if (!$this->connectionString){
-		return false;
-	}
-	$pt = new \PType();
-	$sql = "TRUNCATE ptype";
-	$pt->query($sql);
-}
+//	protected function emptyPtypeTable() {
+//		if (!$this->connectionString){
+//			return false;
+//		}
+//		$pt = new \PType();
+//		$sql = "TRUNCATE ptype";
+//		$pt->query($sql);
+//	}
 
-protected function countPtypes() {
-	// TODO: is there a way to do count(*)
-	$pt = new \PType();
-	return count($pt->fetchAll());
-}
+//	protected function countPtypes() {
+//		// TODO: is there a way to do count(*)
+//		$pt = new \PType();
+//		return count($pt->fetchAll());
+//	}
 
 	private function _connect() {
 		if($this->connectionString){
