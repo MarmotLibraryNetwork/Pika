@@ -37,6 +37,8 @@ class SierraDNA {
 	private $connectionString;
 	//private $configArray;
 	private $logger;
+	/** @var string|null Why the last Sierra DNA operation failed, in words suitable to show an admin */
+	private $lastError = null;
 
 	public function __construct() {
 		global $configArray;
@@ -47,6 +49,7 @@ class SierraDNA {
 		} else {
 			$this->connectionString = false;
 			$this->logger->error("No Sierra DNA connection string set.");
+			$this->lastError = 'No Sierra DNA connection string is set in the configuration.';
 		}
 
 	}
@@ -223,15 +226,25 @@ EOT;
 //		return count($pt->fetchAll());
 //	}
 
+	/**
+	 * @return string|null Why the last operation failed (e.g. missing PostgreSQL module), or null if no reason was recorded
+	 */
+	public function getLastError() {
+		return $this->lastError;
+	}
+
 	private function _connect() {
 		if($this->connectionString){
+			$this->lastError = 'Unable to connect to Sierra DNA. Check the connection string and that the database is reachable.'; // replaced below if a more specific cause is found
 			try {
 				if($db = \pg_connect($this->connectionString)){
+					$this->lastError = null;
 					return $db;
 				}
 			} catch (\Throwable $e) {
 				// A missing PHP PostgreSQL extension surfaces as "Call to undefined function pg_connect()"
 				if (!function_exists('pg_connect')) {
+					$this->lastError = 'The PHP PostgreSQL module is not installed on this server. Install the php-pgsql package for this PHP version and restart the web server.';
 					$this->logger->error('Unable to connect to Sierra DNA: the PHP PostgreSQL extension is not installed. Install the php-pgsql package for this PHP version and restart the web server.');
 				} else {
 					$this->logger->error('Unable to connect to Sierra DNA: ' . $e->getMessage());
