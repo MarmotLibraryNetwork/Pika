@@ -130,7 +130,7 @@ class MyAccount_AJAX extends AJAXHandler {
 				'result'  => false,
 				'message' => 'Sorry, you must be logged in to manage accounts.',
 			];
-		}else{
+		}elseif (ctype_digit($_REQUEST['idToRemove'])){
 			$accountToRemove = $_REQUEST['idToRemove'];
 			$user            = UserAccount::getLoggedInUser();
 			if ($user->removeLinkedUser($accountToRemove)){
@@ -147,9 +147,14 @@ class MyAccount_AJAX extends AJAXHandler {
 			}else{
 				$result = [
 					'result'  => false,
-					'message' => 'Sorry, we could remove that account.',
+					'message' => 'Sorry, we could not remove that account.',
 				];
 			}
+		} else {
+			$result = [
+				'result'  => false,
+				'message'=> 'Invalid Id',
+			];
 		}
 		return $result;
 	}
@@ -161,21 +166,28 @@ class MyAccount_AJAX extends AJAXHandler {
 				'message' => 'Sorry, you must be logged in to manage accounts.',
 			];
 		}else{
-			$viewingAccountId = $_REQUEST['idToRemove'];
-			$viewingAccount =  new User();
-			$viewingAccount->id = $viewingAccountId;
-			$viewingAccount->find(true);
-			$user           = UserAccount::getLoggedInUser();
-			if ($viewingAccount->removeLinkedUser($user->id)){
-				$result = [
-					'result'  => true,
-					'message' => 'Successfully removed linked account.',
-				];
+			$viewingAccountId = $_REQUEST['idToRemove'] ?? '';
+			if (ctype_digit($viewingAccountId)){
+				$viewingAccount     = new User();
+				$viewingAccount->id = $viewingAccountId;
+				$viewingAccount->find(true);
+				$user = UserAccount::getLoggedInUser();
+				if ($viewingAccount->removeLinkedUser($user->id)){
+					$result = [
+						'result'  => true,
+						'message' => 'Successfully removed linked account.',
+					];
+				}else{
+					$result = [
+						'result'  => false,
+						'message' => 'Sorry, we could not remove that account.',
+					];
+				}
 			}else{
-			$result = [
-				'result'  => false,
-				'message' => 'Sorry, we could not remove that account.',
-			];
+				$result = [
+					'result'  => false,
+					'message' => 'Error: Invalid account ID.',
+				];
 			}
 		}
 		return $result;
@@ -490,11 +502,11 @@ class MyAccount_AJAX extends AJAXHandler {
 	}
 
 	function cancelHolds(){ // for cancelling multiple holds
+		// Called by JavaScript function cancelSelectedHolds()
 		$success  = [];
 		$failed   = [];
 		$result   = [];
 		$cancelId = [];
-		//TODO: likely obsolete or needs refactoring to be used
 		try {
 			global $configArray;
 			$user    = UserAccount::getLoggedInUser();
