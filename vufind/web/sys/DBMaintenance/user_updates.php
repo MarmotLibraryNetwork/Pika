@@ -73,8 +73,8 @@ function getUserUpdates(): array{
 			'continueOnError' => false,
 			'sql'             => [
 				'DELETE FROM user_list_entry WHERE groupedWorkPermanentId REGEXP \'^list[0-9]+$\''
-				]
-			],
+			]
+		],
 		'2027.01.0_add_ptype_allow_multiple_copy_holds' => [
 			'release'         => '2027.01.0',
 			'title'           => 'Add Allow Multiple Copy Holds to P-Types',
