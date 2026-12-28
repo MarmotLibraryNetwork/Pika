@@ -1052,3 +1052,7 @@
 #link-accordion.panel-group .panel a:focus div {
   border: $focus-ring-color solid 2px;
 }
+
+figure.browse-thumbnail-sorted{
+  overflow:hidden;
+}
