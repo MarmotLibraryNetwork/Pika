@@ -170,6 +170,16 @@ Pika.Record = (function(){
 			if (hasHomePickupItems.length > 0){
 				params['hasHomePickupItems'] = 1;
 			}
+			var numberOfCopies = $('#numberOfCopies');
+			if (numberOfCopies.length > 0 && !numberOfCopies.prop('disabled')){ // only present and enabled for accounts allowed to request multiple copies
+				var copies = parseInt(numberOfCopies.val(), 10),
+						maxCopies = parseInt(numberOfCopies.attr('max'), 10);
+				if (isNaN(copies) || copies < 1 || copies > maxCopies || String(copies) !== $.trim(numberOfCopies.val())){
+					alert("Please enter a number of copies from 1 to " + maxCopies + ".");
+					return false;
+				}
+				params['numberOfCopies'] = copies;
+			}
 			if (params['campus'] === 'undefined'){
 				alert("Please select a location to pick up your hold when it is ready.");
 				return false;

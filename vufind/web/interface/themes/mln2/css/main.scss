@@ -99,3 +99,9 @@
 .btn-outline-secondary {
   --bs-btn-color: #000;
 }
+
+// Empty td in table headers (and are td tags for accessibility) have white background by default.
+// This allows set gray background to show through.
+table.table > thead > tr > td {
+  background-color: transparent;
+}

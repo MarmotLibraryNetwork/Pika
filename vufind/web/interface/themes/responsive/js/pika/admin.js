@@ -123,7 +123,7 @@ Pika.Admin = (function(){
 		loadPtypes: function (){
 
 			Pika.Account.ajaxLogin(function (){
-				Pika.confirm("<p class='alert alert-danger'>Loading Patron Types from Sierra will remove any Patron Types currently saved in Pika. <strong>Any Staff Ptype or Masquerade settings will be lost.</strong> Do you wish to continue?</p>", function (){
+				Pika.confirm("<p class='alert alert-warning'>Loading Patron Types from Sierra will update the labels and maximum holds of the Patron Types saved in Pika, add any new Patron Types, and <strong>remove any Patron Types that no longer exist in Sierra</strong>. Staff Ptype, Masquerade and Allow multiple copy holds settings are kept for the Patron Types that remain. Do you wish to continue?</p>", function (){
 					Pika.loadingMessage();
 					$.getJSON("/Admin/AJAX?method=loadPtypes", function (data){
 						Pika.showMessage(data.title, data.body, 0, true)

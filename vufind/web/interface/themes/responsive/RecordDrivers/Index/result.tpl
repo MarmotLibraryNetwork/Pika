@@ -1,5 +1,5 @@
 {strip}
-{* //TODO: QUESTION: is this Depricated? *}
+{* //TODO: Obsolete. Anything displaying this is in error. *}
 <div id="record{if $summShortId}{$summShortId}{else}{$summId|escape}{/if}" class="resultsList row">
 	{if $debug}<script>console.log('Index record template served for {$summShortId}')</script>{/if}
 	<div class="imageColumn col-lg-3">
@@ -23,7 +23,7 @@
 					</a>
 				{/if}
 				{strip}
-				{include file="Record/title-rating.tpl" ratingClass="" recordId=$summId shortId=$summShortId ratingData=$summRating}
+{*				{include file="Record/title-rating.tpl" ratingClass="" recordId=$summId shortId=$summShortId ratingData=$summRating}*}
 				{* Only Grouped Work Ratings implemented now, the above template does not exist. (Is this page in use?) plb 6-29-2015 *}
 			</div>
 		</div>

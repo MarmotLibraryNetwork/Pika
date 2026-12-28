@@ -63,7 +63,7 @@
   --bs-gray-900: #212529;
   --bs-primary: #024d75;
   --bs-secondary: #6c757d;
-  --bs-success: #128A0B;
+  --bs-success: #128314;
   --bs-info: #097FAF;
   --bs-warning: #ffc107;
   --bs-danger: #D32522;
@@ -71,7 +71,7 @@
   --bs-dark: #212529;
   --bs-primary-rgb: 2, 77, 117;
   --bs-secondary-rgb: 108, 117, 125;
-  --bs-success-rgb: 18, 138, 11;
+  --bs-success-rgb: 18, 131, 20;
   --bs-info-rgb: 9, 127, 175;
   --bs-warning-rgb: 255, 193, 7;
   --bs-danger-rgb: 211, 37, 34;
@@ -79,7 +79,7 @@
   --bs-dark-rgb: 33, 37, 41;
   --bs-primary-text-emphasis: rgb(0.8, 30.8, 46.8);
   --bs-secondary-text-emphasis: rgb(43.2, 46.8, 50);
-  --bs-success-text-emphasis: rgb(7.2, 55.2, 4.4);
+  --bs-success-text-emphasis: rgb(7.2, 52.4, 8);
   --bs-info-text-emphasis: rgb(3.6, 50.8, 70);
   --bs-warning-text-emphasis: rgb(102, 77.2, 2.8);
   --bs-danger-text-emphasis: rgb(84.4, 14.8, 13.6);
@@ -87,7 +87,7 @@
   --bs-dark-text-emphasis: #495057;
   --bs-primary-bg-subtle: rgb(204.4, 219.4, 227.4);
   --bs-secondary-bg-subtle: rgb(225.6, 227.4, 229);
-  --bs-success-bg-subtle: rgb(207.6, 231.6, 206.2);
+  --bs-success-bg-subtle: rgb(207.6, 230.2, 208);
   --bs-info-bg-subtle: rgb(205.8, 229.4, 239);
   --bs-warning-bg-subtle: rgb(255, 242.6, 205.4);
   --bs-danger-bg-subtle: rgb(246.2, 211.4, 210.8);
@@ -95,7 +95,7 @@
   --bs-dark-bg-subtle: #ced4da;
   --bs-primary-border-subtle: rgb(153.8, 183.8, 199.8);
   --bs-secondary-border-subtle: rgb(196.2, 199.8, 203);
-  --bs-success-border-subtle: rgb(160.2, 208.2, 157.4);
+  --bs-success-border-subtle: rgb(160.2, 205.4, 161);
   --bs-info-border-subtle: rgb(156.6, 203.8, 223);
   --bs-warning-border-subtle: rgb(255, 230.2, 155.8);
   --bs-danger-border-subtle: rgb(237.4, 167.8, 166.6);
@@ -151,8 +151,8 @@
   --bs-focus-ring-width: 0.25rem;
   --bs-focus-ring-opacity: 0.25;
   --bs-focus-ring-color: #E15F15;
-  --bs-form-valid-color: #128A0B;
-  --bs-form-valid-border-color: #128A0B;
+  --bs-form-valid-color: #128314;
+  --bs-form-valid-border-color: #128314;
   --bs-form-invalid-color: #D32522;
   --bs-form-invalid-border-color: #D32522;
 }
@@ -175,7 +175,7 @@
   --bs-tertiary-bg-rgb: 43, 48, 53;
   --bs-primary-text-emphasis: rgb(103.2, 148.2, 172.2);
   --bs-secondary-text-emphasis: rgb(166.8, 172.2, 177);
-  --bs-success-text-emphasis: rgb(112.8, 184.8, 108.6);
+  --bs-success-text-emphasis: rgb(112.8, 180.6, 114);
   --bs-info-text-emphasis: rgb(107.4, 178.2, 207);
   --bs-warning-text-emphasis: rgb(255, 217.8, 106.2);
   --bs-danger-text-emphasis: rgb(228.6, 124.2, 122.4);
@@ -183,7 +183,7 @@
   --bs-dark-text-emphasis: #dee2e6;
   --bs-primary-bg-subtle: rgb(0.4, 15.4, 23.4);
   --bs-secondary-bg-subtle: rgb(21.6, 23.4, 25);
-  --bs-success-bg-subtle: rgb(3.6, 27.6, 2.2);
+  --bs-success-bg-subtle: rgb(3.6, 26.2, 4);
   --bs-info-bg-subtle: rgb(1.8, 25.4, 35);
   --bs-warning-bg-subtle: rgb(51, 38.6, 1.4);
   --bs-danger-bg-subtle: rgb(42.2, 7.4, 6.8);
@@ -191,7 +191,7 @@
   --bs-dark-bg-subtle: #1a1d20;
   --bs-primary-border-subtle: rgb(1.2, 46.2, 70.2);
   --bs-secondary-border-subtle: rgb(64.8, 70.2, 75);
-  --bs-success-border-subtle: rgb(10.8, 82.8, 6.6);
+  --bs-success-border-subtle: rgb(10.8, 78.6, 12);
   --bs-info-border-subtle: rgb(5.4, 76.2, 105);
   --bs-warning-border-subtle: rgb(153, 115.8, 4.2);
   --bs-danger-border-subtle: rgb(126.6, 22.2, 20.4);
@@ -1984,13 +1984,13 @@ progress {
 
 .table-success {
   --bs-table-color: #000;
-  --bs-table-bg: rgb(207.6, 231.6, 206.2);
-  --bs-table-border-color: rgb(166.08, 185.28, 164.96);
-  --bs-table-striped-bg: rgb(197.22, 220.02, 195.89);
+  --bs-table-bg: rgb(207.6, 230.2, 208);
+  --bs-table-border-color: rgb(166.08, 184.16, 166.4);
+  --bs-table-striped-bg: rgb(197.22, 218.69, 197.6);
   --bs-table-striped-color: #000;
-  --bs-table-active-bg: rgb(186.84, 208.44, 185.58);
+  --bs-table-active-bg: rgb(186.84, 207.18, 187.2);
   --bs-table-active-color: #000;
-  --bs-table-hover-bg: rgb(192.03, 214.23, 190.735);
+  --bs-table-hover-bg: rgb(192.03, 212.935, 192.4);
   --bs-table-hover-color: #000;
   color: var(--bs-table-color);
   border-color: var(--bs-table-border-color);
@@ -2803,7 +2803,7 @@ textarea.form-control-lg {
 .was-validated .form-control:valid, .form-control.is-valid {
   border-color: var(--bs-form-valid-border-color);
   padding-right: calc(1.734em + 0.75rem);
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23128A0B' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23128314' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: right calc(0.4335em + 0.1875rem) center;
   background-size: calc(0.867em + 0.375rem) calc(0.867em + 0.375rem);
@@ -2822,7 +2822,7 @@ textarea.form-control-lg {
   border-color: var(--bs-form-valid-border-color);
 }
 .was-validated .form-select:valid:not([multiple]):not([size]), .was-validated .form-select:valid:not([multiple])[size="1"], .form-select.is-valid:not([multiple]):not([size]), .form-select.is-valid:not([multiple])[size="1"] {
-  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23128A0B' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/%3e%3c/svg%3e");
+  --bs-form-select-bg-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23128314' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/%3e%3c/svg%3e");
   padding-right: 4.125rem;
   background-position: right 0.75rem center, center right 2.25rem;
   background-size: 16px 12px, calc(0.867em + 0.375rem) calc(0.867em + 0.375rem);
@@ -3068,19 +3068,19 @@ textarea.form-control-lg {
 
 .btn-success {
   --bs-btn-color: #fff;
-  --bs-btn-bg: #128A0B;
-  --bs-btn-border-color: #128A0B;
+  --bs-btn-bg: #128314;
+  --bs-btn-border-color: #128314;
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: rgb(15.3, 117.3, 9.35);
-  --bs-btn-hover-border-color: rgb(14.4, 110.4, 8.8);
-  --bs-btn-focus-shadow-rgb: 54, 156, 48;
+  --bs-btn-hover-bg: rgb(15.3, 111.35, 17);
+  --bs-btn-hover-border-color: rgb(14.4, 104.8, 16);
+  --bs-btn-focus-shadow-rgb: 54, 150, 55;
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: rgb(14.4, 110.4, 8.8);
-  --bs-btn-active-border-color: rgb(13.5, 103.5, 8.25);
+  --bs-btn-active-bg: rgb(14.4, 104.8, 16);
+  --bs-btn-active-border-color: rgb(13.5, 98.25, 15);
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
   --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: #128A0B;
-  --bs-btn-disabled-border-color: #128A0B;
+  --bs-btn-disabled-bg: #128314;
+  --bs-btn-disabled-border-color: #128314;
 }
 
 .btn-info {
@@ -3203,19 +3203,19 @@ textarea.form-control-lg {
 }
 
 .btn-outline-success {
-  --bs-btn-color: #128A0B;
-  --bs-btn-border-color: #128A0B;
+  --bs-btn-color: #128314;
+  --bs-btn-border-color: #128314;
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #128A0B;
-  --bs-btn-hover-border-color: #128A0B;
-  --bs-btn-focus-shadow-rgb: 18, 138, 11;
+  --bs-btn-hover-bg: #128314;
+  --bs-btn-hover-border-color: #128314;
+  --bs-btn-focus-shadow-rgb: 18, 131, 20;
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #128A0B;
-  --bs-btn-active-border-color: #128A0B;
+  --bs-btn-active-bg: #128314;
+  --bs-btn-active-border-color: #128314;
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
-  --bs-btn-disabled-color: #128A0B;
+  --bs-btn-disabled-color: #128314;
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: #128A0B;
+  --bs-btn-disabled-border-color: #128314;
   --bs-gradient: none;
 }
 
@@ -6888,8 +6888,8 @@ textarea.form-control-lg {
   text-decoration-color: RGBA(var(--bs-success-rgb), var(--bs-link-underline-opacity, 1)) !important;
 }
 .link-success:hover, .link-success:focus {
-  color: RGBA(14, 110, 9, var(--bs-link-opacity, 1)) !important;
-  text-decoration-color: RGBA(14, 110, 9, var(--bs-link-underline-opacity, 1)) !important;
+  color: RGBA(14, 105, 16, var(--bs-link-opacity, 1)) !important;
+  text-decoration-color: RGBA(14, 105, 16, var(--bs-link-underline-opacity, 1)) !important;
 }
 
 .link-info {
@@ -20452,7 +20452,7 @@ textarea.form-control-lg {
 }
 
 .label-success {
-  background-color: #128A0B;
+  background-color: #128314;
 }
 
 .label-info {

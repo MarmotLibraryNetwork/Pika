@@ -2222,9 +2222,11 @@ class Sierra extends PatronDriverInterface implements \DriverInterface
      * @param string      $recordId
      * @param string      $pickupBranch
      * @param string|null $cancelDate
+     * @param bool        $hasHomePickupItems
+     * @param int         $numberOfCopies  Copies requested; sent to Sierra as numberOfCopies only when greater than 1
      * @return array|false
      */
-    public function placeHold($patron, $recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false)
+    public function placeHold($patron, $recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false, $numberOfCopies = 1)
     {
         if ($cancelDate) {
             $d        = DateTime::createFromFormat('m/d/Y', $cancelDate); // convert needed by date
@@ -2267,6 +2269,10 @@ class Sierra extends PatronDriverInterface implements \DriverInterface
         if ($hasHomePickupItems) {
             $params['note'] = $this->homePickupHoldNote;
             // Add optional note to the hold, so that we can detect a homePickup hold for the My Holds page
+        }
+        if ((int)$numberOfCopies > 1) {
+            // Left out of the request entirely for a single copy, to keep the existing API behavior.
+            $params['numberOfCopies'] = (int)$numberOfCopies;
         }
 
         $operation = "patrons/$patronId/holds/requests";

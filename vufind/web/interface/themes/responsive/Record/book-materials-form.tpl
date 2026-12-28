@@ -88,10 +88,10 @@
 					Pika.Record.submitBookMaterialForm();
 				},
 				highlight: function(e){
-					$(e).closest('.mb-3').addClass('has-error')
+					$(e).addClass('is-invalid').closest('.mb-3').find('.form-label').addClass('text-danger')
 				},
 				unhighlight: function(e){
-					$(e).closest('.mb-3').removeClass('has-error')
+					$(e).removeClass('is-invalid').closest('.mb-3').find('.form-label').removeClass('text-danger')
 				}
  			});
 

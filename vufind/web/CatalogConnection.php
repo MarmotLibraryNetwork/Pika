@@ -877,8 +877,9 @@ class CatalogConnection
 	 *                                   If an error occurs, return a PEAR_Error
 	 * @access  public
 	 */
-	function placeHold($patron, $recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false) {
-		return $this->driver->placeHold($patron, $recordId, $pickupBranch, $cancelDate, $hasHomePickupItems);
+	function placeHold($patron, $recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false, $numberOfCopies = 1) {
+		// Only the Sierra driver uses $numberOfCopies; other drivers ignore the extra argument.
+		return $this->driver->placeHold($patron, $recordId, $pickupBranch, $cancelDate, $hasHomePickupItems, $numberOfCopies);
 	}
 
 	/**

@@ -68,6 +68,20 @@ class ListRecord extends IndexRecord{
 		return 'RecordDrivers/List/result.tpl';
 	}
 
+	/**
+	 * Lists are not valid entries in another user list, so nothing is shown for one.
+	 *
+	 * Returning the built-in string: resource gives the caller an empty template to fetch, so the entry
+	 * renders as nothing. This overrides IndexRecord::getListEntry(), which logs an error when called.
+	 *
+	 * @param int|null $listId
+	 * @param bool     $allowEdit
+	 * @return string  Empty string resource
+	 */
+	public function getListEntry($listId = null, $allowEdit = true){
+		return 'string:';
+	}
+
 	public function getMoreDetailsOptions(){
 		return array();
 	}

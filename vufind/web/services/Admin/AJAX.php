@@ -1031,6 +1031,9 @@ class Admin_AJAX extends AJAXHandler {
 					'title' => 'Success',
 					'body'  => 'Patron Types loaded.',
 				];
+			}elseif ($sierraDna->getLastError()){
+				// e.g. the PHP PostgreSQL module is not installed
+				$results['body'] = 'Failed to load Patron Types. ' . $sierraDna->getLastError();
 			}
 		}
 		return $results;
