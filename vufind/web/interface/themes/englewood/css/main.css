@@ -20752,13 +20752,13 @@ body > .container {
 }
 
 .panel-heading {
-  background-color: #6663ac;
+  background-color: #97c03d;
   border: 1px solid #ddd;
 }
 
 .panel-title {
-  color: #fff;
-  text-shadow: 1px 1px #12100e;
+  color: #12100e;
+  text-shadow: 1px 1px #ddd;
 }
 
 .panel-group .panel-heading {
@@ -20767,7 +20767,7 @@ body > .container {
 }
 
 .active .panel-heading {
-  background-color: #013e5a;
+  background-color: #176734;
 }
 .active .panel-title {
   color: #fff;
@@ -20910,7 +20910,7 @@ div.striped > div:nth-child(odd) {
 }
 
 #vertical-menu-bar .menu-icon-selected:focus-within {
-  border: 2px solid #6663ac !important;
+  border: 2px solid #97c03d !important;
   outline: 2px solid white;
 }
 
@@ -21667,7 +21667,7 @@ table.table.dataTable td.dt-type-date {
   min-height: 100px;
   padding-top: 0;
   background-color: #fff;
-  border-bottom: 8px solid #013e5a;
+  border-bottom: 8px solid #176734;
   margin-bottom: 0;
 }
 #header-container .logoutOptions {
@@ -21785,8 +21785,8 @@ a .header-button:visited {
 }
 
 .menu-bar {
-  color: #FFF;
-  background-color: #6663ac;
+  color: #12100e;
+  background-color: #97c03d;
 }
 
 #horizontal-menu-bar-container .menu-icon {
@@ -21833,8 +21833,8 @@ a .header-button:visited {
   width: 40px;
   height: 2000px;
   height: 100vh;
-  background-color: #6663ac;
-  color: #FFF;
+  background-color: #97c03d;
+  color: #12100e;
   padding-left: 0;
   padding-right: 0;
   margin-top: 2px;
@@ -21862,11 +21862,11 @@ a .header-button:visited {
 }
 #vertical-menu-bar .menu-icon:visited, #vertical-menu-bar .menu-icon:hover, #vertical-menu-bar .menu-icon:focus {
   text-decoration: none;
-  color: #FFF;
+  color: #12100e;
   outline: none;
 }
 #vertical-menu-bar .menu-icon .menu-bar-label {
-  color: #FFF;
+  color: #12100e;
   font-weight: bold;
   text-transform: uppercase;
   margin-top: 10px;
@@ -22130,7 +22130,7 @@ a .header-button:visited {
 .sidebar-button {
   text-align: center;
   color: #FFF;
-  background-color: #013e5a;
+  background-color: #176734;
   padding: 7px 0;
   margin-bottom: 15px;
 }
@@ -23531,7 +23531,7 @@ div.noFreeze {
   width: 100%;
   display: inline-block;
   padding: 2px 2px 20px;
-  border-top: 5px solid #6663ac;
+  border-top: 5px solid #97c03d;
   margin-top: 15px;
 }
 
@@ -23545,8 +23545,8 @@ div.noFreeze {
 .combined-results-button {
   float: right;
   margin-top: 4px;
-  background-color: #6663ac;
-  border-color: #6663ac;
+  background-color: #97c03d;
+  border-color: #97c03d;
 }
 
 #bookshelfContainer {
@@ -23777,8 +23777,8 @@ div.noFreeze {
   padding: 10px 25px 5px 0;
   margin-top: 5px;
   text-align: right;
-  color: #FFF;
-  background-color: rgb(88.3389121339, 85.2573221757, 160.2426778243);
+  color: #12100e;
+  background-color: rgb(135.7806324111, 172.6482213439, 54.8517786561);
   font-variant: small-caps;
   font-weight: bold;
   font-size: 16px;
@@ -23797,7 +23797,7 @@ div.noFreeze {
   text-transform: uppercase;
   font-weight: bold;
   color: #000075;
-  border-bottom: 2px solid #6663ac;
+  border-bottom: 2px solid #97c03d;
   margin-top: 15px;
 }
 #explore-more-body .section {
@@ -23841,12 +23841,12 @@ div.noFreeze {
   }
 }
 .exploreMoreBar {
-  border: solid 1px #6663ac;
+  border: solid 1px #97c03d;
   margin: 10px 5px 15px;
 }
 .exploreMoreBar .exploreMoreBarLabel {
-  color: #FFF;
-  background-color: #6663ac;
+  color: #12100e;
+  background-color: #97c03d;
   font-weight: bold;
   text-transform: uppercase;
   white-space: nowrap;
@@ -23860,10 +23860,10 @@ div.noFreeze {
   float: left;
   width: 40px;
   min-height: 167px;
-  color: #FFF;
+  color: #12100e;
 }
 .exploreMoreBar .label-left, .exploreMoreBar .label-left img {
-  background-color: #6663ac;
+  background-color: #97c03d;
 }
 .exploreMoreBar .label-left .exploreMoreBarLabel {
   position: absolute;
@@ -23878,11 +23878,11 @@ div.noFreeze {
   margin: 16px auto;
 }
 .exploreMoreBar .label-top {
-  color: #FFF;
+  color: #12100e;
   width: 100%;
 }
 .exploreMoreBar .label-top, .exploreMoreBar .label-top img {
-  background-color: #6663ac;
+  background-color: #97c03d;
   display: inline-block;
 }
 .exploreMoreBar .label-top .exploreMoreBarLabel {
@@ -23934,10 +23934,10 @@ div.noFreeze {
 #explore-more-body .jcarousel-control-prev, #explore-more-body .jcarousel-control-next, #relatedProjectsLibraryScroller .jcarousel-control-prev, #relatedProjectsLibraryScroller .jcarousel-control-next, #relatedProjectScroller .jcarousel-control-prev, #relatedProjectScroller .jcarousel-control-next, #relatedTitlesLibraryContainer .jcarousel-control-prev, #relatedTitlesLibraryContainer .jcarousel-control-next, #relatedProjectOtherScroller .jcarousel-control-prev, #relatedProjectOtherScroller .jcarousel-control-next, #relatedContentTypesContainer .jcarousel-control-prev, #relatedContentTypesContainer .jcarousel-control-next, .exploreMoreBar .jcarousel-control-prev, .exploreMoreBar .jcarousel-control-next, #book-sections .jcarousel-control-prev, #book-sections .jcarousel-control-next {
   height: 100%;
   background-color: transparent;
-  color: #6663ac;
+  color: #97c03d;
   z-index: 2;
   box-shadow: white 0 0 0 0;
-  border: 1px solid #6663ac;
+  border: 1px solid #97c03d;
 }
 #explore-more-body .jcarousel-control-prev, #relatedProjectsLibraryScroller .jcarousel-control-prev, #relatedProjectScroller .jcarousel-control-prev, #relatedTitlesLibraryContainer .jcarousel-control-prev, #relatedProjectOtherScroller .jcarousel-control-prev, #relatedContentTypesContainer .jcarousel-control-prev, .exploreMoreBar .jcarousel-control-prev, #book-sections .jcarousel-control-prev {
   left: 2px;
@@ -24038,7 +24038,7 @@ div.noFreeze {
 
 .archiveComponentContainer .archiveComponent {
   border: 1px solid lightgrey;
-  color: #FFF;
+  color: #12100e;
   font-size: 20px;
   margin: 10px;
 }
@@ -24047,7 +24047,7 @@ div.noFreeze {
   text-align: center;
 }
 .archiveComponentContainer .archiveComponent a .archiveComponentHeader, .archiveComponentContainer .archiveComponent a:visited .archiveComponentHeader {
-  color: #FFF;
+  color: #12100e;
 }
 .archiveComponentContainer .archiveComponent .archiveComponentBody {
   margin-left: 0;
@@ -24069,8 +24069,8 @@ div.noFreeze {
   align-items: center;
 }
 .archiveComponentContainer .archiveComponent .archiveComponentBody .archiveComponentBox .archiveComponentControls, .archiveComponentContainer .archiveComponent .archiveComponentBody .archiveComponentBox .archiveComponentSearchControls {
-  color: #FFF;
-  background-color: #6663ac;
+  color: #12100e;
+  background-color: #97c03d;
   padding: 10px 0;
   min-height: 124px;
 }
@@ -24079,7 +24079,7 @@ div.noFreeze {
 }
 .archiveComponentContainer .archiveComponent .archiveComponentBody .archiveComponentBox #searchComponentForm {
   background-color: white;
-  border: 1px solid rgb(79.1631799163, 76.4016736402, 143.5983263598);
+  border: 1px solid rgb(120.5612648221, 153.2964426877, 48.7035573123);
   padding: 3px;
   margin-left: 5px;
 }
@@ -24108,7 +24108,7 @@ div.noFreeze {
 }
 
 .archiveComponentContainer .archiveComponent.horizontalComponent .archiveComponentHeader {
-  background-color: #6663ac;
+  background-color: #97c03d;
   padding: 10px 10px 0;
 }
 .archiveComponentContainer .archiveComponent.horizontalComponent .archiveComponentHeader + .row {
@@ -24743,7 +24743,7 @@ a .header-button:hover {
 a .header-button {
   font-weight: 600;
   font-size: 18px;
-  border: 1px solid #e47f26;
+  border: 1px solid #FFF;
 }
 a .header-button:hover {
   text-decoration-thickness: 5px;
@@ -24897,6 +24897,22 @@ a .header-button:focus {
   color: #333333;
 }
 
+.panel.panel-default.active .panel-heading {
+  background-color: #176734;
+}
+.panel.panel-default.active .panel-heading a {
+  color: white;
+  text-shadow: 1px 1px #666;
+}
+
+.panel-default > .panel-heading {
+  background-color: #97c03d;
+}
+.panel-default > .panel-heading a {
+  color: #12100e;
+  text-shadow: 1px 1px #ddd;
+}
+
 .facetTitle, .exploreMoreTitle, .active .exploreMoreTitle {
-  text-shadow: 1px 1px black;
+  text-shadow: 1px 1px #12100e;
 }

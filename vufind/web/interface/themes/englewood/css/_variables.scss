@@ -25,7 +25,7 @@ $home-page-login-color: #fff;
 
 $header-buttons-background-color: $englewood-light-green;
 
-$header-bottom-border-color: $englewood-dark-blue;
+$header-bottom-border-color: $englewood-dark-green;
 $footer-top-border-color: $englewood-near-black;
 
 $btn-primary-bg: $englewood-light-green;
@@ -36,7 +36,8 @@ $btn-primary-border: $englewood-light-green;
 //$alert-info-bg: $englewood-bright-yellow;
 //$alert-info-border: $englewood-bright-yellow;
 
-$menu-bar-background-color: $englewood-purple;
+$menu-bar-background-color: $englewood-light-green;
+$menu-bar-color: $englewood-near-black;
 $menu-bar-selected-background-color: $englewood-dark-blue;
 $menu-bar-selected-color: #fff;
 
@@ -65,18 +66,19 @@ $selected-browse-label-search-color: #000;
 $more-browse-results-bg-color: $englewood-light-green;
 $more-browse-results-color: $englewood-near-black;
 
-$accordion-header-bg-color: $englewood-purple;
-$accordion-active-header-bg-color: $englewood-dark-blue;
+$accordion-header-bg-color: $englewood-light-green;
+$accordion-header-color: $englewood-near-black;
+$accordion-active-header-bg-color: $englewood-dark-green;
 //$accordion-header-top-gradient-color: $accordion-header-bg-color;
 //$accordion-header-bottom-gradient-color: $accordion-header-bg-color;
-$accordion-header-color: #fff;
-$accordion-header-shadow-color: $englewood-near-black;
+$accordion-header-color: $englewood-near-black;
+$accordion-header-shadow-color: #ddd;
 $accordion-active-header-color: #fff; // same as when closed;
 $accordion-active-header-shadow-color: $englewood-near-black; // same as when closed;
 
 $sidebar-label-color: #000;
 $sidebar-label-background-color: #C6C6C6; // (AAA) https://webaim.org/resources/contrastchecker/?fcolor=000000&bcolor=C6C6C6
-$sidebar-button-bg-color: $englewood-dark-blue;
+$sidebar-button-bg-color: $englewood-dark-green;
 
 $breadcrumb-bg: #fff;
 
@@ -86,4 +88,4 @@ $facetTitle-color: #fff;
 $availableOther-status-color: #000;
 $focus-ring-color: $englewood-dark-orange;
 
-$panel-default-heading-bg: $englewood-purple;
+$panel-default-heading-bg: $englewood-light-green;

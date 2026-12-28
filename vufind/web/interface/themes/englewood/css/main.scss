@@ -34,7 +34,7 @@ a#advancedSearchLink{
 a .header-button {
   font-weight: 600;
   font-size: 18px;
-  border: 1px solid $englewood-light-orange;
+  border: 1px solid #FFF;
 
   &:hover {
     text-decoration-thickness: 5px;
@@ -111,7 +111,24 @@ a .header-button {
     color: #333333;
   }
 }
+.panel.panel-default.active{
+  .panel-heading{
+    background-color: $englewood-dark-green;
+    a{
+      color: white;
+      text-shadow: 1px 1px #666;
+    }
+  }
+}
+
+.panel-default > .panel-heading {
+  background-color: $englewood-light-green;
+  a {
+    color: $englewood-near-black;
+    text-shadow:1px 1px #ddd;
+  }
+}
 
 .facetTitle, .exploreMoreTitle, .active .exploreMoreTitle{
-  text-shadow: 1px 1px black;
+  text-shadow: 1px 1px $englewood-near-black;
 }
