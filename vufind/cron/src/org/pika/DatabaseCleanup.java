@@ -685,6 +685,23 @@ public class DatabaseCleanup implements IProcessHandler {
 			processLog.saveToDatabase(pikaConn, logger);
 		}
 
+		//Remove (probable Sierra) reading history entries with no useful information
+		//These have no grouped work, title, author, or format, and the placeholder bib id .b0 (no bib number), so
+		// there is nothing to display to the patron or to link to.
+		try (PreparedStatement removeEmptyEntriesStmt = pikaConn.prepareStatement("DELETE FROM `user_reading_history_work` WHERE groupedWorkPermanentId = '' AND sourceId = '.b0' AND ((title = '' AND author = '') OR (title IS NULL AND author IS NULL)) AND format = 'Unknown'")) {
+			int numDeletedRecords = removeEmptyEntriesStmt.executeUpdate();
+			if (numDeletedRecords > 0) {
+				processLog.addUpdates(numDeletedRecords);
+				processLog.addNote("Removed " + numDeletedRecords + " reading history entries with no useful information");
+			}
+		} catch (SQLException e) {
+			final String errorMessage = "Error removing reading history entries with no useful information. ";
+			logger.error(errorMessage, e);
+			processLog.incErrors();
+			processLog.addNote(errorMessage + e);
+			processLog.saveToDatabase(pikaConn, logger);
+		}
+
 		//Remove deleted reading history items if they are not currently checked out and marked as deleted
 		try {
 			PreparedStatement readingHistoryToRemoveQuery = pikaConn.prepareStatement("DELETE FROM `user_reading_history_work` WHERE deleted = 1 AND datediff(now(), from_unixtime(checkInDate)) > 365", ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
