@@ -82,20 +82,22 @@
 								{if $duplicateUser->safeToDelete}
 									<form method="post" enctype="multipart/form-data">
 										<input type="hidden" name="userAction" value="deleteDuplicate">
+										<input type="hidden" name="barcode" value="{$duplicateBarcode}">
 										<input type="hidden" name="userId" value="{$duplicateUser->id}">
 										<button class="btn btn-sm btn-danger" onclick="if(confirm('Confirm delete user account? THIS CAN NOT BE UNDONE!')) $(this).parent('form').submit(); return false">Delete Pika Account</button>
 									</form>
-								{*{else}
-									{foreach from=$duplicateUserIds item=userId name=moveloop}
-										{if ($userId != $duplicateUser->id)}
+								{else}
+									{foreach $duplicateUserIds as $moveToUserId}
+										{if ($moveToUserId != $duplicateUser->id)}
 											<form method="post" enctype="multipart/form-data">
 												<input type="hidden" name="userAction" value="moveUserData">
-												<input type="hidden" name="userId" value="{$duplicateUser->id}">
-												<input type="hidden" name="moveUserId" value="{$userId}">
-												<button class="btn btn-sm btn-outline-secondary" onclick="if(confirm('Confirm move user data to listed user #{$smarty.foreach.moveloop.iteration}')) $(this).parent('form').submit(); return false">Move data to user #{$smarty.foreach.moveloop.iteration}</button>
+												<input type="hidden" name="barcode" value="{$duplicateBarcode}">
+												<input type="hidden" name="thisUserId" value="{$duplicateUser->id}">
+												<input type="hidden" name="moveToUserId" value="{$moveToUserId}">
+												<button class="btn btn-sm btn-outline-secondary" onclick="if(confirm('Confirm move user data to listed user #{$moveToUserId@iteration}')) $(this).parent('form').submit(); return false">Move data to user #{$moveToUserId@iteration}</button>
 											</form>
 										{/if}
-									{/foreach}*}
+									{/foreach}
 								{/if}
 							</td>
 						</tr>
