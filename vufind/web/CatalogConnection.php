@@ -994,6 +994,10 @@ class CatalogConnection
 				}
 			}
 		}
+		elseif (strcasecmp($readingHistoryDB->source ?? '', 'ils') == 0 && $readingHistoryDB->sourceId === '0'){
+			// ILL (Prospector) checkouts have no bib record in our catalog, so show the generic ILL cover
+			$historyEntry['coverUrl'] = \Pika\PatronDrivers\InnReach::getInnReachCover();
+		}
 		elseif (!empty($readingHistoryDB->source) && !empty($readingHistoryDB->sourceId)){
 			require_once ROOT_DIR . '/services/SourceAndId.php';
 			$sourceAndID = new sourceAndId($readingHistoryDB->source . ':' . $readingHistoryDB->sourceId);

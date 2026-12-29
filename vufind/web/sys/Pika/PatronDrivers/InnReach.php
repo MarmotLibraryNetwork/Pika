@@ -37,17 +37,15 @@ use Pika\Logger;
 class InnReach
 {
     private $connectionString;
-    private $configArray;
     private $logger;
     private $connectionError = false;
 
-    public function __construct()
-    {
-        global $configArray;
-        $this->configArray = $configArray;
-        $this->connectionString = $configArray['Catalog']['sierra_conn_php'];
-        $this->logger = new Logger(__CLASS__);
-    }
+		public function __construct()
+		{
+			global $configArray;
+			$this->connectionString = $configArray['Catalog']['sierra_conn_php'] ?? null; // not set for non-Sierra sites
+			$this->logger           = new Logger(__CLASS__);
+		}
 
     /**
      * @param  integer $holdId
@@ -150,8 +148,9 @@ EOT;
         }
     }
 
-    public function getInnReachCover()
+    public static function getInnReachCover()
     {
+        global $configArray;
         global $library;
         $coverUrl = '';
         // grab the theme for Inn reach cover
@@ -159,10 +158,10 @@ EOT;
         if (!empty($library)) {
             $themeParts = explode(',', $library->themeName);
         } else {
-            $themeParts = explode(',', $this->configArray['Site']['theme']);
+            $themeParts = explode(',', $configArray['Site']['theme']);
         }
         $themeParts = array_reverse($themeParts);
-        $path = $this->configArray['Site']['local'];
+        $path = $configArray['Site']['local'];
         foreach ($themeParts as $themePart) {
             $themePart = trim($themePart);
             $imagePath = $path . '/interface/themes/' . $themePart . '/images/InnReachCover.png';

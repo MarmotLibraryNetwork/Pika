@@ -196,7 +196,7 @@ class Sierra extends PatronDriverInterface implements \DriverInterface
                 // todo: need to get inn-reach item id.
                 $innReach = new InnReach();
                 $titleAndAuthor = $innReach->getCheckoutTitleAuthor($checkoutId);
-                $coverUrl = $innReach->getInnReachCover();
+                $coverUrl = InnReach::getInnReachCover();
                 if ($innReach->hasConnectionError()) {
                     $checkout['illConnectionError'] = true;
                 }
@@ -2142,7 +2142,7 @@ class Sierra extends PatronDriverInterface implements \DriverInterface
 
                 $innReach = new InnReach();
                 $titleAndAuthor = $innReach->getHoldTitleAuthor($innReachHoldId);
-                $coverImage = $innReach->getInnReachCover();
+                $coverImage = InnReach::getInnReachCover();
                 // If innreach can't connect trigger message on holds page. 
                 if ($innReach->hasConnectionError()) {
                     $h['illConnectionError'] = true;
