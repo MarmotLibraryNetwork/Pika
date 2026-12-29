@@ -92,6 +92,20 @@ class Record_AJAX extends AJAXHandler {
 						$locations = array_values(array_filter($locations, fn($location) => in_array($location->code, $validPickupCodes)));
 					}
 				}
+				if (!empty($locations)){
+					// Pre-select the patron's home (preferred pickup) location, or else one of their alternate locations, when it
+					// is one of the Home Pickup choices.
+					foreach ([$user->homeLocationId, $user->myLocation1Id, $user->myLocation2Id] as $preferredLocationId){
+						foreach ($locations as $location){
+							if (!empty($preferredLocationId) && $location->locationId == $preferredLocationId){
+								$location->selected = 'selected';
+								break 2;
+							}
+						}
+					}
+					//TODO: Include default placeholder option when none of the preferences are valid?
+					// 'Please Select a Location' See Location::getPickupBranches()
+				}
 			}
 			if (!$hasHomePickupItems || $locations === false){
 				// $locations === false is for the case when there was an error reaching out to
