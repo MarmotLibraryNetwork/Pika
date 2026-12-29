@@ -198,7 +198,7 @@
 																			<img src="{$record.coverUrl}" class="listResultImage img-thumbnail img-fluid" alt="{if !$record.title}Cover image for reading history item.{else}Cover image for {$record.title}.{/if}">
 																		</a>
 																	{else} {* Cover Image but no Record-View link *}
-																		<img src="{$record.coverUrl}" class="listResultImage img-thumbnail img-fluid" alt="{if !$record.title}Cover image for reading history item.{else}Cover image for {$record.title}.{/if}">
+																		<img src="{$record.coverUrl}" class="listResultImage img-thumbnail img-fluid" alt="{if !empty($record.isInnReach)}Cover image for Prospector item{elseif !$record.title}Cover image for reading history item.{else}Cover image for {$record.title}.{/if}">
 																	{/if}
 																{/if}
 															</div>
