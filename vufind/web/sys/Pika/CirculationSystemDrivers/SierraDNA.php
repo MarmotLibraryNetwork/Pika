@@ -190,11 +190,12 @@ class SierraDNA {
 		$sql            = <<<EOT
 SELECT pt.value AS pType, 
        pt.name AS label, 
-       pb.max_hold_num AS maxHolds
-FROM sierra_view.ptype_property_myuser pt, 
-     sierra_view.pblock pb
-WHERE pb.ptype_code_num = pt.value
+       COALESCE(pb.max_hold_num, 0) AS maxHolds
+FROM sierra_view.ptype_property_myuser pt
+     LEFT JOIN sierra_view.pblock pb ON pb.ptype_code_num = pt.value
 EOT;
+		// LEFT JOIN so that P-Types without a pblock entry are still returned. They are given 0 max holds, so the
+		// Place Hold popup will tell these patrons they have reached their maximum number of holds; this is intended.
 
 		$con = $this->_connect();
 		if(!$con) {
