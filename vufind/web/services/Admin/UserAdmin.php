@@ -159,6 +159,7 @@ class Admin_UserAdmin extends Admin_Admin {
 							require_once ROOT_DIR . '/sys/LocalEnrichment/NotInterested.php';
 							require_once ROOT_DIR . '/sys/LocalEnrichment/UserTag.php';
 							require_once ROOT_DIR . '/sys/Administration/UserRoles.php';
+							require_once ROOT_DIR . '/sys/Account/UserLink.php';
 
 							$duplicateUsers   = [];
 							$duplicateUserIds = [];
@@ -186,7 +187,13 @@ class Admin_UserAdmin extends Admin_Admin {
 								$userTags                           = new UserTag();
 								$userTags->userId                   = $duplicateUser->id;
 								$duplicateUser->userTagsCount       = $userTags->count();
-								$duplicateUser->linkedUsersCount    = count($duplicateUser->getLinkedUserObjects());
+								// Count the user_link rows directly. Do not use getLinkedUserObjects() here: it returns nothing when the
+								// current library does not allow linked accounts, skips blocked links, and only follows links where this
+								// user is the primary account. Any of those would report 0 and could mark a linked account safe to delete.
+								$userLink = new UserLink();
+								$userLink->whereAdd('primaryAccountId = ' . (int)$duplicateUser->id);
+								$userLink->whereAdd('linkedAccountId = ' . (int)$duplicateUser->id, 'OR');
+								$duplicateUser->linkedUsersCount    = $userLink->count();
 								$role                               = new UserRoles();
 								$role->userId                       = $duplicateUser->id;
 								$duplicateUser->roleCount           = $role->count();
