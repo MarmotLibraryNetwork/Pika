@@ -163,37 +163,36 @@ class Admin_UserAdmin extends Admin_Admin {
 							$duplicateUsers   = [];
 							$duplicateUserIds = [];
 							while ($patron->fetch()){
-								// Use a new object: $patron is reused for every row and would keep the first row's catalog driver
-								$ilsUser                = new User();
-								$ilsUser->source        = $patron->source;
-								$ilsUser->ilsUserId     = $patron->ilsUserId;
-								$patron->ilsRecordDates = $ilsUser->getIlsRecordDates();
+								// Work on a copy of each row: User caches linked users, the catalog driver, etc. on the object, so
+								// calling those on $patron would give every later row the first row's values.
+								$duplicateUser = clone $patron;
 
 								// Check for user created and user related data for potential duplicates users
 								// that would need to be re-assigned to delete the user.
-								$patron->safeToDelete              = false;
-								$userList                          = new UserList();
-								$userList->user_id                 = $patron->id;
-								$patron->userListCount             = $userList->count();
-								$userReadingHistoryEntries         = new ReadingHistoryEntry();
-								$userReadingHistoryEntries->userId = $patron->id;
-								$patron->readingHistoryCount       = $userReadingHistoryEntries->count();
-								$userReviews                       = new UserWorkReview();
-								$userReviews->userId               = $patron->id;
-								$patron->userReviewsCount          = $userReviews->count();
-								$userNotInterested                 = new NotInterested();
-								$userNotInterested->userId         = $patron->id;
-								$patron->notInterestedCount        = $userNotInterested->count();
-								$userTags                          = new UserTag();
-								$userTags->userId                  = $patron->id;
-								$patron->userTagsCount             = $userTags->count();
-								$patron->linkedUsersCount          = count($patron->getLinkedUserObjects());
-								$role                              = new UserRoles();
-								$role->userId                      = $patron->id;
-								$patron->roleCount                 = $role->count();
-								$patron->safeToDelete              = !($patron->userListCount || $patron->readingHistoryCount || $patron->userReviewsCount || $patron->notInterestedCount || $patron->userTagsCount || $patron->linkedUsersCount || $patron->roleCount) && !$patron->passwordSet;
-								$duplicateUsers[]                  = clone $patron;
-								$duplicateUserIds[]                 = $patron->id;
+								$duplicateUser->ilsRecordDates      = $duplicateUser->getIlsRecordDates();
+								$duplicateUser->safeToDelete        = false;
+								$userList                           = new UserList();
+								$userList->user_id                  = $duplicateUser->id;
+								$duplicateUser->userListCount       = $userList->count();
+								$userReadingHistoryEntries          = new ReadingHistoryEntry();
+								$userReadingHistoryEntries->userId  = $duplicateUser->id;
+								$duplicateUser->readingHistoryCount = $userReadingHistoryEntries->count();
+								$userReviews                        = new UserWorkReview();
+								$userReviews->userId                = $duplicateUser->id;
+								$duplicateUser->userReviewsCount    = $userReviews->count();
+								$userNotInterested                  = new NotInterested();
+								$userNotInterested->userId          = $duplicateUser->id;
+								$duplicateUser->notInterestedCount  = $userNotInterested->count();
+								$userTags                           = new UserTag();
+								$userTags->userId                   = $duplicateUser->id;
+								$duplicateUser->userTagsCount       = $userTags->count();
+								$duplicateUser->linkedUsersCount    = count($duplicateUser->getLinkedUserObjects());
+								$role                               = new UserRoles();
+								$role->userId                       = $duplicateUser->id;
+								$duplicateUser->roleCount           = $role->count();
+								$duplicateUser->safeToDelete        = !($duplicateUser->userListCount || $duplicateUser->readingHistoryCount || $duplicateUser->userReviewsCount || $duplicateUser->notInterestedCount || $duplicateUser->userTagsCount || $duplicateUser->linkedUsersCount || $duplicateUser->roleCount) && !$duplicateUser->passwordSet;
+								$duplicateUsers[]                   = $duplicateUser;
+								$duplicateUserIds[]                 = $duplicateUser->id;
 							}
 							$interface->assign([
 								'duplicateUsers'   => $duplicateUsers,
