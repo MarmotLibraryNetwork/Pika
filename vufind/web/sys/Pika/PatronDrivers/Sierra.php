@@ -894,6 +894,47 @@ class Sierra extends PatronDriverInterface implements \DriverInterface
     }
 
     /**
+     * Get the created, updated and deleted dates of a patron record.
+     *
+     * Looks up by Sierra patron id with the patron list endpoint, which also returns deleted records.
+     * A deleted record only has a deletedDate.
+     *
+     * GET patrons/?id={id}&fields=createdDate,updatedDate,deletedDate
+     *
+     * @param int|string $ilsUserId Sierra patron id
+     * @return array|false ['createdDate' => ?string, 'updatedDate' => ?string, 'deletedDate' => ?string],
+     *                     an empty array if there is no such record, or false if the API call failed
+     * @throws ErrorException
+     */
+    public function getPatronRecordDates($ilsUserId)
+    {
+        if (!ctype_digit((string)$ilsUserId)) {
+            return [];
+        }
+        $params = [
+            'id'     => $ilsUserId,
+            'fields' => 'createdDate,updatedDate,deletedDate',
+        ];
+        $r = $this->_doRequest('patrons/', $params);
+        if (!$r) {
+            if ($this->apiLastHttpStatus == 404) {
+                return [];
+            }
+            $this->logger->warning('Could not get patron record dates.', ['ilsUserId' => $ilsUserId, 'error' => $this->apiLastError]);
+            return false;
+        }
+        if (empty($r->entries)) {
+            return [];
+        }
+        $entry = $r->entries[0];
+        return [
+            'createdDate' => $entry->createdDate ?? null,
+            'updatedDate' => $entry->updatedDate ?? null,
+            'deletedDate' => $entry->deletedDate ?? null,
+        ];
+    }
+
+    /**
      * Update a patrons profile information
      *
      *

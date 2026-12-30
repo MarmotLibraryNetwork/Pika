@@ -115,6 +115,9 @@ class User extends DB_DataObject {
 	private $materialsRequestReplyToAddress;
 	private $materialsRequestEmailSignature;
 	public $ilsUserId;
+	// Not a database column; set by User Admin. Must be declared: __get() has no matching __isset(),
+	// so empty() would be true for an undeclared property in the template.
+	public $ilsRecordDates;
 	private $linkedUserObjects;
 // Account Blocks //
 	private $blockAll = null;        // set to null to signal unset, boolean when set
@@ -2054,6 +2057,17 @@ class User extends DB_DataObject {
 	function importListsFromIls(){
 		$result = $this->getCatalogDriver()->importListsFromIls($this);
 		return $result;
+	}
+
+	/**
+	 * Get the created, updated and deleted dates of this user's ILS patron record.
+	 *
+	 * @return array|false|null An empty array if there is no record, false if the lookup failed,
+	 *                          null if the ILS does not support the lookup
+	 */
+	public function getIlsRecordDates(){
+		$catalogDriver = $this->getCatalogDriver();
+		return $catalogDriver ? $catalogDriver->getPatronRecordDates($this->ilsUserId) : null;
 	}
 
 	public function getShowUsernameField(){

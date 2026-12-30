@@ -163,6 +163,12 @@ class Admin_UserAdmin extends Admin_Admin {
 							$duplicateUsers   = [];
 							$duplicateUserIds = [];
 							while ($patron->fetch()){
+								// Use a new object: $patron is reused for every row and would keep the first row's catalog driver
+								$ilsUser                = new User();
+								$ilsUser->source        = $patron->source;
+								$ilsUser->ilsUserId     = $patron->ilsUserId;
+								$patron->ilsRecordDates = $ilsUser->getIlsRecordDates();
+
 								// Check for user created and user related data for potential duplicates users
 								// that would need to be re-assigned to delete the user.
 								$patron->safeToDelete              = false;

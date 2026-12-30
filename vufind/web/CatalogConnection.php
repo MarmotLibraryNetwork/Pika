@@ -437,6 +437,19 @@ class CatalogConnection
 	}
 
 	/**
+	 * Get the created, updated and deleted dates of the ILS patron record.
+	 *
+	 * @param int|string $ilsUserId
+	 * @return array|false|null See Sierra::getPatronRecordDates(); null if the ILS driver does not support this
+	 */
+	public function getPatronRecordDates($ilsUserId){
+		if (is_object($this->driver) && method_exists($this->driver, 'getPatronRecordDates')){
+			return $this->driver->getPatronRecordDates($ilsUserId);
+		}
+		return null;
+	}
+
+	/**
 	 * This method is called by the cron process that populates Pika reading history data.
 	 * An implementation of this method should return only the data needed to store a reading
 	 * history entry, and not all the info needed to display reading history on a page.

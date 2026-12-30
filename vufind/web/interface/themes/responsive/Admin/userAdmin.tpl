@@ -76,7 +76,21 @@
 							<td>{$duplicateUser->created|date_format:'%m/%d/%Y'}</td>
 							<td>{$duplicateUser->ilsUserId}</td>
 							<td>{$duplicateUser->getHomeLibrarySystemName()}</td>
-							<td>{if $duplicateUser->hasPasswordSet()}<span class="badge badge-info">Password set</span>{/if}</td>
+							<td>
+								{if $duplicateUser->hasPasswordSet()}<span class="badge badge-info">Password set</span>{/if}
+								{if $duplicateUser->ilsRecordDates === false}
+									<span class="badge text-bg-secondary">Unable to check ILS</span>
+								{elseif $duplicateUser->ilsRecordDates !== null}
+									{if empty($duplicateUser->ilsRecordDates)}
+										<span class="badge text-bg-secondary">No ILS record found</span>
+									{elseif !empty($duplicateUser->ilsRecordDates.deletedDate)}
+										<span class="badge text-bg-danger">ILS deleted {$duplicateUser->ilsRecordDates.deletedDate|date_format:'%m/%d/%Y'}</span>
+									{else}
+										{if !empty($duplicateUser->ilsRecordDates.createdDate)}<span class="badge text-bg-success">ILS created {$duplicateUser->ilsRecordDates.createdDate|date_format:'%m/%d/%Y'}</span>{/if}
+										{if !empty($duplicateUser->ilsRecordDates.updatedDate)}<span class="badge text-bg-success">ILS updated {$duplicateUser->ilsRecordDates.updatedDate|date_format:'%m/%d/%Y'}</span>{/if}
+									{/if}
+								{/if}
+							</td>
 							<td>{if $duplicateUser->hasStaffPtypes()}<span class="badge badge-info">Staff Ptype</span>{/if}</td>
 							<td>
 								{if $duplicateUser->safeToDelete}
