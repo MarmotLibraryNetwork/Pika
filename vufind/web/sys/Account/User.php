@@ -1347,7 +1347,7 @@ class User extends DB_DataObject {
 	 *                                    message - the message to display
 	 * @access  public
 	 */
-	function placeHold($recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false, $numberOfCopies = 1){
+	function placeHold($recordId, $pickupBranch, $cancelDate = null, $hasHomePickupItems = false){
 		global $offlineMode;
 		global $configArray;
 		$useOfflineHolds = $configArray['Catalog']['useOfflineHoldsInsteadOfRegularHolds'] ?? false;
@@ -1368,7 +1368,7 @@ class User extends DB_DataObject {
 				$cancelDate = $this->getHoldNotNeededAfterDate();
 			}
 
-			$result = $this->getCatalogDriver()->placeHold($this, $recordId, $pickupBranch, $cancelDate, $hasHomePickupItems, $numberOfCopies);
+			$result = $this->getCatalogDriver()->placeHold($this, $recordId, $pickupBranch, $cancelDate, $hasHomePickupItems);
 			$this->updateAltLocationForHold($pickupBranch);
 			if ($result['success']){
 				$this->clearCache();
@@ -2094,24 +2094,6 @@ class User extends DB_DataObject {
 				$this->masqueradeLevel = $pType->masquerade;
 			}
 		}
-	}
-
-	/**
-	 * Whether this user's P-Type lets them request more than one copy when placing a hold.
-	 * Only meaningful for Sierra, which accepts numberOfCopies on a bib-level hold.
-	 *
-	 * @return bool
-	 */
-	public function allowsMultipleCopyHolds(): bool{
-		if (!isset($this->patronType) || $this->patronType === false){ // (patronType 0 can be a valid value)
-			return false;
-		}
-		require_once ROOT_DIR . '/sys/Account/PType.php';
-		$pType = new PType();
-		if ($pType->get('pType', $this->patronType)){
-			return !empty($pType->allowMultipleCopyHolds);
-		}
-		return false;
 	}
 
 	public function getReadingHistoryActions(){

@@ -74,15 +74,6 @@ function getUserUpdates(): array{
 			'sql'             => [
 				'DELETE FROM user_list_entry WHERE groupedWorkPermanentId REGEXP \'^list[0-9]+$\''
 			]
-		],
-		'2027.01.0_add_ptype_allow_multiple_copy_holds' => [
-			'release'         => '2027.01.0',
-			'title'           => 'Add Allow Multiple Copy Holds to P-Types',
-			'description'     => 'Add a P-Type option that lets patrons request more than one copy when placing a hold (Sierra)',
-			'continueOnError' => false,
-			'sql'             => [
-				'ALTER TABLE `ptype` ADD COLUMN `allowMultipleCopyHolds` TINYINT(1) NOT NULL DEFAULT 0'
-			]
 		]
 	];
 }
