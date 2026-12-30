@@ -87,6 +87,8 @@ class Admin_UserAdmin extends Admin_Admin {
 								require_once ROOT_DIR . '/sys/LocalEnrichment/NotInterested.php';
 								require_once ROOT_DIR . '/sys/LocalEnrichment/UserTag.php';
 								require_once ROOT_DIR . '/sys/Administration/UserRoles.php';
+								// Note: We don't move User Links here.
+								// I suspect that they would need to be deleted. Handle manually for now.
 
 								$messages = [];
 								$errors   = [];
