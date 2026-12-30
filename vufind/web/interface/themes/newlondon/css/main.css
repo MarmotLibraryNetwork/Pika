@@ -24627,6 +24627,10 @@ div.noFreeze {
   border: #E15F15 solid 2px;
 }
 
+.related-objects .browse-thumbnail-sorted, figure.browse-thumbnail-sorted {
+  overflow: hidden;
+}
+
 .help-icon {
   color: blue;
 }
