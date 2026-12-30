@@ -69,7 +69,7 @@ class SierraDNA {
 	 * Bring the ptype table in line with the P-Types reported by Sierra without losing settings managed in Pika.
 	 *
 	 * Sierra only supplies the P-Type code, label and max holds. Every other column (Staff P-Type, Masquerade Level,
-	 * Allow multiple copy holds, and any added later) is maintained in the Pika admin, so existing rows are updated in
+	 * and any added later) is maintained in the Pika admin, so existing rows are updated in
 	 * place rather than emptied and reinserted. P-Types new in Sierra are inserted with the column defaults; P-Types
 	 * Sierra no longer reports are deleted.
 	 *
